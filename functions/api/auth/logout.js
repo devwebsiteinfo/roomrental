@@ -1,0 +1,36 @@
+/**
+ * POST /api/auth/logout
+ * Clear session cookie
+ */
+
+import { configured, clearCookie, json } from '../../lib/session.js';
+
+export async function onRequestPost({ request, env }) {
+    if (!configured(env)) return json({ error: 'Server not configured' }, 500);
+
+    try {
+        // Get session to extract access token for server-side logout
+        const session = await loadSession(request, env);
+
+        if (session?.access) {
+            // Revoke token on Supabase (best effort)
+            try {
+                const supabase = createClient(env);
+                await supabase.auth.admin.signOut(session.access);
+            } catch {
+                // Ignore errors
+            }
+        }
+
+        const response = json({ success: true, message: 'Logged out successfully' });
+        response.headers.set('Set-Cookie', clearCookie());
+        return response;
+    } catch (error) {
+        console.error('Logout error:', error);
+        return json({ error: 'Logout failed' }, 500);
+    }
+}
+
+// Import at top level for reuse
+import { loadSession } from '../../lib/session.js';
+import { createClient } from '../../lib/supabase.js';

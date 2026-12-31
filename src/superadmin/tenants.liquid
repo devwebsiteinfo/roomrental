@@ -1,0 +1,528 @@
+---
+layout: layouts/base.liquid
+permalink: /superadmin/tenants.html
+title: Tenant Management
+description: Superadmin Tenant Management
+---
+
+{% include 'components/superadmin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/superadmin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Tenant Management</h1>
+                    <p class="page-subtitle mb-0">Create, manage, and monitor all tenants</p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTenantModal">
+                    <i class="bi bi-plus-circle me-1"></i> New Tenant
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="tenantSearch" placeholder="Search by name or slug...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="suspended">Suspended</option>
+                                <option value="cancelled">Cancelled</option>
+                                <option value="trial">Trial</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Plan</label>
+                            <select class="form-select" id="planFilter">
+                                <option value="">All Plans</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-secondary w-100" id="clearFilters">
+                                <i class="bi bi-x-circle me-1"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tenants Table -->
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="tenantsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tenant</th>
+                                    <th>Plan</th>
+                                    <th>Properties</th>
+                                    <th>Rooms</th>
+                                    <th>Status</th>
+                                    <th>Subscription</th>
+                                    <th>Expires</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                        Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <nav aria-label="Pagination">
+                            <ul class="pagination justify-content-center mb-0" id="pagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Create Tenant Modal -->
+<div class="modal fade" id="createTenantModal" tabindex="-1" aria-labelledby="createTenantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createTenantModalLabel"><i class="bi bi-plus-circle me-2"></i>Create New Tenant</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createTenantForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Business Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="business_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Slug <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="slug" required placeholder="lowercase-hyphenated">
+                            <div class="form-text">Lowercase, alphanumeric and hyphens only. Used for subdomain.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Owner Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="owner_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Owner Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="owner_email" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Owner Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" name="owner_password" required minlength="8">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Plan <span class="text-danger">*</span></label>
+                            <select class="form-select" name="plan_id" required id="planSelect">
+                                <option value="">Select Plan</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Create Tenant
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Tenant Modal -->
+<div class="modal fade" id="viewTenantModal" tabindex="-1" aria-labelledby="viewTenantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewTenantModalLabel"><i class="bi bi-eye me-2"></i>Tenant Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewTenantContent">
+                <div class="text-center py-4"><i class="bi bi-hourglass-split fs-1"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, formatDate, esc, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let currentPage = 1;
+const pageSize = 20;
+let allPlans = [];
+
+// Load tenant management page
+async function loadTenantsPage() {
+    if (!hasRole('superadmin')) return;
+
+    try {
+        // Load plans for dropdown
+        const plansData = await api.superadmin.getPlans();
+        allPlans = plansData.plans || [];
+        populatePlanDropdown();
+
+        // Load tenants
+        await loadTenants(1);
+    } catch (error) {
+        console.error('Load tenants page error:', error);
+    }
+}
+
+function populatePlanDropdown() {
+    const select = document.getElementById('planSelect');
+    if (!select) return;
+    select.innerHTML = '<option value="">Select Plan</option>';
+    allPlans.forEach(plan => {
+        const opt = document.createElement('option');
+        opt.value = plan.id;
+        opt.textContent = `${plan.name} (${formatCurrency(plan.price, plan.currency)}/${plan.billing_period})`;
+        select.appendChild(opt);
+    }
+}
+
+async function loadTenants(page = 1) {
+    currentPage = page;
+    const search = document.getElementById('tenantSearch')?.value || '';
+    const status = document.getElementById('statusFilter')?.value || '';
+    const plan = document.getElementById('planFilter')?.value || '';
+
+    try {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: '20'
+        });
+        if (search) params.set('search', search);
+        if (status) params.set('status', status);
+        if (plan) params.set('plan_id', plan);
+
+        const data = await api.superadmin.getTenants(Object.fromEntries(params));
+
+        renderTenantsTable(data.tenants || []);
+        renderPagination(data.pagination || {});
+    } catch (error) {
+        console.error('Load tenants error:', error);
+    }
+}
+
+function renderTenantsTable(tenants) {
+    const tbody = document.querySelector('#tenantsTable tbody');
+    if (!tbody) return;
+
+    if (!tenants || tenants.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No tenants found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = tenants.map(t => {
+        const plan = t.subscription_plans;
+        const planName = plan?.name || '—';
+        const planPrice = plan ? formatCurrency(plan.price, plan.currency) : '—';
+        const propsCount = t.properties?.length || 0;
+        const roomsCount = t.rooms?.length || 0;
+        const status = t.status || '—';
+        const planEnd = t.plan_end_date ? formatDate(t.plan_end_date) : '—';
+        const planStatus = t.plan_status || '—';
+
+        return `
+            <tr>
+                <td>
+                    <div class="fw-medium">${esc(t.business_name)}</div>
+                    <small class="text-muted">${esc(t.slug)}.roomrental.com</small>
+                </td>
+                <td>
+                    <span class="badge bg-primary">${esc(planName)}</span>
+                    <br><small class="text-muted">${planPrice}/${plan?.billing_period || 'month'}</small>
+                </td>
+                <td>${t.properties_count || 0}</td>
+                <td>${t.rooms_count || 0}</td>
+                <td><span class="status-badge ${status}">${esc(status)}</span></td>
+                <td>
+                    <div>${esc(planStatus)}</div>
+                    <small class="text-muted">${t.payment_status || '—'}</small>
+                </td>
+                <td>${t.plan_end_date ? formatDate(t.plan_end_date) : '—'}</td>
+                <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="viewTenant('${esc(t.id)}')" title="View"><i class="bi bi-eye"></i></button>
+                        <button class="btn btn-outline-secondary" onclick="editTenant('${esc(t.id)}')" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-outline-${t.status === 'suspended' ? 'success' : 'warning'}" onclick="toggleStatus('${esc(t.id)}', '${t.status === 'suspended' ? 'active' : 'suspended'}')" title="${t.status === 'suspended' ? 'Activate' : 'Suspend'}">
+                            <i class="bi bi-${t.status === 'suspended' ? 'check-circle' : 'pause-circle'}"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function renderPagination(pagination) {
+    const container = document.getElementById('pagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    if (pagination.has_prev) {
+        html += `<li class="page-item"><a class="page-link" href="#" data-page="${pagination.page - 1}">Previous</a></li>`;
+    } else {
+        html += `<li class="page-item disabled"><span class="page-link">Previous</span></li>`;
+    }
+
+    for (let i = 1; i <= pagination.total_pages; i++) {
+        if (i === pagination.page) {
+            html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+        } else {
+            html += `<li class="page-item"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
+        }
+    }
+
+    if (pagination.has_next) {
+        html += `<li class="page-item"><a class="page-link" href="#" data-page="${pagination.page + 1}">Next</a></li>`;
+    } else {
+        html += `<li class="page-item disabled"><span class="page-link">Next</span></li>`;
+    }
+
+    container.innerHTML = html;
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    // Search with debounce
+    const searchInput = document.getElementById('tenantSearch');
+    if (searchInput) {
+        let debounceTimer;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => loadTenants(1), 300);
+        });
+    }
+
+    // Status filter
+    document.getElementById('statusFilter')?.addEventListener('change', () => loadTenants(1));
+    document.getElementById('planFilter')?.addEventListener('change', () => loadTenants(1));
+
+    // Clear filters
+    document.getElementById('clearFilters')?.addEventListener('click', () => {
+        document.getElementById('tenantSearch').value = '';
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('planFilter').value = '';
+        loadTenants(1);
+    });
+
+    // Pagination delegation
+    document.getElementById('pagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-page]');
+        if (link) {
+            e.preventDefault();
+            loadTenants(parseInt(link.dataset.page));
+        }
+    });
+
+    // Create tenant form
+    document.getElementById('createTenantForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+
+        try {
+            await api.superadmin.createTenant(data);
+            bootstrap.Modal.getInstance(document.getElementById('createTenantModal')).hide();
+            form.reset();
+            showSuccess('Tenant Created', 'Tenant created successfully');
+            loadTenants(1);
+            loadPlansForFilter();
+        } catch (error) {
+            showError('Create Failed', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-plus-circle me-1"></i> Create Tenant';
+        }
+    });
+
+    // Pagination delegation
+    document.getElementById('pagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-page]');
+        if (link) {
+            e.preventDefault();
+            loadTenants(parseInt(link.dataset.page));
+        }
+    });
+});
+
+async function loadPlansForFilter() {
+    try {
+        const data = await api.superadmin.getPlans();
+        const select = document.getElementById('planFilter');
+        if (select) {
+            select.innerHTML = '<option value="">All Plans</option>';
+            (data.plans || []).forEach(plan => {
+                const opt = document.createElement('option');
+                opt.value = plan.id;
+                opt.textContent = plan.name;
+                select.appendChild(opt);
+            });
+        }
+    } catch (error) {
+        console.error('Load plans for filter error:', error);
+    }
+}
+
+// View tenant
+window.viewTenant = async function(tenantId) {
+    const modal = new bootstrap.Modal(document.getElementById('viewTenantModal'));
+    const content = document.getElementById('viewTenantContent');
+    content.innerHTML = '<div class="text-center py-4"><i class="bi bi-hourglass-split fs-1"></i></div>';
+    modal.show();
+
+    try {
+        const data = await api.superadmin.getTenant(tenantId);
+        renderTenantDetails(data.tenant);
+    } catch (error) {
+        content.innerHTML = '<div class="alert alert-danger">Failed to load tenant details</div>';
+    }
+}
+
+function renderTenantDetails(t) {
+    const plan = t.subscription_plans;
+    const members = t.tenant_members || [];
+    const properties = t.properties || [];
+    const audit = t.audit_logs || [];
+
+    document.getElementById('viewTenantContent').innerHTML = `
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h6>Basic Info</h6>
+                <table class="table table-sm">
+                    <tr><th>Business Name</th><td>${esc(t.business_name)}</td></tr>
+                    <tr><th>Slug</th><td>${esc(t.slug)}.roomrental.com</td></tr>
+                    <tr><th>Status</th><td><span class="status-badge ${t.status}">${esc(t.status)}</span></td></tr>
+                    <tr><th>Created</th><td>${formatDate(t.created_at)}</td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>Subscription</h6>
+                <table class="table table-sm">
+                    <tr><th>Plan</th><td>${plan ? esc(plan.name) : '—'} (${plan ? formatCurrency(plan.price, plan.currency) + '/' + plan.billing_period : '—'})</td></tr>
+                    <tr><th>Plan Status</th><td><span class="badge ${t.plan_status === 'active' ? 'bg-success' : 'bg-warning'}">${esc(t.plan_status || '—')}</span></td></tr>
+                    <tr><th>Payment Status</th><td>${esc(t.payment_status || '—')}</td></tr>
+                    <tr><th>Expires</th><td>${t.plan_end_date ? formatDate(t.plan_end_date) : '—'}</td></tr>
+                    <tr><th>Payment</th><td>${t.payment_status} ${t.payment_received_date ? '(' + formatDate(t.payment_received_date) + ')' : ''}</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-3">
+            <div class="col-md-6">
+                <h6>Members (${(members || []).length})</h6>
+                ${members && members.length > 0 ? `
+                <div class="list-group list-group-flush">
+                    ${members.map(m => `
+                        <div class="list-group-item d-flex justify-content-between">
+                            <div>
+                                <span class="fw-medium">${esc(m.profiles?.full_name || m.user_id)}</span>
+                                <br><small class="text-muted">${esc(m.auth_users?.email || '—')}</small>
+                            </div>
+                            <span class="badge ${m.role === 'owner' ? 'bg-primary' : m.role === 'admin' ? 'bg-secondary' : 'bg-info'}">${esc(m.role)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                ` : '<p class="text-muted">No members</p>'}
+            </div>
+            <div class="col-md-6">
+                <h6>Properties (${(properties || []).length})</h6>
+                ${properties && properties.length > 0 ? `
+                <div class="list-group list-group-flush">
+                    ${properties.map(p => `
+                        <a href="/admin/properties/${p.id}" class="list-group-item list-group-item-action">
+                            <span class="fw-medium">${esc(p.name)}</span>
+                            <br><small class="text-muted">${esc(p.slug)} • ${esc(p.status)}</small>
+                        </a>
+                    `).join('')}
+                </div>
+                ` : '<p class="text-muted">No properties</p>'}
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <h6>Recent Activity</h6>
+            ${audit && audit.length > 0 ? `
+            <div class="list-group list-group-flush">
+                ${audit.slice(0, 10).map(a => `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>${esc(a.action)}</span>
+                            <small class="text-muted">${formatDate(a.created_at)}</small>
+                        </div>
+                        <small class="text-muted">${esc(a.entity_type)}: ${esc(a.entity_id)}</small>
+                    </div>
+                `).join('')}
+            </div>
+            ` : '<p class="text-muted">No recent activity</p>'}
+        </div>
+    `;
+}
+
+async function loadPlansForFilter() {
+    try {
+        const data = await api.superadmin.getPlans();
+        const select = document.getElementById('planFilter');
+        if (select) {
+            select.innerHTML = '<option value="">All Plans</option>';
+            (data.plans || []).forEach(plan => {
+                const opt = document.createElement('option');
+                opt.value = plan.id;
+                opt.textContent = plan.name;
+                select.appendChild(opt);
+            });
+        }
+    } catch (error) {
+        console.error('Load plans for filter error:', error);
+    }
+}
+
+let currentPage = 1;
+
+// Load on auth ready
+onAuthChange((state) => {
+    if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+        loadTenantsPage();
+        loadPlansForFilter();
+        loadTenants(1);
+    }
+});
+
+// Initial load if already authenticated
+if (!authState?.isLoading && hasRole('superadmin')) {
+    loadTenantsPage();
+    loadPlansForFilter();
+    loadTenants(1);
+}
+</script>

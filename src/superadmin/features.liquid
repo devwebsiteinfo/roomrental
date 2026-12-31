@@ -1,0 +1,565 @@
+---
+layout: layouts/base.liquid
+permalink: /superadmin/features.html
+title: Feature Entitlements
+description: Superadmin Feature Entitlement Management
+---
+
+{% include 'components/superadmin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/superadmin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Feature Entitlements</h1>
+                    <p class="page-subtitle mb-0">Manage features, assign to plans, and set tenant overrides</p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createFeatureModal">
+                    <i class="bi bi-plus-circle me-1"></i> New Feature
+                </button>
+            </div>
+
+            <!-- Features Table -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Features Catalog</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="featuresTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Key</th>
+                                    <th>Category</th>
+                                    <th>Plans Enabled</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plan-Feature Assignment -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Plan-Feature Assignment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Select Plan</label>
+                            <select class="form-select" id="assignPlanSelect">
+                                <option value="">Select a plan...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="planFeatureTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Category</th>
+                                    <th class="text-center">Enabled</th>
+                                    <th class="text-center">Limit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="planFeatureTableBody">
+                                <tr><td colspan="4" class="text-center text-muted py-4">Select a plan to manage features</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tenant Feature Overrides -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Tenant Feature Overrides</h5>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#overrideModal">
+                        <i class="bi bi-plus-circle me-1"></i> Add Override
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="overridesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tenant</th>
+                                    <th>Feature</th>
+                                    <th>Enabled</th>
+                                    <th>Limit</th>
+                                    <th>Expires</th>
+                                    <th>Set By</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Create Feature Modal -->
+<div class="modal fade" id="createFeatureModal" tabindex="-1" aria-labelledby="createFeatureModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createFeatureModalLabel"><i class="bi bi-plus-circle me-2"></i>New Feature</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createFeatureForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Feature Key <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="key" required placeholder="snake_case_key">
+                            <div class="form-text">Lowercase with underscores only (e.g., advanced_pricing)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Display Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" name="category">
+                                <option value="pricing">Pricing</option>
+                                <option value="property">Property</option>
+                                <option value="booking">Booking</option>
+                                <option value="reporting">Reporting</option>
+                                <option value="integration">Integration</option>
+                                <option value="general">General</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="featureIsActive" checked>
+                                <label class="form-check-label" for="featureIsActive">Active</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Feature</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Feature to Plan Modal -->
+<div class="modal fade" id="assignFeatureModal" tabindex="-1" aria-labelledby="assignFeatureModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="assignFeatureModalLabel"><i class="bi bi-puzzle me-2"></i>Assign Feature to Plan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="assignFeatureForm">
+                <input type="hidden" name="feature_id" id="assignFeatureId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Plan <span class="text-danger">*</span></label>
+                        <select class="form-select" name="plan_id" required id="assignPlanSelect">
+                            <option value="">Select Plan</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Limit (optional)</label>
+                        <input type="number" class="form-control" name="limit_value" min="1" placeholder="Leave empty for unlimited">
+                        <div class="form-text">Numeric limit for this feature. Empty = unlimited.</div>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_enabled" id="assignIsEnabled" checked>
+                        <label class="form-check-label" for="assignIsEnabled">Enabled</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Assign Feature</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Tenant Override Modal -->
+<div class="modal fade" id="overrideModal" tabindex="-1" aria-labelledby="overrideModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="overrideModalLabel"><i class="bi bi-person-gear me-2"></i>Set Tenant Feature Override</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="overrideForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tenant <span class="text-danger">*</span></label>
+                            <select class="form-select" name="tenant_id" required id="overrideTenantSelect">
+                                <option value="">Select Tenant</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Feature <span class="text-danger">*</span></label>
+                            <select class="form-select" name="feature_id" required id="overrideFeatureSelect">
+                                <option value="">Select Feature</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Limit</label>
+                            <input type="number" class="form-control" name="limit_value" min="1" placeholder="Unlimited">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Expires At (optional)</label>
+                            <input type="datetime-local" class="form-control" name="expires_at">
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_enabled" id="overrideIsEnabled" checked>
+                                <label class="form-check-label" for="overrideIsEnabled">Enabled</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Set Override</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let allPlans = [];
+
+// Load features page
+async function loadFeaturesPage() {
+    if (!hasRole('superadmin')) return;
+
+    try {
+        // Load plans for dropdowns
+        const plansData = await api.superadmin.getPlans();
+        allPlans = plansData.plans || [];
+        populatePlanDropdowns();
+
+        // Load features
+        await loadFeatures();
+        await loadPlanFeatureAssignments();
+        await loadTenantOverrides();
+    } catch (error) {
+        console.error('Load features page error:', error);
+    }
+}
+
+function populatePlanDropdowns() {
+    const selects = ['assignPlanSelect', 'planFilterSelect'];
+    selects.forEach(id => {
+        const select = document.getElementById(id);
+        if (select) {
+            select.innerHTML = '<option value="">Select Plan</option>';
+            allPlans.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${formatCurrency(p.price, p.currency)}/${p.billing_period})`;
+                select.appendChild(opt);
+            });
+        });
+    }
+
+    // Populate plan filter for plan-feature table
+    const planFilter = document.getElementById('planFilterSelect');
+    if (planFilter) {
+        planFilter.innerHTML = '<option value="">Select a plan...</option>';
+        allPlans.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            planFilter.appendChild(opt);
+        });
+    }
+}
+
+async function loadFeatures() {
+    try {
+        const data = await api.superadmin.getFeatures();
+        renderFeaturesTable(data.features || []);
+    } catch (error) {
+        console.error('Load features error:', error);
+    }
+}
+
+function renderFeaturesTable(features) {
+    const tbody = document.querySelector('#featuresTable tbody');
+    if (!tbody) return;
+
+    if (!features || features.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No features defined</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = features.map(f => {
+        const enabledPlans = f.plan_features?.filter(pf => pf.is_enabled).map(pf => pf.subscription_plans?.name).join(', ') || '—';
+
+        return `
+            <tr>
+                <td>
+                    <div class="fw-medium">${esc(f.name)}</div>
+                    <small class="text-muted">${esc(f.description || '')}</small>
+                </td>
+                <td><code>${esc(f.key)}</code></td>
+                <td><span class="badge bg-secondary">${esc(f.category)}</span></td>
+                <td>${esc(enabledPlans)}</td>
+                <td><span class="badge ${f.is_active ? 'bg-success' : 'bg-secondary'}">${f.is_active ? 'Active' : 'Inactive'}</span></td>
+                <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="editFeature('${esc(f.id)}')" title="Edit"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-outline-danger" onclick="deleteFeature('${esc(f.id)}')" title="Delete"><i class="bi bi-trash"></i></button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+async function loadPlanFeatureAssignments() {
+    const planSelect = document.getElementById('assignPlanSelect');
+    if (!planSelect) return;
+
+    planSelect.addEventListener('change', async () => {
+        const planId = planSelect.value;
+        const tbody = document.getElementById('planFeatureTableBody');
+        if (!planId) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Select a plan to manage features</td></tr>';
+            return;
+        }
+
+        try {
+            const data = await api.superadmin.getPlanFeatures(planSelect.value);
+            renderPlanFeatureTable(data.plan_features || []);
+        } catch (error) {
+            console.error('Load plan features error:', error);
+        }
+    }
+}
+
+function renderPlanFeatureTable(planFeatures) {
+    const tbody = document.getElementById('planFeatureTableBody');
+    if (!tbody) return;
+
+    if (!planFeatures || planFeatures.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No features assigned to this plan</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = planFeatures.map(pf => `
+        <tr>
+            <td>${esc(pf.features?.name || pf.features?.key)}</td>
+            <td><span class="badge bg-secondary">${esc(pf.features?.category || '—')}</span></td>
+            <td class="text-center">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" ${pf.is_enabled ? 'checked' : ''} onchange="togglePlanFeature('${esc(pf.plan_id)}', '${esc(pf.feature_id)}', this.checked)">
+                </div>
+            </td>
+            <td class="text-center">
+                ${pf.limit_value ? `<span class="badge bg-info">${pf.limit_value}</span>` : '<span class="text-muted">Unlimited</span>'}
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function loadTenantOverrides() {
+    try {
+        // This would need a new API endpoint, for now show placeholder
+        const tbody = document.getElementById('overridesTable tbody') || document.querySelector('#overridesTable tbody');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Tenant overrides loaded via API (endpoint to be implemented)</td></tr>';
+        }
+    } catch (error) {
+        console.error('Load overrides error:', error);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    // Create feature form
+    document.getElementById('createFeatureForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        data.is_active = data.is_active === 'on';
+
+        try {
+            await api.superadmin.createFeature(data);
+            bootstrap.Modal.getInstance(document.getElementById('createFeatureModal')).hide();
+            form.reset();
+            showSuccess('Feature Created', 'Feature created successfully');
+            loadFeatures();
+        } catch (error) {
+            showError('Create Failed', error.message);
+        } finally {
+            document.getElementById('createFeatureModal').querySelector('button[type="submit"]').disabled = false;
+        }
+    });
+
+    // Create feature modal reset
+    document.getElementById('createFeatureModal')?.addEventListener('hidden.bs.modal', () => {
+        document.getElementById('createFeatureForm').reset();
+    });
+
+    // Assign feature form
+    document.getElementById('assignFeatureForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        data.is_enabled = data.is_enabled === 'on';
+        if (data.limit_value === '') delete data.limit_value;
+
+        try {
+            await api.superadmin.assignFeatureToPlan(data.feature_id, data.plan_id, data.is_enabled, data.limit_value);
+            bootstrap.Modal.getInstance(document.getElementById('assignFeatureModal')).hide();
+            form.reset();
+            showSuccess('Assigned', 'Feature assigned to plan');
+            loadPlanFeatureAssignments();
+        } catch (error) {
+            showError('Assign Failed', error.message);
+        } finally {
+            form.querySelector('button[type="submit"]').disabled = false;
+        }
+    });
+
+    // Assign feature modal - populate plans
+    document.getElementById('assignFeatureModal')?.addEventListener('show.bs.modal', () => {
+        const select = document.getElementById('assignPlanSelect');
+        if (select && select.options.length <= 1) {
+            populatePlanDropdowns();
+        }
+    });
+
+    // Override form
+    document.getElementById('overrideForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        data.is_enabled = data.is_enabled === 'on';
+        if (data.limit_value === '') delete data.limit_value;
+        if (!data.expires_at) delete data.expires_at;
+
+        try {
+            await api.superadmin.setTenantFeatureOverride(data.tenant_id, data.feature_id, data);
+            bootstrap.Modal.getInstance(document.getElementById('overrideModal')).hide();
+            form.reset();
+            showSuccess('Override Set', 'Tenant feature override created');
+            loadTenantOverrides();
+        } catch (error) {
+            showError('Override Failed', error.message);
+        } finally {
+            form.querySelector('button[type="submit"]').disabled = false;
+        }
+    });
+
+    // Override modal - populate tenants and features
+    document.getElementById('overrideModal')?.addEventListener('show.bs.modal', async () => {
+        const tenantSelect = document.getElementById('overrideTenantSelect');
+        const featureSelect = document.getElementById('overrideFeatureSelect');
+
+        if (tenantSelect && tenantSelect.options.length <= 1) {
+            try {
+                const data = await api.superadmin.getTenants({ limit: 100 });
+                tenantSelect.innerHTML = '<option value="">Select Tenant</option>';
+                (data.tenants || []).forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.textContent = `${t.business_name} (${t.slug})`;
+                    tenantSelect.appendChild(opt);
+                });
+            } catch (error) {
+                console.error('Load tenants for override error:', error);
+            }
+        }
+
+        if (featureSelect && featureSelect.options.length <= 1) {
+            try {
+                const data = await api.superadmin.getFeatures();
+                featureSelect.innerHTML = '<option value="">Select Feature</option>';
+                (data.features || []).forEach(f => {
+                    if (f.is_active) {
+                        const opt = document.createElement('option');
+                        opt.value = f.id;
+                        opt.textContent = `${f.name} (${f.key})`;
+                        featureSelect.appendChild(opt);
+                    }
+                });
+            } catch (error) {
+                console.error('Load features for override error:', error);
+            }
+        }
+    });
+});
+
+async function togglePlanFeature(planId, featureId, enabled) {
+    try {
+        await api.superadmin.assignFeatureToPlan(planId, featureId, enabled);
+        showSuccess('Updated', `Feature ${enabled ? 'enabled' : 'disabled'} for plan`);
+    } catch (error) {
+        showError('Update Failed', error.message);
+        // Revert checkbox
+        const event = new Event('change');
+        document.querySelector(`input[onchange*="${planId}"][onchange*="${featureId}"]`)?.dispatchEvent(event);
+    }
+}
+
+// Load on auth ready
+onAuthChange((state) => {
+    if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+        loadFeaturesPage();
+    }
+});
+
+// Initial load if already authenticated
+if (!authState?.isLoading && hasRole('superadmin')) {
+    loadFeaturesPage();
+}
+</script>

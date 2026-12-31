@@ -15,7 +15,7 @@ description: Superadmin Platform Dashboard
             <div class="page-header">
                 <div>
                     <h1 class="page-title">Platform Dashboard</h1>
-                    <p class="page-subtitle">Welcome, <span data-auth-user-name="">Superadmin</span>. Platform overview and management.</p>
+                    <p class="page-subtitle">Welcome, <span id="superadminName">Superadmin</span>. Platform overview and management.</p>
                 </div>
                 <div class="page-actions">
                     <a href="/superadmin/tenants/new" class="btn btn-primary">
@@ -48,6 +48,13 @@ description: Superadmin Platform Dashboard
                     </div>
                 </div>
                 <div class="stat-card">
+                    <div class="stat-icon danger"><i class="bi bi-x-circle"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="statExpiredTenants">—</div>
+                        <div class="stat-label">Expired Subscriptions</div>
+                    </div>
+                </div>
+                <div class="stat-card">
                     <div class="stat-icon info"><i class="bi bi-currency-rupee"></i></div>
                     <div class="stat-content">
                         <div class="stat-value" id="statTotalRevenue">—</div>
@@ -57,57 +64,45 @@ description: Superadmin Platform Dashboard
                 <div class="stat-card">
                     <div class="stat-icon primary"><i class="bi bi-credit-card"></i></div>
                     <div class="stat-content">
-                        <div class="stat-value" id="statBasicTenants">—</div>
-                        <div class="stat-label">Basic Plan</div>
+                        <div class="stat-value" id="statTotalProperties">—</div>
+                        <div class="stat-label">Total Properties</div>
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon success"><i class="bi bi-credit-card-2-front"></i></div>
+                    <div class="stat-icon success"><i class="bi bi-door-open"></i></div>
                     <div class="stat-content">
-                        <div class="stat-value" id="statPremiumTenants">—</div>
-                        <div class="stat-label">Premium Plan</div>
+                        <div class="stat-value" id="statTotalRooms">—</div>
+                        <div class="stat-label">Total Rooms</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon info"><i class="bi bi-calendar-check"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="statTotalBookings">—</div>
+                        <div class="stat-label">Active Bookings</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tenants Table & Quick Actions -->
+            <!-- Plan Distribution & Expiry Alerts -->
             <div class="row g-4">
                 <div class="col-lg-8">
-                    <!-- Recent Tenants -->
+                    <!-- Plan Distribution -->
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="card-title mb-0">Recent Tenants</h5>
-                            <a href="/superadmin/tenants" class="btn btn-sm btn-outline-primary">View All</a>
+                            <h5 class="card-title mb-0">Plan Distribution</h5>
                         </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-hover mb-0" id="recentTenantsTable">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Tenant</th>
-                                            <th>Plan</th>
-                                            <th>Properties</th>
-                                            <th>Rooms</th>
-                                            <th>Status</th>
-                                            <th>Expires</th>
-                                            <th class="text-end">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td colspan="7" class="text-center py-4 text-muted">Loading...</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                        <div class="card-body">
+                            <div class="row" id="planDistribution">
+                                <div class="col-12 text-center text-muted py-4">Loading...</div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-lg-4">
+
                     <!-- Expiry Alerts -->
-                    <div class="card mb-4">
+                    <div class="card mt-4">
                         <div class="card-header bg-warning bg-opacity-10 border-warning">
-                            <h5 class="card-title mb-0 text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Expiring Soon</h5>
+                            <h5 class="card-title mb-0 text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Expiring Soon (30 days)</h5>
                         </div>
                         <div class="card-body p-0">
                             <div class="list-group list-group-flush" id="expiryAlertsList">
@@ -115,9 +110,10 @@ description: Superadmin Platform Dashboard
                             </div>
                         </div>
                     </div>
-
+                </div>
+                <div class="col-lg-4">
                     <!-- Platform Health -->
-                    <div class="card">
+                    <div class="card mb-4">
                         <div class="card-header">
                             <h5 class="card-title mb-0"><i class="bi bi-activity me-2"></i>Platform Health</h5>
                         </div>
@@ -130,7 +126,7 @@ description: Superadmin Platform Dashboard
                                 <span>Auth Service</span>
                                 <span class="badge bg-success">Operational</span>
                             </div>
-                            <div class="d-flex justify_content-between mb-3">
+                            <div class="d-flex justify-content-between mb-3">
                                 <span>Storage</span>
                                 <span class="badge bg-success">Available</span>
                             </div>
@@ -140,10 +136,113 @@ description: Superadmin Platform Dashboard
                             </div>
                         </div>
                     </div>
+
+                    <!-- Quick Stats -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Quick Stats</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Total Properties</span>
+                                <span class="fw-bold" id="statTotalProperties">—</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Total Rooms</span>
+                                <span class="fw-bold" id="statTotalRooms">—</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Active Bookings</span>
+                                <span class="fw-bold" id="statTotalBookings">—</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Monthly Revenue</span>
+                                <span class="fw-bold" id="statTotalRevenue">—</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </main>
 </div>
 
-{% include 'components/footer.liquid' %}
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, formatDate, esc } from '/assets/js/utils.js';
+import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+// Load superadmin dashboard
+async function loadSuperadminDashboard() {
+    if (!hasRole('superadmin')) return;
+
+    try {
+        const data = await api.superadmin.getAnalytics();
+
+        // Stats
+        document.getElementById('statTotalTenants').textContent = data.total_tenants || 0;
+        document.getElementById('statActiveTenants').textContent = data.active_tenants || 0;
+        document.getElementById('statSuspendedTenants').textContent = data.suspended_tenants || 0;
+        document.getElementById('statExpiredTenants').textContent = data.expired_subscriptions || 0;
+        document.getElementById('statTotalRevenue').textContent = formatCurrency(data.monthly_revenue || 0);
+        document.getElementById('statTotalProperties').textContent = data.total_properties || 0;
+        document.getElementById('statTotalRooms').textContent = data.total_rooms || 0;
+        document.getElementById('statTotalBookings').textContent = data.active_bookings || 0;
+        document.getElementById('statTotalProperties').textContent = data.total_properties || 0;
+        document.getElementById('statTotalRooms').textContent = data.total_rooms || 0;
+        document.getElementById('statTotalBookings').textContent = data.active_bookings || 0;
+
+        // Plan distribution
+        const planDistContainer = document.getElementById('planDistribution');
+        if (data.plan_distribution && Object.keys(data.plan_distribution).length > 0) {
+            planDistContainer.innerHTML = Object.entries(data.plan_distribution).map(([plan, count]) => `
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-0 bg-light">
+                        <div class="card-body text-center">
+                            <h6 class="card-title">${esc(plan)}</h6>
+                            <div class="display-4 fw-bold text-primary">${count}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            planDistContainer.innerHTML = '<div class="col-12 text-center text-muted py-4">No plan data</div>';
+        }
+
+        // Expiry alerts
+        const alertsList = document.getElementById('expiryAlertsList');
+        if (data.expiry_alerts && data.expiry_alerts.length > 0) {
+            alertsList.innerHTML = data.expiry_alerts.map(a => `
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-medium">${esc(a.tenant)}</span>
+                            <br><small class="text-muted">Expires: ${formatDate(a.plan_end_date)}</small>
+                        </div>
+                        <span class="badge bg-warning text-dark">${a.days_remaining} days</span>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            alertsList.innerHTML = '<div class="list-group-item text-center text-muted py-4">No expiring subscriptions</div>';
+        }
+    } catch (error) {
+        console.error('Dashboard error:', error);
+    }
+}
+
+// Load on auth ready
+onAuthChange((state) => {
+    if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+        loadSuperadminDashboard();
+    }
+});
+
+// Initial load if already authenticated
+if (!authState?.isLoading && hasRole('superadmin')) {
+    loadSuperadminDashboard();
+}
+</script>
