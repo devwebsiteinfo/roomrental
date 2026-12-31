@@ -1,0 +1,105 @@
+<!-- Form Component Helpers -->
+<!-- These are Liquid macros for consistent form rendering -->
+
+{% comment %}Input Field{% endcomment %}
+{% macro input_field(name, label, type='text', value='', required=false, placeholder='', help='', error='', class='', readonly=false, disabled=false) %}
+<div class="mb-3">
+    <label for="{{ name }}" class="form-label">{{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+    <input type="{{ type }}" class="form-control {{ class }} {% if error %}is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" value="{{ value }}" placeholder="{{ placeholder }}" {% if readonly %}readonly{% endif %} {% if disabled %}disabled{% endif %} {% if required %}required{% endif %} aria-describedby="{{ name }}-help {{ name }}-error">
+    {% if help %}
+    <div id="{{ name }}-help" class="form-text">{{ help }}</div>
+    {% endif %}
+    {% if error %}
+    <div id="{{ name }}-error" class="invalid-feedback">{{ error }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% comment %}Select Field{% endcomment %}
+{% macro select_field(name, label, options, value='', required=false, placeholder='Select...', help='', error='', class='', disabled=false) %}
+<div class="mb-3">
+    <label for="{{ name }}" class="form-label">{{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+    <select class="form-select {{ class }} {% if error %}is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" {% if disabled %}disabled{% endif %} {% if required %}required{% endif %} aria-describedby="{{ name }}-help {{ name }}-error">
+        <option value="">{{ placeholder }}</option>
+        {% for option in options %}
+        <option value="{{ option.value | default: option }}" {% if option.value == value or option == value %}selected{% endif %}>{{ option.label | default: option }}</option>
+        {% endfor %}
+    </select>
+    {% if help %}
+    <div id="{{ name }}-help" class="form-text">{{ help }}</div>
+    {% endif %}
+    {% if error %}
+    <div id="{{ name }}-error" class="invalid-feedback">{{ error }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% comment %}Textarea Field{% endcomment %}
+{% macro textarea_field(name, label, value='', required=false, placeholder='', help='', error='', class='', rows=4, readonly=false, disabled=false) %}
+<div class="mb-3">
+    <label for="{{ name }}" class="form-label">{{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+    <textarea class="form-control {{ class }} {% if error %}is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" rows="{{ rows }}" placeholder="{{ placeholder }}" {% if readonly %}readonly{% endif %} {% if disabled %}disabled{% endif %} {% if required %}required{% endif %} aria-describedby="{{ name }}-help {{ name }}-error">{{ value }}</textarea>
+    {% if help %}
+    <div id="{{ name }}-help" class="form-text">{{ help }}</div>
+    {% endif %}
+    {% if error %}
+    <div id="{{ name }}-error" class="invalid-feedback">{{ error }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% comment %}Checkbox Field{% endcomment %}
+{% macro checkbox_field(name, label, value='1', checked=false, help='', error='', class='', disabled=false) %}
+<div class="mb-3 form-check">
+    <input type="checkbox" class="form-check-input {% if error %}is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" value="{{ value }}" {% if checked %}checked{% endif %} {% if disabled %}disabled{% endif %} aria-describedby="{{ name }}-help {{ name }}-error">
+    <label class="form-check-label" for="{{ name }}">{{ label }}</label>
+    {% if help %}
+    <div id="{{ name }}-help" class="form-text">{{ help }}</div>
+    {% endif %}
+    {% if error %}
+    <div id="{{ name }}-error" class="invalid-feedback">{{ error }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% comment %}Switch Field (Bootstrap 5){% endcomment %}
+{% macro switch_field(name, label, value='1', checked=false, help='', error='', class='', disabled=false) %}
+<div class="mb-3 form-check form-switch">
+    <input type="checkbox" class="form-check-input {% if error %}is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" value="{{ value }}" {% if checked %}checked{% endif %} {% if disabled %}disabled{% endif %} aria-describedby="{{ name }}-help {{ name }}-error">
+    <label class="form-check-label" for="{{ name }}">{{ label }}</label>
+    {% if help %}
+    <div id="{{ name }}-help" class="form-text">{{ help }}</div>
+    {% endif %}
+    {% if error %}
+    <div id="{{ name }}-error" class="invalid-feedback">{{ error }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% comment %}File Upload Field{% endcomment %}
+{% macro file_field(name, label, accept='', required=false, help='', error='', class='', multiple=false) %}
+<div class="mb-3">
+    <label for="{{ name }}" class="form-label">{{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}</label>
+    <input type="file" class="form-control {{ class }} {% if error %}is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" accept="{{ accept }}" {% if multiple %}multiple{% endif %} {% if required %}required{% endif %} aria-describedby="{{ name }}-help {{ name }}-error">
+    {% if help %}
+    <div id="{{ name }}-help" class="form-text">{{ help }}</div>
+    {% endif %}
+    {% if error %}
+    <div id="{{ name }}-error" class="invalid-feedback">{{ error }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% comment %}Hidden Field{% endcomment %}
+{% macro hidden_field(name, value='') %}
+<input type="hidden" name="{{ name }}" value="{{ value }}">
+{% endmacro %}
+
+{% comment %}Form Actions (Save/Cancel){% endcomment %}
+{% macro form_actions(save_text='Save', cancel_url='#', cancel_text='Cancel', save_class='btn-primary', extra='') %}
+<div class="d-flex justify-content-end gap-2">
+    <a href="{{ cancel_url }}" class="btn btn-outline-secondary">{{ cancel_text }}</a>
+    <button type="submit" class="btn {{ save_class }}">{{ save_text }}</button>
+    {{ extra | safe }}
+</div>
+{% endmacro %}

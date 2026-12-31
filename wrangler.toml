@@ -1,0 +1,92 @@
+# Cloudflare Pages Configuration for RoomRental
+# This file configures the Pages Functions and build settings
+
+name = "roomrental"
+compatibility_date = "2024-12-01"
+pages_build_output_dir = "public"
+
+# Build configuration
+[build]
+command = "npm run build"
+cwd = "."
+
+# Environment variables (non-secret)
+# These are set in Cloudflare Pages Dashboard > Settings > Environment variables
+[vars]
+# SUPABASE_URL = "https://your-project-ref.supabase.co"
+# SUPABASE_ANON_KEY = "your-anon-key"
+# SESSION_SECRET = "your-32-char-secret"
+# APP_BASE_URL = "https://your-domain.com"
+
+# Functions configuration
+[functions]
+# Node.js compatibility
+node_compat = true
+
+# =============================================================================
+# ROUTING RULES
+# =============================================================================
+# These ensure proper SPA-like routing for admin dashboards
+
+[[routes]]
+pattern = "/admin/*"
+destination = "/admin/index.html"
+
+[[routes]]
+pattern = "/clerk/*"
+destination = "/clerk/index.html"
+
+[[routes]]
+pattern = "/superadmin/*"
+destination = "/superadmin/index.html"
+
+[[routes]]
+pattern = "/api/*"
+destination = "/api/*"
+
+# =============================================================================
+# HEADERS FOR SECURITY
+# =============================================================================
+# Security headers applied to all responses
+
+[headers]
+  # Prevent MIME type sniffing
+  "X-Content-Type-Options" = "nosniff"
+  # Prevent clickjacking
+  "X-Frame-Options" = "DENY"
+  # XSS protection
+  "X-XSS-Protection" = "1; mode=block"
+  # Referrer policy
+  "Referrer-Policy" = "strict-origin-when-cross-origin"
+  # Permissions policy
+  "Permissions-Policy" = "camera=(), microphone=(), geolocation=()"
+
+  # Cache static assets aggressively
+  "/assets/*"
+    "Cache-Control" = "public, max-age=31536000, immutable"
+
+  # No cache for API routes
+  "/api/*"
+    "Cache-Control" = "no-store, no-cache, must-revalidate, proxy-revalidate"
+    "Pragma" = "no-cache"
+    "Expires" = "0"
+
+  # Service worker
+  "/sw.js"
+    "Cache-Control" = "no-cache"
+    "Service-Worker-Allowed" = "/"
+
+# =============================================================================
+# REDIRECTS
+# =============================================================================
+# Legacy URL redirects if needed
+
+[[redirects]]
+from = "/home"
+to = "/"
+status = 301
+
+[[redirects]]
+from = "/dashboard"
+to = "/admin/"
+status = 302

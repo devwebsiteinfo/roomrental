@@ -1,0 +1,59 @@
+<aside class="admin-sidebar" role="navigation" aria-label="Superadmin sidebar">
+    <div class="sidebar-header">
+        <div class="platform-info">
+            <div class="platform-avatar">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <div class="platform-details">
+                <h6 class="mb-0">Platform Admin</h6>
+                <small class="text-muted">Superadmin Panel</small>
+            </div>
+        </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Superadmin menu">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/superadmin/' %}active{% endif %}" href="/superadmin/">
+                    <i class="bi bi-speedometer2"></i> Platform Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/superadmin/tenants' %}active{% endif %}" href="/superadmin/tenants">
+                    <i class="bi bi-building"></i> Tenant Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/superadmin/plans' %}active{% endif %}" href="/superadmin/plans">
+                    <i class="bi bi-credit-card"></i> Subscription Plans
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/superadmin/features' %}active{% endif %}" href="/superadmin/features">
+                    <i class="bi bi-puzzle"></i> Feature Entitlements
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/superadmin/settings' %}active{% endif %}" href="/superadmin/settings">
+                    <i class="bi bi-gear"></i> Platform Settings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/superadmin/audit' %}active{% endif %}" href="/superadmin/audit">
+                    <i class="bi bi-journal-text"></i> Audit Logs
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/superadmin/analytics' %}active{% endif %}" href="/superadmin/analytics">
+                    <i class="bi bi-graph-up"></i> Platform Analytics
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="platform-stats">
+            <small class="text-muted d-block">Total Tenants: <span id="totalTenants">—</span></small>
+            <small class="text-muted d-block">Active: <span id="activeTenants">—</span></small>
+            <small class="text-muted d-block">Revenue: <span id="totalRevenue">—</span></small>
+        </div>
+    </div>
+</aside>

@@ -1,0 +1,57 @@
+<!-- Hero Section Component -->
+<!-- Usage: {% include 'components/hero.liquid', title: 'Custom Title', subtitle: 'Custom Subtitle', background: '/path/to/image.jpg' %} -->
+
+<section class="hero" style="{% if background %}background-image: url('{{ background }}');{% endif %}">
+    <div class="hero-content">
+        <h1 class="hero-title">{{ title | default: 'Welcome to Your Hotel' }}</h1>
+        <p class="hero-subtitle">{{ subtitle | default: 'Experience comfort and luxury at its finest. Book your stay today.' }}</p>
+
+        <form class="hero-search" id="availabilitySearchForm">
+            <div class="search-form-row">
+                <div class="search-form-group">
+                    <label class="search-form-label" for="checkIn">Check-in</label>
+                    <input type="date" class="search-form-control" id="checkIn" name="check_in" required>
+                </div>
+                <div class="search-form-group">
+                    <label class="search-form-label" for="checkOut">Check-out</label>
+                    <input type="date" class="search-form-control" id="checkOut" name="check_out" required>
+                </div>
+                <div class="search-form-group">
+                    <label class="search-form-label" for="guests">Guests</label>
+                    <div class="d-flex gap-2">
+                        <div class="search-form-group flex-fill" style="margin: 0;">
+                            <label class="search-form-label" for="adults">Adults</label>
+                            <div class="d-flex align-items-center" data-guest-counter="adults">
+                                <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                <span class="px-3 fw-bold" data-value>1</span>
+                                <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                <input type="hidden" name="adults" value="1">
+                            </div>
+                        </div>
+                        <div class="search-form-group flex-fill" style="margin: 0;">
+                            <label class="search-form-label" for="children">Children</label>
+                            <div class="d-flex align-items-center" data-guest-counter="children">
+                                <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                <span class="px-3 fw-bold" data-value>0</span>
+                                <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                <input type="hidden" name="children" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-form-group">
+                    <label class="search-form-label" for="rooms">Rooms</label>
+                    <div class="d-flex align-items-center" data-guest-counter="rooms">
+                        <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                        <span class="px-3 fw-bold" data-value>1</span>
+                        <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                        <input type="hidden" name="rooms" value="1">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg search-btn">
+                    <i class="bi bi-search me-2"></i>Search Availability
+                </button>
+            </div>
+        </form>
+    </div>
+</section>

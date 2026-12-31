@@ -1,0 +1,62 @@
+<!-- Table Component -->
+<!-- Usage: {% include 'components/table.liquid', headers: ['Col1', 'Col2'], rows: [[data1, data2], [data3, data4]], empty_message: 'No data', sortable: true, striped: true, hover: true %} -->
+
+<div class="table-responsive">
+    <table class="table {% if striped != false %}table-striped{% endif %} {% if hover != false %}table-hover{% endif %} {% if bordered %}table-bordered{% endif %} align-middle">
+        <thead class="table-light">
+            <tr>
+                {% for header in headers %}
+                <th scope="col" {% if sortable %}class="sortable" data-sort="{{ header | slugify }}"{% endif %}>{{ header }}</th>
+                {% endfor %}
+                {% if actions %}<th scope="col" class="text-end">Actions</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% if rows and rows.size > 0 %}
+                {% for row in rows %}
+                <tr>
+                    {% for cell in row %}
+                    <td>{{ cell }}</td>
+                    {% endfor %}
+                    {% if actions %}
+                    <td class="text-end">
+                        {{ actions | safe }}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="{{ headers.size | plus: (actions | default: false) | as_int }}" class="text-center py-4 text-muted">
+                    {% if empty_icon %}<i class="bi {{ empty_icon }} fs-1 d-block mb-2"></i>{% endif %}
+                    {{ empty_message | default: 'No data available' }}
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% if pagination %}
+<nav aria-label="Pagination">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item"><a class="page-link" href="{{ pagination.prev_url }}">Previous</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+        {% for page_num in pagination.pages %}
+            {% if page_num == pagination.current %}
+            <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="{{ pagination.base_url }}?page={{ page_num }}">{{ page_num }}</a></li>
+            {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+        <li class="page-item"><a class="page-link" href="{{ pagination.next_url }}">Next</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

@@ -1,0 +1,74 @@
+<aside class="admin-sidebar" role="navigation" aria-label="Admin sidebar">
+    <div class="sidebar-header">
+        <div class="tenant-info">
+            <div class="tenant-avatar" id="sidebarTenantAvatar">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="tenant-details">
+                <h6 class="mb-0" id="sidebarTenantName">Select Property</h6>
+                <small class="text-muted" id="sidebarTenantType">Hotel</small>
+            </div>
+        </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Admin menu">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/' %}active{% endif %}" href="/admin/">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/properties' %}active{% endif %}" href="/admin/properties">
+                    <i class="bi bi-building"></i> Properties
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/rooms' %}active{% endif %}" href="/admin/rooms">
+                    <i class="bi bi-door-open"></i> Rooms & Types
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/bookings' %}active{% endif %}" href="/admin/bookings">
+                    <i class="bi bi-calendar-check"></i> Bookings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/amenities' %}active{% endif %}" href="/admin/amenities">
+                    <i class="bi bi-tag"></i> Amenities
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/content' %}active{% endif %}" href="/admin/content">
+                    <i class="bi bi-file-text"></i> Website Content
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/settings' %}active{% endif %}" href="/admin/settings">
+                    <i class="bi bi-gear"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/users' %}active{% endif %}" href="/admin/users">
+                    <i class="bi bi-people"></i> Staff & Users
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if page.url == '/admin/reports' %}active{% endif %}" href="/admin/reports">
+                    <i class="bi bi-graph-up"></i> Reports
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="subscription-status">
+            <small class="text-muted">Plan: <span id="planName">Basic</span></small>
+            <div class="progress mt-1" style="height: 4px;">
+                <div class="progress-bar" id="planUsage" role="progressbar" style="width: 45%"></div>
+            </div>
+            <small class="text-muted">Expires: <span id="planExpiry">—</span></small>
+        </div>
+        <a href="/admin/subscription" class="btn btn-outline-primary w-100 mt-3" id="upgradeBtn">
+            <i class="bi bi-arrow-up-circle me-1"></i> Upgrade Plan
+        </a>
+    </div>
+</aside>
