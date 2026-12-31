@@ -34,14 +34,19 @@ roomrental/
 │   │   ├── layout/           # base.liquid, admin.liquid, superadmin.liquid
 │   │   ├── components/       # navbar, sidebar, card, table, modal, toast, form
 │   │   └── partials/
-│   ├── admin/                # Tenant admin pages
+│   ├── admin/                # Tenant admin pages (10 pages in .phase7-broken/ for v1.07+)
 │   │   ├── index.liquid          # Dashboard (v1.06.1)
-│   │   ├── properties.liquid
-│   │   ├── rooms.liquid
-│   │   ├── bookings.liquid
-│   │   ├── amenities.liquid
-│   │   ├── settings.liquid
-│   │   └── users.liquid
+│   │   ├── properties.liquid     # Deferred
+│   │   ├── rooms.liquid          # Deferred
+│   │   ├── bookings.liquid       # Deferred
+│   │   ├── amenities.liquid      # Deferred
+│   │   ├── pricing.liquid        # Deferred
+│   │   ├── content.liquid        # Deferred
+│   │   ├── branding.liquid       # Deferred
+│   │   ├── staff.liquid          # Deferred
+│   │   ├── settings.liquid       # Deferred
+│   │   ├── reports.liquid        # Deferred
+│   │   └── users.liquid          # Deferred
 │   ├── clerk/                # Clerk read-only pages
 │   │   ├── index.liquid          # Dashboard (v1.06.1)
 │   │   ├── rooms.liquid
@@ -263,11 +268,24 @@ npx serve public
 | Single-page placeholders for dashboards | Not functional | Phase 3, 6, 7: Build real dashboards |
 | No error boundaries in JS | Uncaught errors crash UI | Add try/catch + toast notifications |
 | No CSP headers configured | Security hardening | Phase 2+: Add CSP via _headers |
-| No rate limiting on auth endpoints | Brute force risk | Phase 2: Add Cloudflare rate limiting |
+| No rate limiting on auth/public endpoints | Brute force risk | Post-launch: Cloudflare KV rate limiter (requires KV namespace) |
 | Report grouping (week/month) uses simple aggregation | Not database-level | Future: Use Postgres date_trunc for grouping |
 | Additional charges in pricing are simplified (hardcoded amounts) | Not configurable per property | Future: Load from additional_charges table |
 | Tax calculation not implemented (returns 0) | Incomplete pricing | Future: Implement tax rules engine |
 | .phase6-wip/, .phase7-broken/, compute_hashes.ps1, package-lock.json remain untracked | Clutter | Clean up in future |
+
+## 6.1 Post-Launch Backlog
+
+| Item | Description | Priority |
+|------|-------------|----------|
+| 10 Admin Pages | `src/admin/` pages in `.phase7-broken/`: properties, room-types, rooms, amenities, pricing, content, branding, staff, settings, reports | High |
+| Rate Limiting | Per-IP rate limiter on `/api/public/holds` and `/api/public/bookings` using Cloudflare KV (requires KV namespace creation in dashboard) | High |
+| Phase 6 DB Tests | Tenant isolation, suspended tenant, RLS spot-check, E2E booking flow — run against deployed Cloudflare URL with production secrets | High |
+| Email Notifications | Booking confirmation, hold expiry, check-in/out reminders via Resend/SendGrid | Medium |
+| Payment Gateway | Integration with Razorpay/Stripe for online payments | Medium |
+| Custom Domains | Cloudflare Custom Hostnames setup for tenant custom domains | Medium |
+| SEO Optimization | Meta tags, sitemap.xml, robots.txt, structured data | Low |
+| Performance | Image optimization (when storage added), CDN caching, bundle analysis | Low |
 
 ## 7. References
 

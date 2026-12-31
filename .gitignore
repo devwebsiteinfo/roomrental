@@ -57,3 +57,11 @@ temp/
 *.key
 *.crt
 secrets/
+# Phase WIP folders (never commit)
+.phase6-wip/
+.phase7-broken/
+compute_hashes.ps1
+
+# Package lock (commit for reproducible installs)
+# package-lock.json
+

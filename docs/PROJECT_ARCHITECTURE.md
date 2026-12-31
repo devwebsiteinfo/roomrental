@@ -1,6 +1,6 @@
 # PROJECT_ARCHITECTURE.md — RoomRental
 
-Permanent technical reference. Last updated **1 January 2027** (version line v1.06.1).
+Permanent technical reference. Last updated **1 January 2027** (version line v1.07).
 
 ## 1. Purpose and Stack
 
@@ -54,14 +54,19 @@ roomrental/
 │   │   │   ├── toast.liquid
 │   │   │   └── form.liquid
 │   │   └── partials/             # Small reusable snippets
-│   ├── admin/                    # Tenant admin pages
+│   ├── admin/                    # Tenant admin pages (10 pages in .phase7-broken/ for v1.07+)
 │   │   ├── index.liquid          # Dashboard (v1.06.1)
-│   │   ├── properties.liquid
-│   │   ├── rooms.liquid
-│   │   ├── bookings.liquid
-│   │   ├── amenities.liquid
-│   │   ├── settings.liquid
-│   │   └── users.liquid
+│   │   ├── properties.liquid     # Deferred
+│   │   ├── rooms.liquid          # Deferred
+│   │   ├── bookings.liquid       # Deferred
+│   │   ├── amenities.liquid      # Deferred
+│   │   ├── pricing.liquid        # Deferred
+│   │   ├── content.liquid        # Deferred
+│   │   ├── branding.liquid       # Deferred
+│   │   ├── staff.liquid          # Deferred
+│   │   ├── settings.liquid       # Deferred
+│   │   ├── reports.liquid        # Deferred
+│   │   └── users.liquid          # Deferred
 │   ├── clerk/                    # Clerk read-only pages
 │   │   ├── index.liquid          # Dashboard (v1.06.1)
 │   │   ├── rooms.liquid
@@ -117,11 +122,14 @@ roomrental/
 │   │   │   ├── bookings.js
 │   │   │   ├── amenities.js
 │   │   │   ├── settings.js
-│   │   │   └── dashboard.js      # New in v1.06
+│   │   │   ├── dashboard.js      # v1.06
+│   │   │   ├── pricing.js        # v1.06.1 — pricing_rules & additional_charges CRUD
+│   │   │   └── reports.js        # v1.06.1 — occupancy, revenue, bookings reports
 │   │   ├── clerk/                # Clerk read-only APIs
 │   │   │   ├── rooms.js
 │   │   │   ├── bookings.js       # Enhanced with /rooms, /availability (v1.06)
-│   │   │   └── availability.js
+│   │   │   ├── availability.js
+│   │   │   └── dashboard.js      # v1.06.1 — clerk read-only dashboard stats
 │   │   ├── superadmin/           # Superadmin APIs
 │   │   │   ├── tenants.js
 │   │   │   ├── plans.js

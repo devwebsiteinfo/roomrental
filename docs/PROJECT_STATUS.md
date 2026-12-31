@@ -154,11 +154,15 @@
 | Supabase Migration | ✅ Passed | Pushed to remote, verified in migration list |
 | Eleventy Dryrun | ✅ Passed | Completes in 0.40s (v1.06/v1.06.1 fix) |
 | API Syntax Check | ✅ Passed | All tracked API files pass `node --check` |
+| Sanitizer Test | ✅ Passed | All XSS vectors blocked, scripts/styles removed with contents (v1.07) |
 | Unit Tests | ⏳ Not started | Phase 8 |
 | Integration Tests | ⏳ Not started | Phase 8 |
 | Security Tests | ⏳ Not started | Phase 8 |
 | RBAC Tests | ⏳ Not started | Phase 3+ |
-| Tenant Isolation Tests | ⏳ Not started | Phase 3+ |
+| Tenant Isolation Tests | ⏳ Deferred | Phase 6 DB tests — run post-deploy against production secrets |
+| Suspended Tenant Test | ⏳ Deferred | Phase 6 DB test — run post-deploy |
+| RLS Spot-check | ⏳ Deferred | Phase 6 DB test — run post-deploy with anon key |
+| E2E Booking Flow | ⏳ Deferred | Phase 6 DB test — run post-deploy with Functions |
 
 ## 8. Next Actions (Priority Order)
 
@@ -168,6 +172,19 @@
 4. **Phase 5**: Build Availability & Booking engine
 5. **Phase 6**: Build Public hotel website templates
 6. **Phase 8**: Security testing, performance, production deployment
+
+## 8.1 Post-Launch Backlog
+
+| Item | Description | Priority |
+|------|-------------|----------|
+| 10 Admin Pages | `src/admin/` pages in `.phase7-broken/`: properties, room-types, rooms, amenities, pricing, content, branding, staff, settings, reports | High |
+| Rate Limiting | Per-IP rate limiter on `/api/public/holds` and `/api/public/bookings` using Cloudflare KV (requires KV namespace creation in dashboard) | High |
+| Phase 6 DB Tests | Tenant isolation, suspended tenant, RLS spot-check, E2E booking flow — run against deployed Cloudflare URL with production secrets | High |
+| Email Notifications | Booking confirmation, hold expiry, check-in/out reminders via Resend/SendGrid | Medium |
+| Payment Gateway | Integration with Razorpay/Stripe for online payments | Medium |
+| Custom Domains | Cloudflare Custom Hostnames setup for tenant custom domains | Medium |
+| SEO Optimization | Meta tags, sitemap.xml, robots.txt, structured data | Low |
+| Performance | Image optimization (when storage added), CDN caching, bundle analysis | Low |
 
 ## 9. Decisions Record
 
@@ -189,7 +206,7 @@
 ```
 Branch: main
 Remote: github-devwebsiteinfo (git@github-devwebsiteinfo:devwebsiteinfo/roomrental.git)
-Last Commit: da229b8 v1.06.1 - Phase 7.1: Rewrite tenant admin and clerk dashboards + pricing/reports/dashboard APIs
-Previous: a7be3ca docs: update CHANGELOG, PROJECT_STATUS, PROJECT_ARCHITECTURE, DEVELOPER_NOTES for v1.06
+Last Commit: b94a1f8 docs: update CHANGELOG, PROJECT_STATUS, PROJECT_ARCHITECTURE, DEVELOPER_NOTES for v1.06.1
+Previous: da229b8 v1.06.1 - Phase 7.1: Rewrite tenant admin and clerk dashboards + pricing/reports/dashboard APIs
 Working Tree: Clean (untracked: .phase6-wip/, .phase7-broken/, compute_hashes.ps1, package-lock.json)
 ```
