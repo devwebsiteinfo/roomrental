@@ -247,9 +247,9 @@ export const publicApi = {
      * @returns {Promise<Object>} Confirmed booking
      */
     async confirmBooking(holdId, confirmData) {
-        return apiRequest(`/public/bookings/${holdId}/confirm`, {
+        return apiRequest('/public/bookings', {
             method: 'POST',
-            body: JSON.stringify(confirmData)
+            body: JSON.stringify({ hold_id: holdId, ...confirmData })
         });
     },
 

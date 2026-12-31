@@ -1,0 +1,105 @@
+---
+layout: layouts/public
+permalink: /booking/confirmation/index.html
+title: "Booking Confirmed | {{ branding.hotel_name | default: site.name }}"
+description: "Your booking has been confirmed"
+css: /assets/css/public.css
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Confirmation -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="confirmation-card">
+                    <div class="confirmation-icon">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h2 class="confirmation-title">Booking Confirmed!</h2>
+                    <div class="confirmation-reference" id="bookingRef">—</div>
+
+                    <div class="confirmation-details">
+                        <div class="confirmation-detail-row">
+                            <span class="confirmation-detail-label">Property</span>
+                            <span class="confirmation-detail-value" id="confProperty">—</span>
+                        </div>
+                        <div class="confirmation-detail-row">
+                            <span class="confirmation-detail-label">Room Type</span>
+                            <span class="confirmation-detail-value" id="confRoomType">—</span>
+                        </div>
+                        <div class="confirmation-detail-row">
+                            <span class="confirmation-detail-label">Check-in</span>
+                            <span class="confirmation-detail-value" id="confCheckIn">—</span>
+                        </div>
+                        <div class="confirmation-detail-row">
+                            <span class="confirmation-detail-label">Check-out</span>
+                            <span class="confirmation-detail-value" id="confCheckOut">—</span>
+                        </div>
+                        <div class="confirmation-detail-row">
+                            <span class="confirmation-detail-label">Guests</span>
+                            <span class="confirmation-detail-value" id="confGuests">—</span>
+                        </div>
+                        <div class="confirmation-detail-row">
+                            <span class="confirmation-detail-label">Total</span>
+                            <span class="confirmation-detail-value" id="confTotal">—</span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Next Steps:</strong> A confirmation email has been sent to <span id="confEmail">—</span>. Please bring a valid ID for check-in.
+                    </div>
+
+                    <a href="/" class="btn btn-primary mt-3">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, formatDate, esc } from '/assets/js/utils.js';
+
+// Load booking confirmation
+async function loadConfirmation() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const reference = urlParams.get('ref');
+
+    if (!reference) {
+        document.body.innerHTML = '<div class="container py-5 text-center"><div class="alert alert-danger">Invalid booking reference</div></div>';
+        return;
+    }
+
+    try {
+        const booking = await api.public.getBooking(reference);
+
+        if (booking) {
+            document.getElementById('bookingRef').textContent = booking.booking_reference;
+            document.getElementById('confProperty').textContent = booking.property_name || '—';
+            document.getElementById('confRoomType').textContent = booking.room_type_name || '—';
+            document.getElementById('confCheckIn').textContent = formatDate(booking.check_in);
+            document.getElementById('confCheckOut').textContent = formatDate(booking.check_out);
+
+            const guests = [];
+            if (booking.adults) guests.push(`${booking.adults} Adult${booking.adults !== 1 ? 's' : ''}`);
+            if (booking.children) guests.push(`${booking.children} Child${booking.children !== 1 ? 'ren' : ''}`);
+            if (booking.infants) guests.push(`${booking.infants} Infant${booking.infants !== 1 ? 's' : ''}`);
+            document.getElementById('confGuests').textContent = guests.join(', ') || '—';
+
+            document.getElementById('confTotal').textContent = formatCurrency(booking.total_amount, booking.currency);
+            document.getElementById('confEmail').textContent = booking.guest_email || '—';
+        }
+    } catch (error) {
+        console.error('Load confirmation error:', error);
+        document.body.innerHTML = '<div class="container py-5 text-center"><div class="alert alert-danger">Failed to load booking details</div></div>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadConfirmation);
+</script>

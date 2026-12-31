@@ -1,0 +1,358 @@
+---
+layout: layouts/public
+permalink: /room-detail/index.html
+title: "Room Detail | {{ branding.hotel_name | default: site.name }}"
+description: "View room details and book your stay"
+css: /assets/css/public.css
+js: /assets/js/availability.js
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Room Detail -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <!-- Gallery -->
+                <div class="room-detail-gallery mb-4">
+                    {% if room.images and room.images.size > 0 %}
+                    <img id="mainRoomImage" class="room-detail-main-image" src="{{ room.images[0] }}" alt="{{ room.name }}">
+                    {% if room.images.size > 1 %}
+                    <div class="room-detail-thumbnails">
+                        {% for image in room.images %}
+                        <div class="room-detail-thumb {% if forloop.first %}active{% endif %}" data-src="{{ image }}">
+                            <img src="{{ image }}" alt="{{ room.name }} {{ forloop.index }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center bg-light" style="aspect-ratio: 16/9;">
+                        <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Room Info -->
+                <div class="room-detail-info">
+                    <h1 class="room-detail-title">{{ room.name }}</h1>
+                    <div class="room-detail-rating">
+                        <span class="badge bg-primary">{{ property.name | default: 'Hotel' }}</span>
+                    </div>
+                    <div class="room-detail-price">
+                        {{ room.base_price | currency: room.currency }}
+                        <span>/ night</span>
+                    </div>
+                    <p class="room-detail-description">{{ room.description | default: 'Experience comfort and luxury in our beautifully appointed rooms with modern amenities and elegant design.' }}</p>
+
+                    <!-- Amenities -->
+                    {% if room.amenities and room.amenities.size > 0 %}
+                    <div class="room-detail-amenities">
+                        {% for amenity in room.amenities %}
+                        <div class="room-amenity-item">
+                            <i class="bi bi-{{ amenity.icon | default: 'check-circle' }}"></i>
+                            <div>
+                                <div class="room-amenity-name">{{ amenity.name }}</div>
+                                {% if amenity.description %}
+                                <div class="room-amenity-desc">{{ amenity.description }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Capacity & Policies -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="bi bi-people me-2"></i>Capacity & Policies</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <strong>Max Adults</strong>
+                                    <p class="mb-0">{{ room.max_adults }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Max Children</strong>
+                                    <p class="mb-0">{{ room.max_children }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Max Infants</strong>
+                                    <p class="mb-0">{{ room.max_infants }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Max Occupancy</strong>
+                                    <p class="mb-0">{{ room.max_occupancy }}</p>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <strong>Child Policy</strong>
+                                    <p class="mb-0">{{ room.child_policy | default: 'Children 12+ count as adults. Children under 12 stay free using existing bedding.' }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Infant Policy</strong>
+                                    <p class="mb-0">{{ room.infant_policy | default: 'Infants stay free using existing bedding. Cot available on request (charges may apply).' }}</p>
+                                </div>
+                            </div>
+                            {% if room.extra_bed_available %}
+                            <div class="mt-3">
+                                <strong>Extra Bed</strong>
+                                <p class="mb-0">Available at {{ room.extra_bed_charge | currency: room.currency }} per night</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar - Booking Form -->
+            <div class="col-lg-4">
+                <div class="booking-form">
+                    <div class="booking-form-header">
+                        <h5 class="booking-form-title">Book This Room</h5>
+                    </div>
+
+                    <div class="booking-summary">
+                        <div class="booking-summary-row">
+                            <span>Room</span>
+                            <span>{{ room.name }}</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Check-in</span>
+                            <span id="summaryCheckIn">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Check-out</span>
+                            <span id="summaryCheckOut">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Guests</span>
+                            <span id="summaryGuests">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Rooms</span>
+                            <span id="summaryRooms">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Price/Night</span>
+                            <span id="summaryPricePerNight">—</span>
+                        </div>
+                        <div class="booking-summary-row fw-bold">
+                            <span>Total</span>
+                            <span id="summaryTotal">—</span>
+                        </div>
+                    </div>
+
+                    <form id="bookingForm" class="mt-4">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Check-in <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="check_in" id="checkIn" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Check-out <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="check_out" id="checkOut" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Adults <span class="text-danger">*</span></label>
+                                <div class="d-flex align-items-center" data-guest-counter="adults">
+                                    <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                    <span class="px-3 fw-bold" data-value>1</span>
+                                    <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                    <input type="hidden" name="adults" value="1">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Children</label>
+                                <div class="d-flex align-items-center" data-guest-counter="children">
+                                    <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                    <span class="px-3 fw-bold" data-value>0</span>
+                                    <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                    <input type="hidden" name="children" value="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Infants</label>
+                                <div class="d-flex align-items-center" data-guest-counter="infants">
+                                    <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                    <span class="px-3 fw-bold" data-value>0</span>
+                                    <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                    <input type="hidden" name="infants" value="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Rooms <span class="text-danger">*</span></label>
+                                <div class="d-flex align-items-center" data-guest-counter="rooms">
+                                    <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                    <span class="px-3 fw-bold" data-value>1</span>
+                                    <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                    <input type="hidden" name="rooms" value="1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="guest_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="guest_email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="guest_phone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Country</label>
+                            <select class="form-select" name="guest_country">
+                                <option value="">Select Country</option>
+                                <option value="India">India</option>
+                                <option value="USA">United States</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Special Requests</label>
+                            <textarea class="form-control" name="special_requests" rows="3" placeholder="Any special requests or preferences..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg booking-submit-btn w-100">
+                            <i class="bi bi-lock-fill me-2"></i>Reserve Now - Pay at Hotel
+                        </button>
+
+                        <div class="text-center mt-3">
+                            <small class="text-muted">No credit card required. Pay at hotel.</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, formatDate, esc, showSuccess, showError, showWarning } from '/assets/js/utils.js';
+import { initBookingForm } from '/assets/js/booking.js';
+
+// Initialize
+let room = null;
+let property = null;
+
+async function loadRoomDetail() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('room_id');
+
+    if (!roomId) {
+        const pathParts = window.location.pathname.split('/');
+        const idIndex = pathParts.indexOf('room-detail');
+        if (idIndex !== -1 && pathParts[idIndex + 1]) {
+            loadRoomDetail(pathParts[idIndex + 1]);
+        }
+        return;
+    }
+
+    await loadRoomDetail(roomId);
+}
+
+async function loadRoomDetail(roomId) {
+    try {
+        const data = await api.public.getRoomType(roomId);
+        room = data.room_type || data;
+
+        if (room) {
+            const prop = await api.public.getProperty(room.property_id);
+            property = prop.property || prop;
+
+            renderRoomDetail();
+            initBookingForm();
+        }
+    } catch (error) {
+        console.error('Load room detail error:', error);
+        showError('Error', 'Failed to load room details');
+    }
+}
+
+function renderRoomDetail() {
+    if (!room) return;
+
+    document.title = `${room.name} | ${property?.name || 'Hotel'}`;
+
+    const mainImg = document.getElementById('mainRoomImage');
+    if (mainImg && room.images && room.images.length > 0) {
+        mainImg.src = room.images[0];
+        mainImg.alt = room.name;
+    }
+
+    const thumbContainer = document.querySelector('.room-detail-thumbnails');
+    if (thumbContainer && room.images && room.images.length > 1) {
+        thumbContainer.innerHTML = room.images.map((img, i) => `
+            <div class="room-detail-thumb ${i === 0 ? 'active' : ''}" data-src="${esc(img)}">
+                <img src="${esc(img)}" alt="${esc(room.name)} ${i + 1}">
+            </div>
+        `).join('');
+
+        thumbContainer.querySelectorAll('.room-detail-thumb').forEach(thumb => {
+            thumb.addEventListener('click', () => {
+                const mainImg = document.getElementById('mainRoomImage');
+                if (mainImg) {
+                    mainImg.src = thumb.dataset.src;
+                }
+                thumbContainer.querySelectorAll('.room-detail-thumb').forEach(t => t.classList.remove('active'));
+                thumb.classList.add('active');
+            });
+        });
+    }
+
+    document.querySelector('.room-detail-title')?.textContent = room.name;
+    document.querySelector('.room-detail-price')?.innerHTML = `${formatCurrency(room.base_price, room.currency)} <span>/ night</span>`;
+    document.querySelector('.room-detail-description')?.textContent = room.description || 'Experience comfort and luxury in our beautifully appointed rooms with modern amenities and elegant design.';
+
+    const amenitiesContainer = document.querySelector('.room-detail-amenities');
+    if (amenitiesContainer && room.amenities && room.amenities.length > 0) {
+        amenitiesContainer.innerHTML = room.amenities.map(a => `
+            <div class="room-amenity-item">
+                <i class="bi bi-${a.icon || 'check-circle'}"></i>
+                <div>
+                    <div class="room-amenity-name">${esc(a.name)}</div>
+                    ${a.description ? `<div class="room-amenity-desc">${esc(a.description)}</div>` : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('summaryTotal')?.textContent = `${formatCurrency(room.base_price, room.currency)}`;
+
+    initBookingForm({
+        propertyId: room.property_id,
+        roomTypeId: room.id,
+        basePrice: room.base_price,
+        currency: room.currency,
+        maxAdults: room.max_adults,
+        maxChildren: room.max_children,
+        maxInfants: room.max_infants,
+        maxOccupancy: room.max_occupancy
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadRoomDetail();
+});
+</script>

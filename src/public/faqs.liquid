@@ -1,0 +1,98 @@
+---
+layout: layouts/public
+permalink: /faqs/index.html
+title: "Frequently Asked Questions | {{ branding.hotel_name | default: site.name }}"
+description: "Find answers to commonly asked questions about your stay"
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- FAQs -->
+<section class="content-page">
+    <div class="container">
+        <div class="content-header">
+            <h1 class="content-title">Frequently Asked Questions</h1>
+            <p class="content-subtitle">Quick answers to common questions</p>
+        </div>
+
+        <div class="content-body">
+            <div class="faq-accordion accordion" id="faqsAccordion">
+                {% assign faqs = faqs | default: default_faqs %}
+                {% for faq in faqs %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading{{ forloop.index }}">
+                        <button class="accordion-button {% unless forloop.first %}collapsed{% endunless %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.index }}" aria-expanded="{{ forloop.first }}" aria-controls="collapse{{ forloop.index }}">
+                            {{ faq.question }}
+                        </button>
+                    </h2>
+                    <div id="collapse{{ forloop.index }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ forloop.index }}" data-bs-parent="#faqsAccordion">
+                        <div class="accordion-body">
+                            {{ faq.answer }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="text-center mt-5">
+                <p class="text-muted">Can't find your answer? <a href="/contact" class="text-primary">Contact us</a> and we'll be happy to help!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}
+
+<script>
+const default_faqs = [
+    {
+        question: "What are the check-in and check-out times?",
+        answer: "Standard check-in is 2:00 PM and check-out is 11:00 AM. Early check-in and late check-out are available on request, subject to availability, and may incur additional charges."
+    },
+    {
+        question: "Is breakfast included in the room rate?",
+        answer: "Breakfast is included in most room rates. Please check your specific booking details. For rates without breakfast, you can add it for an additional charge."
+    },
+    {
+        question: "Do you offer free WiFi?",
+        answer: "Yes, complimentary high-speed WiFi is available throughout the hotel, including all guest rooms and public areas."
+    },
+    {
+        question: "Is parking available?",
+        answer: "Yes, complimentary on-site parking is available for all guests. Valet parking is also available for an additional fee."
+    },
+    {
+        question: "Can I cancel my reservation?",
+        answer: "Free cancellation is available up to 24 hours before check-in. Cancellations within 24 hours incur a one-night charge. No-shows are charged the full stay amount."
+    },
+    {
+        question: "Do you offer airport transfer?",
+        answer: "Yes, airport transfer service is available for an additional fee. Please contact our concierge at least 24 hours in advance to arrange."
+    },
+    {
+        question: "Are pets allowed?",
+        answer: "Pets are not permitted, with the exception of certified service animals with proper documentation."
+    },
+    {
+        question: "What payment methods do you accept?",
+        answer: "We accept cash, major credit/debit cards (Visa, MasterCard, American Express), UPI, and net banking."
+    },
+    {
+        question: "Is there a swimming pool?",
+        answer: "Yes, we have an outdoor swimming pool open daily from 6:00 AM to 10:00 PM. Children under 12 must be supervised by an adult."
+    },
+    {
+        question: "Do you have a gym/fitness center?",
+        answer: "Yes, our fitness center is open 24/7 for guests aged 16 and above. It features cardio equipment, weights, and yoga space."
+    },
+    {
+        question: "Can I request early check-in or late check-out?",
+        answer: "Early check-in (from 10:00 AM) and late check-out (until 2:00 PM) are available on request, subject to availability. Additional charges may apply."
+    },
+    {
+        question: "Do you offer laundry service?",
+        answer: "Yes, laundry and dry cleaning services are available. Items received before 9:00 AM are returned the same day. Express service available for an additional fee."
+    }
+];
+</script>

@@ -1,0 +1,205 @@
+---
+layout: layouts/public
+permalink: /booking/index.html
+title: "Book Your Stay | {{ branding.hotel_name | default: site.name }}"
+description: "Complete your booking"
+css: /assets/css/public.css
+js: /assets/js/booking.js
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Booking Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Booking Form -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="bi bi-lock-fill me-2"></i>Guest Details</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="bookingForm" novalidate>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="guest_name" required>
+                                    <div class="invalid-feedback">Please enter your full name</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" name="guest_email" required>
+                                    <div class="invalid-feedback">Please enter a valid email</div>
+                                </div>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" name="guest_phone" required>
+                                    <div class="invalid-feedback">Please enter your phone number</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Country</label>
+                                    <select class="form-select" name="guest_country">
+                                        <option value="">Select Country</option>
+                                        <option value="India">India</option>
+                                        <option value="USA">United States</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Special Requests</label>
+                                <textarea class="form-control" name="special_requests" rows="3" placeholder="Any special requests or preferences..."></textarea>
+                            </div>
+
+                            <hr>
+
+                            <h5 class="mb-3">Payment</h5>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Pay at Hotel:</strong> No credit card required. You'll pay at the hotel upon check-in.
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                    <i class="bi bi-lock-fill me-2"></i>Confirm Booking
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="booking-form">
+                    <div class="booking-form-header">
+                        <h5 class="booking-form-title">Booking Summary</h5>
+                    </div>
+
+                    <div class="booking-summary">
+                        <div class="booking-summary-row">
+                            <span>Room</span>
+                            <span id="summaryRoom">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Check-in</span>
+                            <span id="summaryCheckIn">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Check-out</span>
+                            <span id="summaryCheckOut">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Nights</span>
+                            <span id="summaryNights">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Guests</span>
+                            <span id="summaryGuests">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Rooms</span>
+                            <span id="summaryRooms">—</span>
+                        </div>
+                        <div class="booking-summary-row">
+                            <span>Price/Night</span>
+                            <span id="summaryPricePerNight">—</span>
+                        </div>
+                        <div class="booking-summary-row fw-bold">
+                            <span>Total</span>
+                            <span id="summaryTotal">—</span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Pay at Hotel:</strong> No credit card required. You'll pay at the hotel upon check-in.
+                    </div>
+
+                    <p class="small text-muted text-center">
+                        By booking, you agree to our <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, esc, showSuccess, showError } from '/assets/js/utils.js';
+import { initBookingForm } from '/assets/js/booking.js';
+
+// Initialize
+let room = null;
+let property = null;
+
+async function loadBookingPage() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomTypeId = urlParams.get('room_type');
+    const checkIn = urlParams.get('check_in');
+    const checkOut = urlParams.get('check_out');
+    const adults = urlParams.get('adults') || 1;
+    const children = urlParams.get('children') || 0;
+    const infants = urlParams.get('infants') || 0;
+    const rooms = urlParams.get('rooms') || 1;
+
+    if (!roomTypeId || !checkIn || !checkOut) {
+        window.location.href = '/availability';
+        return;
+    }
+
+    try {
+        const data = await api.public.getRoomType(roomTypeId);
+        room = data.room_type || data;
+
+        if (room) {
+            // Get property info
+            const prop = await api.public.getProperty(room.property_id);
+            property = prop.property || prop;
+
+            renderBookingSummary();
+            initBookingForm({
+                propertyId: room.property_id,
+                roomTypeId: room.id,
+                checkIn: checkIn,
+                checkOut: checkOut,
+                adults: parseInt(adults),
+                children: parseInt(children),
+                infants: parseInt(infants),
+                rooms: parseInt(rooms),
+                basePrice: room.base_price,
+                currency: room.currency
+            });
+        }
+    } catch (error) {
+        console.error('Load booking page error:', error);
+        window.location.href = '/availability';
+    }
+}
+
+function renderBookingSummary() {
+    if (!room) return;
+
+    document.getElementById('summaryRoom').textContent = room.name;
+    document.getElementById('summaryCheckIn').textContent = new Date(checkIn).toLocaleDateString();
+    document.getElementById('summaryCheckOut').textContent = new Date(checkOut).toLocaleDateString();
+    document.getElementById('summaryNights').textContent = (new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24);
+    document.getElementById('summaryGuests').textContent = `${adults} Adult${adults !== 1 ? 's' : ''}${children ? `, ${children} Child${children !== 1 ? 'ren' : ''}` : ''}${infants ? `, ${infants} Infant${infants !== 1 ? 's' : ''}` : ''}`;
+    document.getElementById('summaryRooms').textContent = rooms;
+    document.getElementById('summaryPricePerNight').textContent = `${room.base_price} ${room.currency}`;
+    document.getElementById('summaryTotal').textContent = `${(parseFloat(room.base_price) * (new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24) * rooms).toFixed(2)} ${room.currency}`;
+}
+
+// Load on DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+    loadBookingPage();
+});
+</script>

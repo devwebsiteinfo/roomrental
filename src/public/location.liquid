@@ -1,0 +1,166 @@
+---
+layout: layouts/public
+permalink: /location/index.html
+title: "Location & Directions | {{ branding.hotel_name | default: site.name }}"
+description: "Find us easily with directions and nearby attractions"
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Location -->
+<section class="content-page">
+    <div class="container">
+        <div class="content-header">
+            <h1 class="content-title">Location & Directions</h1>
+            <p class="content-subtitle">Find us easily and explore nearby attractions</p>
+        </div>
+
+        <div class="content-body">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="location-map">
+                        {% if branding.contact_info.latitude and branding.contact_info.longitude %}
+                        <iframe
+                            src="https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q={{ branding.contact_info.latitude }},{{ branding.contact_info.longitude }}"
+                            allowfullscreen>
+                        </iframe>
+                        {% else %}
+                        <div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                            <p class="text-muted">Map will appear here when location is configured</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <!-- Address Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="bi bi-geo-alt me-2"></i>Our Address</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if branding.contact_info.address %}
+                            <p class="mb-1"><strong>{{ branding.hotel_name | default: 'Our Hotel' }}</strong></p>
+                            <p class="mb-1">{{ branding.contact_info.address }}</p>
+                            {% endif %}
+                            {% if branding.contact_info.city %}
+                            <p class="mb-1">{{ branding.contact_info.city }}{% if branding.contact_info.state %}, {{ branding.contact_info.state }}{% endif %}{% if branding.contact_info.pincode %} - {{ branding.contact_info.pincode }}{% endif %}</p>
+                            {% endif %}
+                            {% if branding.contact_info.country %}
+                            <p class="mb-1">{{ branding.contact_info.country }}</p>
+                            {% endif %}
+                            <hr>
+                            <p class="mb-1"><i class="bi bi-telephone me-2"></i>{{ branding.contact_info.phone | default: 'Not provided' }}</p>
+                            <p class="mb-0"><i class="bi bi-envelope me-2"></i><a href="mailto:{{ branding.contact_info.email }}">{{ branding.contact_info.email | default: 'Not provided' }}</a></p>
+                        </div>
+                    </div>
+
+                    <!-- Directions -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="bi bi-signpost me-2"></i>Directions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <h6>From Airport</h6>
+                                <p class="small text-muted">{{ content.directions_airport | default: 'Approximately 30 minutes by car via NH-48. Airport transfer available on request.' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6>From Railway Station</h6>
+                                <p class="small text-muted">{{ content.directions_railway | default: 'Approximately 20 minutes by car from the main railway station. Pre-paid taxi stand available.' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6>From Bus Stand</h6>
+                                <p class="small text-muted">{{ content.directions_bus | default: 'Well connected by local buses. Auto-rickshaws and taxis readily available.' }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parking -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="bi bi-car-front me-2"></i>Parking</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled small mb-0">
+                                <li>Complimentary on-site parking for all guests</li>
+                                <li>Valet parking available (charges apply)</li>
+                                <li>24/7 security surveillance</li>
+                                <li>EV charging stations available</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nearby Attractions -->
+            <div class="row g-4 mt-5">
+                <div class="col-12">
+                    <h2 class="content-section-title">Nearby Attractions</h2>
+                </div>
+                {% assign attractions = attractions | default: default_attractions %}
+                {% for attraction in attractions %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="attraction-icon me-3">
+                                    <i class="bi bi-{{ attraction.icon | default: 'pin-map' }} text-primary" style="font-size: 2rem;"></i>
+                                </div>
+                                <div>
+                                    <h5 class="card-title">{{ attraction.name }}</h5>
+                                    <p class="card-text text-muted small">{{ attraction.description }}</p>
+                                    <p class="mb-0"><small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ attraction.distance }}</small></p>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}
+
+<script>
+const default_attractions = [
+    {
+        name: "City Center Mall",
+        description: "Premium shopping destination with international brands, food court, and multiplex cinema",
+        distance: "2.5 km • 8 min drive",
+        icon: "bag"
+    },
+    {
+        name: "Historic Fort",
+        description: "16th-century fort with museum, gardens, and panoramic city views",
+        distance: "5 km • 15 min drive",
+        icon: "building"
+    },
+    {
+        name: "Botanical Gardens",
+        description: "Sprawling gardens with rare plant species, walking trails, and butterfly park",
+        distance: "3 km • 10 min drive",
+        icon: "flower1"
+    },
+    {
+        name: "Art Museum",
+        description: "Contemporary and classical art collections with rotating exhibitions",
+        distance: "4 km • 12 min drive",
+        icon: "palette"
+    },
+    {
+        name: "Theme Park",
+        description: "Family entertainment park with rides, water slides, and live shows",
+        distance: "8 km • 20 min drive",
+        icon: "circle"
+    },
+    {
+        name: "Beach Promenade",
+        description: "Scenic beachfront with restaurants, water sports, and sunset views",
+        distance: "6 km • 18 min drive",
+        icon: "water"
+    }
+];
+</script>

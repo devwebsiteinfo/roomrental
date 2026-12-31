@@ -1,0 +1,115 @@
+---
+layout: layouts/public
+permalink: /policies/index.html
+title: "Hotel Policies | {{ branding.hotel_name | default: site.name }}"
+description: "Important policies and guidelines for your stay"
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Policies -->
+<section class="content-page">
+    <div class="container">
+        <div class="content-header">
+            <h1 class="content-title">Hotel Policies</h1>
+            <p class="content-subtitle">Important information for your stay</p>
+        </div>
+
+        <div class="content-body">
+            <div class="content-section">
+                <h2 class="content-section-title">Check-in & Check-out</h2>
+                <div class="content-text">
+                    <ul>
+                        <li><strong>Check-in:</strong> {{ policies.check_in_time | default: '2:00 PM' }} (Early check-in available on request, subject to availability, charges may apply)</li>
+                        <li><strong>Check-out:</strong> {{ policies.check_out_time | default: '11:00 AM' }} (Late check-out available on request, subject to availability, charges may apply)</li>
+                        <li><strong>Early Arrival:</strong> Guests arriving before check-in time are welcome to store luggage and use hotel facilities.</li>
+                        <li><strong>Late Departure:</strong> Late check-out until 2:00 PM available on request (charges apply). After 2:00 PM, full night charge applies.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Cancellation Policy</h2>
+                <div class="content-text">
+                    <ul>
+                        <li>Free cancellation up to 24 hours before check-in</li>
+                        <li>Cancellation within 24 hours: 1 night charge</li>
+                        <li>No-show: Full stay charge</li>
+                        <li>Non-refundable rates are not cancellable</li>
+                        <li>Group bookings (5+ rooms): 7 days notice required for free cancellation</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Children & Extra Beds</h2>
+                <div class="content-text">
+                    <ul>
+                        <li>Children under 12 years stay free using existing bedding</li>
+                        <li>Children 12+ years are considered adults</li>
+                        <li>Extra beds available on request (charges apply)</li>
+                        <li>Baby cots available free of charge (subject to availability)</li>
+                        <li>Maximum 1 extra bed or cot per room</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Pets</h2>
+                <div class="content-text">
+                    <ul>
+                        <li>Pets are not allowed, except service animals with proper documentation</li>
+                        <li>Service animals must be registered at check-in</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Smoking Policy</h2>
+                <div class="content-text">
+                    <ul>
+                        <li>All rooms and indoor public areas are strictly non-smoking</li>
+                        <li>Designated smoking areas available outdoors</li>
+                        <li>Violation incurs a minimum cleaning fee of ₹5,000</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Payment</h2>
+                <div class="content-text">
+                    <ul>
+                        <li>We accept: Cash, Credit/Debit Cards (Visa, MasterCard, Amex), UPI, Net Banking</li>
+                        <li>Full payment required at check-in or check-out</li>
+                        <li>Advance deposit may be required for group bookings</li>
+                        <li>Incidental hold may be placed on card at check-in</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">General Rules</h2>
+                <div class="content-text">
+                    <ul>
+                        <li>Please respect other guests' privacy and keep noise to a minimum after 10:00 PM</li>
+                        <li>Furniture and fixtures must not be removed from rooms</li>
+                        <li>Hotel is not responsible for lost or stolen valuables (use in-room safe)</li>
+                        <li>Swimming pool hours: 6:00 AM - 10:00 PM (children under 12 must be supervised)</li>
+                        <li>Gym hours: 24/7 (guests 16+ only)</li>
+                        <li>Drone photography requires prior management approval</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Liability</h2>
+                <div class="content-text">
+                    <p>The hotel is not liable for any loss, damage, or injury to guests or their property, except where caused by the hotel's negligence. Guests are responsible for any damage caused to hotel property.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}

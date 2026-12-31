@@ -1,0 +1,159 @@
+---
+layout: layouts/public
+permalink: /index.html
+title: "Welcome to {{ branding.hotel_name | default: site.name }}"
+description: "{{ content.homepage_description | default: 'Experience comfort and luxury at our hotel. Book your stay today.' }}"
+css: /assets/css/public.css
+js: /assets/js/availability.js
+---
+
+{% include 'components/hero.liquid' %}
+
+<!-- Features Section -->
+<section id="features" class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold">Everything you need to run your hotel</h2>
+                <p class="lead text-muted">Powerful features designed for independent hotels and residencies</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-calendar-check text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="card-title">Real-time Availability</h4>
+                        <p class="card-text text-muted">Instant availability checks with half-open date ranges. No double bookings, ever.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-credit-card text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="card-title">Flexible Pricing</h4>
+                        <p class="card-text text-muted">Seasonal rates, weekend pricing, special dates, and configurable additional charges.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-phone text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="card-title">Mobile-First Booking</h4>
+                        <p class="card-text text-muted">Beautiful responsive booking experience on any device. Fast, secure, conversion-optimized.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-building text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="card-title">Multi-Property Management</h4>
+                        <p class="card-text text-muted">Manage multiple hotels, residencies, or serviced apartments from one dashboard.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-graph-up text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="card-title">Analytics & Reports</h4>
+                        <p class="card-text text-muted">Occupancy rates, revenue reports, booking trends, and guest insights.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="card-title">Secure & Compliant</h4>
+                        <p class="card-text text-muted">Row-level security, encrypted sessions, audit logs, and GDPR-ready data handling.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section id="pricing" class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold">Simple, transparent pricing</h2>
+                <p class="lead text-muted">Choose the plan that fits your business</p>
+            </div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card h-100 border-0 shadow-lg">
+                    <div class="card-header bg-transparent border-0 text-center">
+                        <h4 class="card-title">Basic</h4>
+                        <div class="price-display my-3">
+                            <span class="currency">₹</span><span class="amount">2,999</span><span class="period">/month</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>1 Property</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Up to 20 Rooms</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Core Booking Engine</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Basic Hotel Website</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Standard Amenities</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Email Notifications</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Basic Reports</li>
+                        </ul>
+                        <button class="btn btn-outline-primary w-100">Start Free Trial</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-5">
+                <div class="card h-100 border-0 shadow-lg border-primary">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h4 class="card-title">Premium <span class="badge bg-warning text-dark ms-2">Popular</span></h4>
+                        <div class="price-display my-3">
+                            <span class="currency">₹</span><span class="amount">7,999</span><span class="period">/month</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Up to 5 Properties</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Up to 100 Rooms</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Advanced Pricing Engine</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Custom Branding</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Advanced Reports</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Multiple Room Types</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Priority Support</li>
+                        </ul>
+                        <button class="btn btn-primary w-100">Get Started</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-3">Ready to transform your hotel business?</h2>
+        <p class="lead mb-4">Join hundreds of hotel owners using RoomRental. Start your 14-day free trial today.</p>
+        <a href="/signup" class="btn btn-light btn-lg px-5">Start Free Trial</a>
+    </div>
+</section>
+
+{% include 'components/public-footer.liquid' %}

@@ -1,0 +1,102 @@
+---
+layout: layouts/public
+permalink: /dining/index.html
+title: "Dining | {{ branding.hotel_name | default: site.name }}"
+description: "Discover our exquisite dining options and culinary experiences"
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Dining -->
+<section class="content-page">
+    <div class="container">
+        <div class="content-header">
+            <h1 class="content-title">Dining</h1>
+            <p class="content-subtitle">Culinary excellence in every bite</p>
+        </div>
+
+        <div class="content-body">
+            <div class="content-section">
+                <h2 class="content-section-title">Our Restaurants</h2>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h4 class="card-title">The Grand Restaurant</h4>
+                                <p class="card-text">Our signature fine dining restaurant offering an exquisite fusion of international and local cuisines. Open for breakfast, lunch, and dinner.</p>
+                                <ul class="list-unstyled small">
+                                    <li><i class="bi bi-clock me-1"></i>Hours: 6:30 AM - 10:30 PM</li>
+                                    <li><i class="bi bi-geo-alt me-1"></i>Location: Ground Floor</li>
+                                    <li><i class="bi bi-credit-card me-1"></i>Dress Code: Smart Casual</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h4 class="card-title">The Terrace Café</h4>
+                                <p class="card-text">Relaxed outdoor dining with garden views. Perfect for light meals, afternoon tea, and evening cocktails.
+                                <ul class="list-unstyled small">
+                                    <li><i class="bi bi-clock me-1"></i>Hours: 11:00 AM - 11:00 PM</li>
+                                    <li><i class="bi bi-geo-alt me-1"></i>Location: Garden Terrace</li>
+                                    <li><i class="bi bi-cup-hot me-1"></i>Afternoon Tea: 2:00 PM - 5:00 PM</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h4 class="card-title">The Lobby Lounge</h4>
+                                <p class="card-text">Elegant lounge serving premium coffees, teas, light snacks, and signature cocktails in a sophisticated atmosphere.
+                                <ul class="list-unstyled small">
+                                    <li><i class="bi bi-clock me-1"></i>Hours: 8:00 AM - 12:00 AM</li>
+                                    <li><i class="bi bi-geo-alt me-1"></i>Location: Main Lobby</li>
+                                    <li><i class="bi bi-cocktail me-1"></i>Happy Hour: 5:00 PM - 7:00 PM</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h4 class="card-title">In-Room Dining</h4>
+                                <p class="card-text">Enjoy our full menu in the comfort of your room. Available 24 hours a day with a curated selection of dishes for every craving.
+                                <ul class="list-unstyled small">
+                                    <li><i class="bi bi-clock me-1"></i>Available 24/7</li>
+                                    <li><i class="bi bi-geo-alt me-1"></i>Delivered to your room</li>
+                                    <li><i class="bi bi-truck me-1"></i>Delivery within 30 minutes</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2 class="content-section-title">Breakfast</h2>
+            <p>Start your day with our sumptuous breakfast buffet featuring a wide selection of continental and local specialties, fresh fruits, pastries, made-to-order eggs, and premium beverages.</p>
+            <ul>
+                <li>Hours: 6:30 AM - 10:30 AM</li>
+                <li>Included in most room rates</li>
+                <li>Vegetarian, vegan, and gluten-free options available</li>
+                <li>Kids under 5 eat free</li>
+            </ul>
+        </div>
+
+        <div class="content-section">
+            <h2 class="content-section-title">Special Dietary Requirements</h2>
+            <p>We cater to various dietary needs including vegetarian, vegan, gluten-free, halal, and kosher options. Please inform our staff of any allergies or dietary restrictions when ordering.</p>
+        </div>
+
+        <div class="content-section">
+            <h2 class="content-section-title">Private Dining & Events</h2>
+            <p>Host your special occasions in our private dining rooms. From intimate dinners to large celebrations, our events team will create a memorable culinary experience tailored to your needs.</            <p><a href="/contact" class="btn btn-primary">Inquire About Private Dining</a></p>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}

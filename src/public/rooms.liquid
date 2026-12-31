@@ -1,0 +1,111 @@
+---
+layout: layouts/public
+permalink: /rooms/index.html
+title: "Rooms & Suites | {{ branding.hotel_name | default: site.name }}"
+description: "Browse our selection of rooms and suites. Find the perfect accommodation for your stay."
+css: /assets/css/public.css
+js: /assets/js/availability.js
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Page Header -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="display-4 fw-bold">Rooms & Suites</h1>
+                <p class="lead text-muted">Discover our curated selection of rooms and suites</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Room Types Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4" id="roomsGrid">
+            <div class="col-12 text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading rooms...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, esc, showError } from '/assets/js/utils.js';
+
+async function loadRooms() {
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const propertyId = urlParams.get('property_id');
+        
+        let data;
+        if (propertyId) {
+            data = await api.public.getRoomTypes(propertyId, { is_active: true });
+        } else {
+            const props = await api.public.getProperties();
+            if (props.properties && props.properties.length > 0) {
+                data = await api.public.getRoomTypes(props.properties[0].id, { is_active: true });
+            } else {
+                throw new Error('No properties found');
+            }
+        }
+
+        renderRooms(data.room_types || []);
+    } catch (error) {
+        console.error('Load rooms error:', error);
+        const grid = document.getElementById('roomsGrid');
+        if (grid) {
+            grid.innerHTML = '<div class="col-12 text-center py-4"><div class="alert alert-danger">Failed to load rooms</div></div>';
+        }
+    }
+}
+
+function renderRooms(roomTypes) {
+    const grid = document.getElementById('roomsGrid');
+    if (!grid) return;
+
+    if (!roomTypes || roomTypes.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center py-4"><p class="text-muted">No rooms available</p></div>';
+        return;
+    }
+
+    grid.innerHTML = roomTypes.map(room => `
+        <div class="col-md-6 col-lg-4">
+            <div class="room-card h-100">
+                <div class="room-card-image">
+                    ${room.images && room.images.length > 0 
+                        ? `<img src="${esc(room.images[0])}" alt="${esc(room.name)}" loading="lazy">`
+                        : `<div class="d-flex align-items-center justify-content-center h-100 bg-light"><i class="bi bi-image text-muted" style="font-size: 3rem;"></i></div>`
+                    }
+                </div>
+                <div class="room-card-content">
+                    <h3 class="room-card-title">${esc(room.name)}</h3>
+                    <p class="room-card-description">${esc(room.description || 'Experience comfort and luxury in our beautifully appointed rooms.')}</p>
+                    <div class="room-card-amenities">
+                        ${room.amenities && room.amenities.length > 0 
+                            ? room.amenities.slice(0, 4).map(a => `<span class="room-amenity-tag"><i class="bi bi-check"></i>${esc(a.name)}</span>`).join('')
+                            : ''}
+                        ${room.amenities && room.amenities.length > 4 
+                            ? `<span class="room-amenity-tag">+${room.amenities.length - 4} more</span>`
+                            : ''}
+                    </div>
+                    <div class="room-card-footer">
+                        <div class="room-price">
+                            <span class="room-price-amount">${formatCurrency(room.base_price, room.currency)}</span>
+                            <span class="room-price-per">per night</span>
+                        </div>
+                        <a href="/room-detail/${room.id}" class="btn btn-primary room-card-btn">View Details</a>
+                    </div>
+                </div>
+            </div>
+    `).join('');
+}
+</script>

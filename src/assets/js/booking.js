@@ -29,6 +29,13 @@ let bookingState = {
  */
 export function initBookingForm(options = {}) {
     bookingState = { ...bookingState, ...options };
+
+    // Handle hold parameter from URL (from availability search redirect)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('hold')) {
+        bookingState.holdId = urlParams.get('hold');
+    }
+
     setupDatePickers();
     setupGuestCounter();
     setupFormValidation();
@@ -180,7 +187,7 @@ async function validateBookingForm(form) {
 }
 
 /**
- * Submit booking (create hold)
+ * Submit booking (confirm hold or create new booking)
  * @param {HTMLFormElement} form - Form element
  */
 async function submitBooking(form) {
@@ -188,31 +195,44 @@ async function submitBooking(form) {
     if (submitBtn) submitBtn.disabled = true;
 
     try {
-        const bookingData = {
-            property_id: bookingState.propertyId,
-            room_type_id: bookingState.roomTypeId,
-            check_in: bookingState.checkIn,
-            check_out: bookingState.checkOut,
-            adults: bookingState.adults,
-            children: bookingState.children,
-            infants: bookingState.infants,
-            rooms: bookingState.rooms,
-            guest: bookingState.guestData
-        };
+        let result;
 
-        const result = await api.public.createBooking(bookingData);
+        if (bookingState.holdId) {
+            // Confirm existing hold
+            result = await api.public.confirmBooking(bookingState.holdId, {
+                guest: bookingState.guestData
+            });
+        } else {
+            // Create new booking (direct booking without hold)
+            const bookingData = {
+                property_id: bookingState.propertyId,
+                room_type_id: bookingState.roomTypeId,
+                check_in: bookingState.checkIn,
+                check_out: bookingState.checkOut,
+                adults: bookingState.adults,
+                children: bookingState.children,
+                infants: bookingState.infants,
+                rooms: bookingState.rooms,
+                guest: bookingState.guestData
+            };
+            result = await api.public.createBooking(bookingData);
+        }
 
-        if (result?.hold_id) {
-            bookingState.holdId = result.hold_id;
+        if (result?.booking?.booking_reference) {
+            showSuccess('Booking Confirmed!', `Your booking reference is ${result.booking.booking_reference}`);
+            // Redirect to confirmation page with booking reference
+            window.location.href = `/booking/confirmation?ref=${result.booking.booking_reference}`;
+        } else if (result?.hold_id) {
+            // New hold created (direct booking without prior hold)
             showSuccess('Room Held!', `Your room is held for ${result.hold_expires_minutes} minutes. Please complete your booking.`);
-            // Redirect to confirmation/payment page
-            window.location.href = `/booking/confirm?hold=${result.hold_id}`;
+            window.location.href = `/booking?hold=${result.hold_id}`;
         } else {
             throw new Error(result?.message || 'Booking failed');
         }
     } catch (error) {
         showError('Booking Failed', error.message);
     } finally {
+        const submitBtn = document.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = false;
     }
 }
@@ -227,7 +247,8 @@ export async function confirmBooking(holdId, confirmData = {}) {
         const result = await api.public.confirmBooking(holdId, confirmData);
         if (result?.booking) {
             showSuccess('Booking Confirmed!', `Your booking reference is ${result.booking.booking_reference}`);
-            window.location.href = `/booking/confirmed/${result.booking.booking_reference}`;
+            // Redirect to confirmation page with booking reference
+            window.location.href = `/booking/confirmation?ref=${result.booking.booking_reference}`;
         } else {
             throw new Error(result?.message || 'Confirmation failed');
         }

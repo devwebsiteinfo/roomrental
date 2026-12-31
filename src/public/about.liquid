@@ -1,0 +1,59 @@
+---
+layout: layouts/public
+permalink: /about/index.html
+title: "About Us | {{ branding.hotel_name | default: site.name }}"
+description: "Learn more about our hotel and our story"
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- About Us -->
+<section class="content-page">
+    <div class="container">
+        <div class="content-header">
+            <h1 class="content-title">About Us</h1>
+            <p class="content-subtitle">{{ content.about_us_subtitle | default: 'Discover our story and commitment to excellence' }}</p>
+        </div>
+
+        <div class="content-body">
+            <div class="content-section">
+                <h2 class="content-section-title">Our Story</h2>
+                <div class="content-text" id="aboutStory">
+                    <p>Welcome to {{ branding.hotel_name | default: 'our hotel' }}, where luxury meets comfort in the heart of the city. Since our establishment, we have been dedicated to providing our guests with an unforgettable experience that combines modern amenities with timeless elegance.</p>
+                    <p>Our journey began with a simple vision: to create a home away from home for travelers from around the world. Today, we pride ourselves on offering personalized service, luxurious accommodations, and world-class amenities that cater to both business and leisure travelers.</p>
+                    <p>Every detail of our hotel has been carefully curated to ensure your stay is nothing short of exceptional. From our meticulously designed rooms to our award-winning dining options, we strive to exceed your expectations at every turn.</p>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Our Mission</h2>
+                <div class="content-text">
+                    <p>To provide exceptional hospitality that creates lasting memories for every guest, combining luxury, comfort, and personalized service in a warm and welcoming atmosphere.</                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Our Values</h2>
+                <div class="content-text">
+                    <ul>
+                        <li><strong>Excellence:</strong> We strive for perfection in every detail</li>
+                        <li><strong>Integrity:</strong> We conduct our business with honesty and transparency</li>
+                        <li><strong>Innovation:</strong> We continuously improve and adapt to exceed expectations</li>
+                        <li><strong>Sustainability:</strong> We are committed to environmentally responsible practices</li>
+                        <li><strong>Community:</strong> We support and give back to our local community</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="content-section-title">Meet Our Team</h2>
+                <div class="content-text">
+                    <p>Our dedicated team of hospitality professionals is the heart of our hotel. From our front desk staff to our culinary team, every member is committed to making your stay extraordinary.</p>
+                    <p>We invest in continuous training and development to ensure our team delivers the highest standard of service with genuine warmth and professionalism.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}

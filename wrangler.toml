@@ -44,6 +44,59 @@ destination = "/clerk/index.html"
 pattern = "/superadmin/*"
 destination = "/superadmin/index.html"
 
+# Public site routes
+[[routes]]
+pattern = "/about/*"
+destination = "/about/index.html"
+
+[[routes]]
+pattern = "/amenities/*"
+destination = "/amenities/index.html"
+
+[[routes]]
+pattern = "/dining/*"
+destination = "/dining/index.html"
+
+[[routes]]
+pattern = "/faqs/*"
+destination = "/faqs/index.html"
+
+[[routes]]
+pattern = "/contact/*"
+destination = "/contact/index.html"
+
+[[routes]]
+pattern = "/location/*"
+destination = "/location/index.html"
+
+[[routes]]
+pattern = "/policies/*"
+destination = "/policies/index.html"
+
+[[routes]]
+pattern = "/rooms/*"
+destination = "/rooms/index.html"
+
+[[routes]]
+pattern = "/room-detail/*"
+destination = "/room-detail/index.html"
+
+[[routes]]
+pattern = "/availability/*"
+destination = "/availability/index.html"
+
+[[routes]]
+pattern = "/booking/*"
+destination = "/booking/index.html"
+
+[[routes]]
+pattern = "/booking/confirmation/*"
+destination = "/booking/confirmation/index.html"
+
+[[routes]]
+pattern = "/hotel/*"
+destination = "/hotel/index.html"
+
 [[routes]]
 pattern = "/api/*"
 destination = "/api/*"

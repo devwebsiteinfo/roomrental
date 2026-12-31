@@ -1,0 +1,110 @@
+---
+layout: layouts/public
+permalink: /availability/index.html
+title: "Check Availability | {{ branding.hotel_name | default: site.name }}"
+description: "Check room availability and rates for your dates"
+css: /assets/css/public.css
+js: /assets/js/availability.js
+---
+
+{% include 'components/public-navbar.liquid' %}
+
+<!-- Availability Search -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <h2 class="text-center mb-4">Check Availability</h2>
+                        <form id="availabilityForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="checkIn">Check-in <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="checkIn" name="check_in" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="checkOut">Check-out <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="checkOut" name="check_out" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="guests">Guests</label>
+                                    <div class="d-flex gap-2">
+                                        <div class="search-form-group flex-fill" style="margin: 0;">
+                                            <label class="search-form-label" for="adults">Adults</label>
+                                            <div class="d-flex align-items-center" data-guest-counter="adults">
+                                                <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                                <span class="px-3 fw-bold" data-value>1</span>
+                                                <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                                <input type="hidden" name="adults" value="1">
+                                            </div>
+                                        </div>
+                                        <div class="search-form-group flex-fill" style="margin: 0;">
+                                            <label class="search-form-label" for="children">Children</label>
+                                            <div class="d-flex align-items-center" data-guest-counter="children">
+                                                <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                                <span class="px-3 fw-bold" data-value>0</span>
+                                                <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                                <input type="hidden" name="children" value="0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="rooms">Rooms <span class="text-danger">*</span></label>
+                                    <div class="d-flex align-items-center" data-guest-counter="rooms">
+                                        <button type="button" class="btn btn-outline-secondary" data-decrement><i class="bi bi-dash"></i></button>
+                                        <span class="px-3 fw-bold" data-value>1</span>
+                                        <button type="button" class="btn btn-outline-secondary" data-increment><i class="bi bi-plus"></i></button>
+                                        <input type="hidden" name="rooms" value="1">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary btn-lg search-btn w-100">
+                                        <i class="bi bi-search me-2"></i>Search Availability
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Results Section -->
+<section class="py-5" id="resultsSection" style="display: none;">
+    <div class="container">
+        <div class="results-header">
+            <h2 class="results-title">Available Rooms</h2>
+            <span class="results-count" id="resultsCount"></span>
+        </div>
+
+        <div class="row g-4" id="resultsGrid">
+            <!-- Results rendered here -->
+        </div>
+
+        <div class="text-center mt-4" id="noResults" style="display: none;">
+            <div class="empty-state">
+                <i class="bi bi-search fs-1 d-block mb-2"></i>
+                <h4 class="empty-state-title">No rooms available</h4>
+                <p class="empty-state-text">No rooms match your criteria. Try adjusting your dates or guest count.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include 'components/public-footer.liquid' %}
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, esc, showError, showWarning } from '/assets/js/utils.js';
+import { initAvailabilitySearch } from '/assets/js/availability.js';
+
+// Initialize availability search
+document.addEventListener('DOMContentLoaded', () => {
+    initAvailabilitySearch();
+});
+</script>
