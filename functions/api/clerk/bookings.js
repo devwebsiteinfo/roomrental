@@ -45,7 +45,7 @@ async function handleGetBookings({ request, env, userContext }) {
     if (search) query = query.or(`guest_name.ilike.%${search}%,guest_email.ilike.%${search}%,booking_reference.ilike.%${search}%`);
 
     const { data, error, count } = await query;
-    if (error) throw new Error(error.message);
+    if (error) throw dbError(error.message);
 
     return json({
         bookings: data || [],
@@ -75,7 +75,7 @@ async function handleGetBooking({ request, env, params, userContext }) {
         .eq('tenant_id', getTenantId(userContext))
         .single();
 
-    if (error || !data) throw new Error('Booking not found', 404);
+    if (error || !data) throw dbError('Booking not found', 404);
 
     return json({ booking: data });
 }
@@ -98,7 +98,7 @@ async function handleGetCheckIns({ request, env, userContext }) {
         .in('booking_status', ['confirmed', 'pending'])
         .order('check_in_date');
 
-    if (error) throw new Error(error.message);
+    if (error) throw dbError(error.message);
 
     return json({ checkins: data || [] });
 }
@@ -121,7 +121,7 @@ async function handleGetCheckOuts({ request, env, userContext }) {
         .in('booking_status', ['checked_in', 'confirmed'])
         .order('check_out_date');
 
-    if (error) throw new Error(error.message);
+    if (error) throw dbError(error.message);
 
     return json({ check_outs: data || [] });
 }
@@ -147,7 +147,7 @@ async function handleGetRooms({ request, env, userContext }) {
             .eq('tenant_id', getTenantId(userContext))
             .single();
 
-        if (!property) throw new Error('Property not found', 404);
+        if (!property) throw dbError('Property not found', 404);
     }
 
     let query = createClient(env)
@@ -165,7 +165,7 @@ async function handleGetRooms({ request, env, userContext }) {
     if (roomTypeId) query = query.eq('room_type_id', roomTypeId);
 
     const { data, error, count } = await query;
-    if (error) throw new Error(error.message);
+    if (error) throw dbError(error.message);
 
     return json({
         rooms: data || [],
@@ -192,7 +192,7 @@ async function handleGetAvailability({ request, env, userContext }) {
     const rooms = parseInt(url.searchParams.get('rooms')) || 1;
 
     if (!propertyId || !checkIn || !checkOut) {
-        throw new Error('property_id, check_in, check_out required', 400);
+        throw dbError('property_id, check_in, check_out required', 400);
     }
 
     // Verify property belongs to tenant
@@ -203,7 +203,7 @@ async function handleGetAvailability({ request, env, userContext }) {
         .eq('tenant_id', getTenantId(userContext))
         .single();
 
-    if (!property) throw new Error('Property not found', 404);
+    if (!property) throw dbError('Property not found', 404);
 
     const { data, error } = await createClient(env)
         .rpc('check_availability', {
@@ -216,7 +216,7 @@ async function handleGetAvailability({ request, env, userContext }) {
             p_num_rooms: rooms
         });
 
-    if (error) throw new Error(error.message);
+    if (error) throw dbError(error.message);
 
     return json({ room_types: data || [] });
 }

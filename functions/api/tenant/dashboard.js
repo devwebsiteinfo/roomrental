@@ -3,7 +3,7 @@
  * GET /api/tenant/dashboard - Aggregated stats for tenant admin home
  */
 
-import { json, createClient } from '../../../lib/supabase.js';
+import { json, dbError, createClient } from '../../../lib/supabase.js';
 import { withGuard, requireTenantAdmin, getUserContext, getTenantId } from '../../../lib/rbac.js';
 import { loadSessionRequest } from '../../../lib/session.js';
 import { checkTenantCanWrite } from '../../../lib/entitlements.js';
@@ -15,7 +15,7 @@ async function handleGet({ request, env, userContext }) {
     // Check tenant can write
     const writeCheck = await checkTenantCanWrite(supabase, tenantId);
     if (!writeCheck.can_write) {
-        throw new Error(writeCheck.reason, 403, writeCheck.code);
+        throw dbError(writeCheck.reason, 403, writeCheck.code);
     }
 
     const today = new Date().toISOString().split('T')[0];

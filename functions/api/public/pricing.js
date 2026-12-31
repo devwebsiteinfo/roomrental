@@ -3,8 +3,7 @@
  * POST /api/public/pricing - Calculate pricing for a booking
  */
 
-import { json, dbError } from '../../../lib/session.js';
-import { createClient } from '../../../lib/supabase.js';
+import { json, dbError, createClient } from '../../../lib/supabase.js';
 import { validateDate, validatePositiveInt } from '../../../lib/validation.js';
 
 /**
@@ -32,21 +31,24 @@ export async function onRequestPost({ request, env }) {
         } = body;
 
         // Validate required fields
-        if (!room_type_id) throw new Error('room_type_id is required', 400);
-        if (!check_in) throw new Error('check_in is required', 400);
-        if (!check_out) throw new Error('check_out is required', 400);
+        if (!room_type_id) throw dbError('room_type_id is required', 400);
+        if (!check_in) throw dbError('check_in is required', 400);
+        if (!check_out) throw dbError('check_out is required', 400);
 
         const checkIn = validateDate(check_in);
         const checkOut = validateDate(check_out);
-        const adults = validatePositiveInt(adults || 1, 1, 20, 'adults');
-        const children = validatePositiveInt(children || 0, 0, 10, 'children');
-        const infants = validatePositiveInt(infants || 0, 0, 5, 'infants');
-        const rooms = validatePositiveInt(rooms || 1, 1, 10, 'rooms');
+        const adultsCount = validatePositiveInt(adults || 1, 1, 20, 'adults');
+        const childrenCount = validatePositiveInt(children || 0, 0, 10, 'children');
+        const infantsCount = validatePositiveInt(infants || 0, 0, 5, 'infants');
+        const roomsCount = validatePositiveInt(rooms || 1, 1, 10, 'rooms');
 
         // Validate dates
         const today = new Date().toISOString().split('T')[0];
-        if (checkIn < today) throw new Error('Check-in cannot be in the past', 400);
-        if (checkOut <= checkIn) throw new Error('Check-out must be after check-in', 400);
+        if (checkIn < today) throw dbError('Check-in cannot be in the past', 400);
+        if (checkOut <= checkIn) throw dbError('Check-out must be after check-in', 400);
+
+        // Calculate nights
+        const nights = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24));
 
         // Get room type info
         const { data: roomType, error: rtError } = await supabase
@@ -55,17 +57,17 @@ export async function onRequestPost({ request, env }) {
             .eq('id', room_type_id)
             .single();
 
-        if (rtError || !roomType) throw new Error('Room type not found', 404);
+        if (rtError || !roomType) throw dbError('Room type not found', 404);
 
         // Call pricing function
-        const { data, error } = await supabase.rpc('calculate_pricing', {
+        const { data: pricingData, error } = await supabase.rpc('calculate_pricing', {
             p_room_type_id: room_type_id,
             p_check_in_date: checkIn,
             p_check_out_date: checkOut,
-            p_adults: adults,
-            p_children: children,
-            p_infants: infants,
-            p_num_rooms: rooms,
+            p_adults: adultsCount,
+            p_children: childrenCount,
+            p_infants: infantsCount,
+            p_num_rooms: roomsCount,
             p_early_checkin: early_checkin || false,
             p_late_checkout: late_checkout || false,
             p_extra_beds: extra_beds || 0,
@@ -73,14 +75,7 @@ export async function onRequestPost({ request, env }) {
             p_cots: cots || 0
         });
 
-        if (error) throw new Error(error.message);
-
-        // Get room type info for base price
-        const { data: roomType } = await supabase
-            .from('room_types')
-            .select('base_price, currency')
-            .eq('id', room_type_id)
-            .single();
+        if (error) throw dbError(error.message);
 
         // Calculate additional charges (simplified for now)
         const additionalCharges = [];
@@ -112,7 +107,7 @@ export async function onRequestPost({ request, env }) {
             chargesTotal += 200 * cots;
         }
 
-        const baseTotal = parseFloat(roomType.base_price) * rooms * nights;
+        const baseTotal = parseFloat(roomType.base_price) * roomsCount * nights;
         const totalAmount = baseTotal + chargesTotal;
 
         return json({
@@ -121,10 +116,10 @@ export async function onRequestPost({ request, env }) {
                 check_in: checkIn,
                 check_out: checkOut,
                 nights,
-                adults,
-                children,
-                infants,
-                rooms
+                adults: adultsCount,
+                children: childrenCount,
+                infants: infantsCount,
+                rooms: roomsCount
             },
             nights_breakdown: pricingData || [],
             summary: {

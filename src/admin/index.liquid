@@ -1,0 +1,250 @@
+---
+layout: layouts/admin.liquid
+permalink: /admin/index.html
+title: Dashboard
+description: Tenant Admin Dashboard
+---
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Welcome, <span id="adminName">Admin</span>. Overview of your property performance.</p>
+    </div>
+    <div class="page-actions">
+        <a href="/admin/bookings/new" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> New Booking
+        </a>
+    </div>
+</div>
+
+<!-- Key Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary"><i class="bi bi-building"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statTotalProperties">—</div>
+            <div class="stat-label">Total Properties</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon success"><i class="bi bi-door-open"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statTotalRooms">—</div>
+            <div class="stat-label">Total Rooms</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info"><i class="bi bi-door-closed"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statRoomsAvailable">—</div>
+            <div class="stat-label">Available</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning"><i class="bi bi-person-fill"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statRoomsOccupied">—</div>
+            <div class="stat-label">Occupied</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon secondary"><i class="bi bi-tools"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statRoomsMaintenance">—</div>
+            <div class="stat-label">Maintenance</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon primary"><i class="bi bi-percent"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statOccupancyRate">—%</div>
+            <div class="stat-label">Occupancy Rate</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon success"><i class="bi bi-currency-rupee"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statRevenueMonth">—</div>
+            <div class="stat-label">Revenue This Month</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info"><i class="bi bi-calendar-check"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statTotalBookings">—</div>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning"><i class="bi bi-hourglass"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statPendingBookings">—</div>
+            <div class="stat-label">Pending</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon danger"><i class="bi bi-x-circle"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statCancelledBookings">—</div>
+            <div class="stat-label">Cancelled</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info"><i class="bi bi-arrow-down-circle"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statUpcomingCheckins">—</div>
+            <div class="stat-label">Check-ins (7 days)</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon primary"><i class="bi bi-arrow-up-circle"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statUpcomingCheckouts">—</div>
+            <div class="stat-label">Check-outs (7 days)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings & Upcoming Activity -->
+<div class="row g-4 mt-4">
+    <div class="col-lg-7">
+        <!-- Recent Bookings -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0"><i class="bi bi-clock-history me-2"></i>Recent Bookings</h5>
+                <a href="/admin/bookings" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="recentBookingsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Guest</th>
+                                <th>Room Type</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <!-- Upcoming Activity -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0"><i class="bi bi-calendar-event me-2"></i>Upcoming Activity (7 days)</h5>
+                <a href="/admin/bookings" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" id="upcomingActivityList">
+                    <div class="list-group-item text-center text-muted py-4">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatCurrency, formatDate, esc, timeAgo } from '/assets/js/utils.js';
+import { initAuth, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+async function loadAdminDashboard() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        const data = await api.tenant.getDashboard();
+
+        // Stats
+        document.getElementById('statTotalProperties').textContent = data.total_properties || 0;
+        document.getElementById('statTotalRooms').textContent = data.total_rooms || 0;
+        document.getElementById('statRoomsAvailable').textContent = data.rooms_available || 0;
+        document.getElementById('statRoomsOccupied').textContent = data.rooms_occupied || 0;
+        document.getElementById('statRoomsMaintenance').textContent = data.rooms_maintenance || 0;
+        document.getElementById('statOccupancyRate').textContent = (data.occupancy_rate || 0) + '%';
+        document.getElementById('statRevenueMonth').textContent = formatCurrency(data.revenue_month || 0);
+        document.getElementById('statTotalBookings').textContent = data.total_bookings || 0;
+        document.getElementById('statPendingBookings').textContent = data.pending_bookings || 0;
+        document.getElementById('statCancelledBookings').textContent = data.cancelled_bookings || 0;
+        document.getElementById('statUpcomingCheckins').textContent = data.upcoming_checkins || 0;
+        document.getElementById('statUpcomingCheckouts').textContent = data.upcoming_checkouts || 0;
+
+        // Recent bookings
+        const recentBookingsTbody = document.querySelector('#recentBookingsTable tbody');
+        if (data.recent_bookings && data.recent_bookings.length > 0) {
+            recentBookingsTbody.innerHTML = data.recent_bookings.map(b => `
+                <tr>
+                    <td>${esc(b.guest_name)}</td>
+                    <td>${esc(b.room_type)}</td>
+                    <td>${formatDate(b.check_in)}</td>
+                    <td>${formatDate(b.check_out)}</td>
+                    <td><span class="badge bg-${getStatusBadgeClass(b.status)}">${esc(b.status)}</span></td>
+                </tr>
+            `).join('');
+        } else {
+            recentBookingsTbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No recent bookings</td></tr>';
+        }
+
+        // Upcoming activity
+        const activityList = document.getElementById('upcomingActivityList');
+        if (data.upcoming_activity && data.upcoming_activity.length > 0) {
+            activityList.innerHTML = data.upcoming_activity.map(a => `
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-medium">${esc(a.guest_name)}</span>
+                            <br><small class="text-muted">${esc(a.room_type)}${a.room_number ? ' - Room ' + esc(a.room_number) : ''}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-${a.status === 'check_in' ? 'success' : 'warning'} me-1">${a.status === 'check_in' ? 'Check-in' : 'Check-out'}</span>
+                            <br><small class="text-muted">${formatDate(a.check_in)}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            activityList.innerHTML = '<div class="list-group-item text-center text-muted py-4">No upcoming activity</div>';
+        }
+
+    } catch (error) {
+        console.error('Dashboard error:', error);
+    }
+}
+
+function getStatusBadgeClass(status) {
+    const classes = {
+        'pending': 'warning',
+        'confirmed': 'info',
+        'checked_in': 'success',
+        'checked_out': 'secondary',
+        'cancelled': 'danger'
+    };
+    return classes[status] || 'secondary';
+}
+
+// Load on auth ready
+onAuthChange((state) => {
+    if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+        loadAdminDashboard();
+        // Update UI elements with user info
+        document.getElementById('adminName').textContent = state.user?.name || state.user?.email || 'Admin';
+    }
+});
+
+// Initial load if already authenticated
+if (!authState?.isLoading && hasTenantAdminAccess()) {
+    loadAdminDashboard();
+    document.getElementById('adminName').textContent = authState?.user?.name || authState?.user?.email || 'Admin';
+}
+</script>

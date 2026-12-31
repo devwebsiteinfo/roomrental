@@ -1,0 +1,266 @@
+---
+layout: layouts/admin.liquid
+permalink: /clerk/index.html
+title: Clerk Dashboard
+description: Clerk Read-Only Dashboard
+---
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Clerk Dashboard</h1>
+        <p class="page-subtitle">Welcome, <span id="clerkName">Clerk</span>. Read-only view of today's operations.</p>
+    </div>
+</div>
+
+<!-- Key Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon success"><i class="bi bi-door-open"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statRoomsAvailable">—</div>
+            <div class="stat-label">Available Rooms</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning"><i class="bi bi-person-fill"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statRoomsOccupied">—</div>
+            <div class="stat-label">Occupied Rooms</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon secondary"><i class="bi bi-tools"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statRoomsMaintenance">—</div>
+            <div class="stat-label">Maintenance</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon primary"><i class="bi bi-percent"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statOccupancyRate">—%</div>
+            <div class="stat-label">Occupancy Rate</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info"><i class="bi bi-arrow-down-circle"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statTodayCheckins">—</div>
+            <div class="stat-label">Today's Check-ins</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon primary"><i class="bi bi-arrow-up-circle"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statTodayCheckouts">—</div>
+            <div class="stat-label">Today's Check-outs</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning"><i class="bi bi-hourglass"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statPendingBookings">—</div>
+            <div class="stat-label">Pending Bookings</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info"><i class="bi bi-calendar-check"></i></div>
+        <div class="stat-content">
+            <div class="stat-value" id="statConfirmedBookings">—</div>
+            <div class="stat-label">Confirmed Bookings</div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Check-ins & Check-outs -->
+<div class="row g-4 mt-4">
+    <div class="col-lg-6">
+        <!-- Today's Check-ins -->
+        <div class="card">
+            <div class="card-header bg-success bg-opacity-10 border-success">
+                <h5 class="card-title mb-0 text-success"><i class="bi bi-arrow-down-circle me-2"></i>Today's Check-ins</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" id="todayCheckinsList">
+                    <div class="list-group-item text-center text-muted py-4">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <!-- Today's Check-outs -->
+        <div class="card">
+            <div class="card-header bg-primary bg-opacity-10 border-primary">
+                <h5 class="card-title mb-0 text-primary"><i class="bi bi-arrow-up-circle me-2"></i>Today's Check-outs</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" id="todayCheckoutsList">
+                    <div class="list-group-item text-center text-muted py-4">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Room Status Overview -->
+<div class="row g-4 mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0"><i class="bi bi-door-open me-2"></i>Room Status Overview</h5>
+                <a href="/clerk/rooms" class="btn btn-sm btn-outline-primary">View All Rooms</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="roomStatusTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Room #</th>
+                                <th>Type</th>
+                                <th>Property</th>
+                                <th>Floor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc } from '/assets/js/utils.js';
+import { initAuth, isClerk, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+async function loadClerkDashboard() {
+    // Clerk or tenant admin can access
+    if (!isClerk() && !hasTenantAdminAccess()) return;
+
+    try {
+        // Load all data in parallel
+        const [dashboardData, roomsData, checkinsData, checkoutsData] = await Promise.all([
+            api.clerk.getDashboard().catch(() => null),
+            api.clerk.getRooms().catch(() => ({ rooms: [] })),
+            api.clerk.getCheckIns().catch(() => ({ checkins: [] })),
+            api.clerk.getCheckOuts().catch(() => ({ check_outs: [] }))
+        ]);
+
+        // Use dashboard data if available, otherwise compute from rooms data
+        const rooms = roomsData?.rooms || [];
+        const totalRooms = rooms.length;
+        const occupiedRooms = rooms.filter(r => r.status === 'occupied').length;
+        const availableRooms = rooms.filter(r => r.status === 'available').length;
+        const maintenanceRooms = rooms.filter(r => r.status === 'maintenance').length;
+        const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
+
+        // Stats
+        document.getElementById('statRoomsAvailable').textContent = availableRooms;
+        document.getElementById('statRoomsOccupied').textContent = occupiedRooms;
+        document.getElementById('statRoomsMaintenance').textContent = maintenanceRooms;
+        document.getElementById('statOccupancyRate').textContent = occupancyRate + '%';
+
+        // Today's check-ins
+        const checkins = checkinsData?.checkins || [];
+        document.getElementById('statTodayCheckins').textContent = checkins.length;
+
+        // Today's check-outs
+        const checkouts = checkoutsData?.check_outs || [];
+        document.getElementById('statTodayCheckouts').textContent = checkouts.length;
+
+        // Pending bookings (from dashboard if available)
+        document.getElementById('statPendingBookings').textContent = dashboardData?.pending_bookings || 0;
+        document.getElementById('statConfirmedBookings').textContent = dashboardData?.confirmed_bookings || 0;
+
+        // Today's Check-ins list
+        const checkinsList = document.getElementById('todayCheckinsList');
+        if (checkins.length > 0) {
+            checkinsList.innerHTML = checkins.map(c => `
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-medium">${esc(c.guest_name)}</span>
+                            <br><small class="text-muted">${esc(c.room_type_name || '')} - Room ${esc(c.room_number || '')}</small>
+                        </div>
+                        <span class="badge bg-success">Check-in</span>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            checkinsList.innerHTML = '<div class="list-group-item text-center text-muted py-4">No check-ins today</div>';
+        }
+
+        // Today's Check-outs list
+        const checkoutsList = document.getElementById('todayCheckoutsList');
+        if (checkouts.length > 0) {
+            checkoutsList.innerHTML = checkouts.map(c => `
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-medium">${esc(c.guest_name)}</span>
+                            <br><small class="text-muted">${esc(c.room_type_name || '')} - Room ${esc(c.room_number || '')}</small>
+                        </div>
+                        <span class="badge bg-primary">Check-out</span>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            checkoutsList.innerHTML = '<div class="list-group-item text-center text-muted py-4">No check-outs today</div>';
+        }
+
+        // Room Status table
+        const roomStatusTbody = document.querySelector('#roomStatusTable tbody');
+        if (rooms.length > 0) {
+            roomStatusTbody.innerHTML = rooms.slice(0, 20).map(r => `
+                <tr>
+                    <td>${esc(r.room_number)}</td>
+                    <td>${esc(r.room_type?.name || '')}</td>
+                    <td>${esc(r.property?.name || '')}</td>
+                    <td>${esc(r.floor || '')}</td>
+                    <td><span class="badge bg-${getRoomStatusBadgeClass(r.status)}">${esc(r.status)}</span></td>
+                </tr>
+            `).join('');
+        } else {
+            roomStatusTbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No rooms found</td></tr>';
+        }
+
+    } catch (error) {
+        console.error('Clerk dashboard error:', error);
+    }
+}
+
+function getRoomStatusBadgeClass(status) {
+    const classes = {
+        'available': 'success',
+        'occupied': 'warning',
+        'maintenance': 'secondary',
+        'unavailable': 'danger',
+        'blocked': 'dark',
+        'held': 'info'
+    };
+    return classes[status] || 'secondary';
+}
+
+// Load on auth ready
+onAuthChange((state) => {
+    if (!state.isLoading && state.isAuthenticated && (isClerk() || hasTenantAdminAccess())) {
+        loadClerkDashboard();
+        document.getElementById('clerkName').textContent = state.user?.name || state.user?.email || 'Clerk';
+    }
+});
+
+// Initial load if already authenticated
+if (!authState?.isLoading && (isClerk() || hasTenantAdminAccess())) {
+    loadClerkDashboard();
+    document.getElementById('clerkName').textContent = authState?.user?.name || authState?.user?.email || 'Clerk';
+}
+</script>
