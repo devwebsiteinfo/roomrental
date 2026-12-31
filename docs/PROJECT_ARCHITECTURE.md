@@ -1,6 +1,6 @@
 # PROJECT_ARCHITECTURE.md — RoomRental
 
-Permanent technical reference. Last updated **1 January 2027** (version line v1.06).
+Permanent technical reference. Last updated **1 January 2027** (version line v1.06.1).
 
 ## 1. Purpose and Stack
 
@@ -54,14 +54,16 @@ roomrental/
 │   │   │   ├── toast.liquid
 │   │   │   └── form.liquid
 │   │   └── partials/             # Small reusable snippets
-│   ├── admin/                    # Tenant admin pages (index.liquid deferred to v1.06.1)
+│   ├── admin/                    # Tenant admin pages
+│   │   ├── index.liquid          # Dashboard (v1.06.1)
 │   │   ├── properties.liquid
 │   │   ├── rooms.liquid
 │   │   ├── bookings.liquid
 │   │   ├── amenities.liquid
 │   │   ├── settings.liquid
 │   │   └── users.liquid
-│   ├── clerk/                    # Clerk read-only pages (index.liquid deferred to v1.06.1)
+│   ├── clerk/                    # Clerk read-only pages
+│   │   ├── index.liquid          # Dashboard (v1.06.1)
 │   │   ├── rooms.liquid
 │   │   ├── bookings.liquid
 │   │   └── availability.liquid
@@ -202,7 +204,7 @@ roomrental/
 3. Cloudflare Functions middleware (session + role + tenant status)
 4. Frontend UI (hides unauthorized actions — never trusted for security)
 
-## 5. API Endpoints (Implemented: v1.06 marked ✅)
+## 5. API Endpoints (Implemented: v1.06.1 marked ✅)
 
 | Endpoint | Auth | Purpose | Status |
 |----------|------|---------|--------|
@@ -218,12 +220,17 @@ roomrental/
 | `GET/POST/PATCH /api/tenant/properties` | owner/admin | Property CRUD | ⏳ Planned |
 | `GET/POST/PATCH /api/tenant/rooms` | owner/admin | Room/room type CRUD | ⏳ Planned |
 | `GET/PATCH /api/tenant/bookings` | owner/admin | Booking management | ⏳ Planned |
-| `GET /api/tenant/pricing` | owner/admin | Tenant pricing rules | ⏳ v1.06.1 |
-| `GET /api/tenant/reports` | owner/admin | Occupancy, revenue reports | ⏳ v1.06.1 |
+| `GET/POST/PATCH/DELETE /api/tenant/pricing-rules` | owner/admin | Pricing rules CRUD | ✅ v1.06.1 |
+| `GET/POST/PATCH/DELETE /api/tenant/additional-charges` | owner/admin | Additional charges CRUD | ✅ v1.06.1 |
+| `GET /api/tenant/reports/occupancy` | owner/admin | Occupancy report (feat_reporting) | ✅ v1.06.1 |
+| `GET /api/tenant/reports/revenue` | owner/admin | Revenue report (feat_reporting) | ✅ v1.06.1 |
+| `GET /api/tenant/reports/bookings` | owner/admin | Bookings report (feat_reporting) | ✅ v1.06.1 |
 | `GET /api/clerk/rooms` | clerk | Read-only room list with status | ✅ v1.06 |
 | `GET /api/clerk/bookings` | clerk | Read-only booking list | ✅ v1.06 |
 | `GET /api/clerk/availability` | clerk | Read-only availability search | ✅ v1.06 |
-| `GET /api/clerk/dashboard` | clerk | Clerk dashboard data | ⏳ v1.06.1 |
+| `GET /api/clerk/check-ins` | clerk | Today's check-ins | ✅ v1.06 |
+| `GET /api/clerk/check-outs` | clerk | Today's check-outs | ✅ v1.06 |
+| `GET /api/clerk/dashboard` | clerk | Clerk dashboard data | ✅ v1.06.1 |
 | `GET/POST/PATCH /api/superadmin/tenants` | superadmin | Tenant management | ⏳ Planned |
 | `GET/POST/PATCH /api/superadmin/plans` | superadmin | Plan management | ⏳ Planned |
 | `GET/POST/PATCH /api/superadmin/features` | superadmin | Feature entitlements | ⏳ Planned |

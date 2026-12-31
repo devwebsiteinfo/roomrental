@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## v1.06.1 — 1 January 2027 (Phase 7.1: Rewrite Tenant Admin & Clerk Dashboards + Pricing/Reports/Dashboard APIs)
+
+- **Tenant Admin Dashboard UI**: New `src/admin/index.liquid` — stats grid (12 metrics), recent bookings table, upcoming activity list; uses admin layout with inline ES module script
+- **Clerk Dashboard UI**: New `src/clerk/index.liquid` — room status overview, today's check-ins/outs, room status table; uses admin layout with inline ES module script
+- **Tenant Pricing API**: New `functions/api/tenant/pricing.js` — full CRUD for `pricing_rules` (seasonal, weekend, date_specific, special_date) and `additional_charges` (extra_bed, breakfast, early_checkin, late_checkout, cot, etc.), tenant-scoped with `requireTenantAdmin` guard
+- **Tenant Reports API**: New `functions/api/tenant/reports.js` — occupancy, revenue, and bookings reports with `feat_reporting` entitlement gate (returns 402 `FEATURE_NOT_AVAILABLE` when not entitled); supports daily/weekly/monthly grouping
+- **Clerk Dashboard API**: New `functions/api/clerk/dashboard.js` — read-only stats (room counts, occupancy rate, today's check-ins/outs, pending/confirmed bookings) with room status list and today's check-in/out lists
+- **Error Handling Fix**: Restored `dbError` usage in `functions/api/clerk/bookings.js`, `functions/api/public/pricing.js`, `functions/api/tenant/dashboard.js` — preserves HTTP status codes (400, 403, 404, 409)
+- **Public Pricing API Bug Fixes**: Fixed `nights` calculation and `pricingData` variable reference in `functions/api/public/pricing.js`
+- **Eleventy Build**: Dryrun 0.40s, full build 19 pages in 0.45s — no hanging
+
+### Database
+- No new migrations (Phase 7 is API/UI focused)
+
+### Security
+- All endpoints use RBAC guards (`requireTenantAdmin`, `requireClerkReadOnly`)
+- Tenant isolation enforced via `getTenantId()` from session context
+- Subscription status checked via `checkTenantCanWrite()` before writes
+- Feature entitlement checked via `resolveEntitlement()` for reporting endpoints
+
+### Testing
+- All 8 API files pass `node --check` syntax verification
+- Eleventy dryrun completes in 0.40s (no hanging)
+- Full Eleventy build produces 19 pages in 0.45s
+- Git commit and push verified
+
+### Git
+- Commit: v1.06.1 - Phase 7.1: Rewrite tenant admin and clerk dashboards + pricing/reports/dashboard APIs
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.06 — 1 January 2027 (Phase 7 Partial: Tenant Admin Dashboard + Clerk Dashboard + Supporting APIs)
 
 - **Tenant Dashboard API**: New `functions/api/tenant/dashboard.js` — tenant admin dashboard data endpoint

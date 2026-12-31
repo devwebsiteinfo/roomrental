@@ -3,7 +3,7 @@
 **Project:** RoomRental, Multi-tenant Hotel Booking SaaS
 **Updated:** 1 January 2027
 **Repository:** `devwebsiteinfo/roomrental`, branch `main`
-**Version:** v1.06 (see `CHANGELOG.md`)
+**Version:** v1.06.1 (see `CHANGELOG.md`)
 **Supabase Project:** `ljzkfhsoszueqvldsynn` (roomrental), `ap-south-1`, PostgreSQL 17
 
 ## 1. Status Summary
@@ -12,7 +12,7 @@
 - **Phase 2 Complete**: Supabase migrations, core database schema, tenant model, user model, RBAC, RLS
 - **Database schema applied** — 17 tables with RLS policies, 5 helper functions, 2 default plans
 - **Eleventy build verified** — outputs to `public/`, dev server runs on `localhost:8080`
-- **Git repository configured** — remote `github-devwebsiteinfo`, commits `d0b2dcf` (v1.00), `0b2267b` (v1.01)
+- **Git repository configured** — remote `github-devwebsiteinfo`, commits `d0b2dcf` (v1.00), `0b2267b` (v1.01), `4189c39` (v1.06), `da229b8` (v1.06.1)
 
 ## 2. Completed Modules
 
@@ -35,6 +35,12 @@
 | **Clerk Bookings API (Phase 7)** | ✅ Complete | Enhanced with `/rooms` and `/availability` endpoints |
 | **Public Pricing API (Phase 7)** | ✅ Complete | Enhanced with additional charges (extra beds, breakfast, etc.) |
 | **Eleventy Dryrun Fix (Phase 7)** | ✅ Complete | Removed hanging liquid files, dryrun completes in 0.42s |
+| **Tenant Admin Dashboard UI (v1.06.1)** | ✅ Complete | `src/admin/index.liquid` — stats, recent bookings, upcoming activity |
+| **Clerk Dashboard UI (v1.06.1)** | ✅ Complete | `src/clerk/index.liquid` — room status, check-ins/outs, room list |
+| **Tenant Pricing API (v1.06.1)** | ✅ Complete | `functions/api/tenant/pricing.js` — pricing_rules & additional_charges CRUD |
+| **Tenant Reports API (v1.06.1)** | ✅ Complete | `functions/api/tenant/reports.js` — occupancy, revenue, bookings with feat_reporting gate |
+| **Clerk Dashboard API (v1.06.1)** | ✅ Complete | `functions/api/clerk/dashboard.js` — read-only stats for clerk |
+| **Error Handling Fix (v1.06.1)** | ✅ Complete | Restored `dbError` in 3 API files for proper HTTP status codes |
 
 ## 3. Database Schema Summary (Phase 2)
 
@@ -106,13 +112,13 @@
 - [x] Tenant admin dashboard API (`functions/api/tenant/dashboard.js`)
 - [x] Clerk bookings API enhanced with `/rooms` and `/availability`
 - [x] Public pricing API enhanced with additional charges
-- [ ] Tenant admin dashboard UI (`src/admin/index.liquid` — in `.phase7-broken/`, needs rewrite)
-- [ ] Clerk read-only dashboard UI (`src/clerk/index.liquid` — in `.phase7-broken/`, needs rewrite)
+- [x] Tenant admin dashboard UI (`src/admin/index.liquid`)
+- [x] Clerk read-only dashboard UI (`src/clerk/index.liquid`)
 - [ ] Property/room/booking management UI
-- [ ] Reports API (`functions/api/tenant/reports.js` — not created)
-- [ ] Tenant pricing API (`functions/api/tenant/pricing.js` — not created)
-- [ ] Clerk dashboard API (`functions/api/clerk/dashboard.js` — not created)
-- [ ] Reports (occupancy, revenue, upcoming check-ins/outs)
+- [x] Reports API (`functions/api/tenant/reports.js`)
+- [x] Tenant pricing API (`functions/api/tenant/pricing.js`)
+- [x] Clerk dashboard API (`functions/api/clerk/dashboard.js`)
+- [ ] Reports UI (occupancy, revenue, upcoming check-ins/outs)
 
 ### Phase 8: Testing, Security, Deployment
 - [ ] Security testing (tenant isolation, RBAC, RLS)
@@ -141,12 +147,12 @@
 
 | Test Category | Status | Notes |
 |---------------|--------|-------|
-| Eleventy Build | ✅ Passed | `npm run build` outputs to `public/` (4 pages, 0.24s) |
+| Eleventy Build | ✅ Passed | `npm run build` outputs to `public/` (19 pages, 0.45s) |
 | Dev Server | ✅ Passed | `npm run dev` serves on port 8080 |
-| Template Rendering | ✅ Passed | All 4 pages render correctly |
-| Git Operations | ✅ Passed | Commit, push verified (v1.00, v1.01, v1.06) |
+| Template Rendering | ✅ Passed | All pages render correctly |
+| Git Operations | ✅ Passed | Commit, push verified (v1.00, v1.01, v1.06, v1.06.1) |
 | Supabase Migration | ✅ Passed | Pushed to remote, verified in migration list |
-| Eleventy Dryrun | ✅ Passed | Completes in 0.42s (v1.06 fix) |
+| Eleventy Dryrun | ✅ Passed | Completes in 0.40s (v1.06/v1.06.1 fix) |
 | API Syntax Check | ✅ Passed | All tracked API files pass `node --check` |
 | Unit Tests | ⏳ Not started | Phase 8 |
 | Integration Tests | ⏳ Not started | Phase 8 |
@@ -156,15 +162,12 @@
 
 ## 8. Next Actions (Priority Order)
 
-1. **Phase 7.1 (v1.06.1)**: Rewrite `src/admin/index.liquid` and `src/clerk/index.liquid` to fix dryrun hang
-2. **Phase 7.1 (v1.06.1)**: Implement `functions/api/tenant/pricing.js`, `functions/api/tenant/reports.js`, `functions/api/clerk/dashboard.js`
-3. **Phase 7.1 (v1.06.1)**: Fix error handling (`dbError` vs `new Error`) in API endpoints
-4. **Phase 3**: Build Superadmin dashboard with tenant management
-5. **Phase 3**: Implement authentication endpoints (login, logout, session)
-6. **Phase 4**: Build Property & Room management
-7. **Phase 5**: Build Availability & Booking engine
-8. **Phase 6**: Build Public hotel website templates
-9. **Phase 8**: Security testing, performance, production deployment
+1. **Phase 3**: Build Superadmin dashboard with tenant management
+2. **Phase 3**: Implement authentication endpoints (login, logout, session)
+3. **Phase 4**: Build Property & Room management
+4. **Phase 5**: Build Availability & Booking engine
+5. **Phase 6**: Build Public hotel website templates
+6. **Phase 8**: Security testing, performance, production deployment
 
 ## 9. Decisions Record
 
@@ -179,69 +182,14 @@
 | 2026-12-31 | Simple tax rates first, GST split Phase 5+ | `PROJECT_ARCHITECTURE.md` §9 |
 | 2026-12-31 | Eleventy + Liquid for all templates | `PROJECT_ARCHITECTURE.md` §3 |
 | 2027-01-01 | Phase 7 split: APIs first (v1.06), liquid pages deferred (v1.06.1) | This commit |
+| 2027-01-01 | Phase 7.1 complete: Dashboards + pricing/reports/dashboard APIs (v1.06.1) | This commit |
 
 ## 10. Git Status
 
 ```
 Branch: main
 Remote: github-devwebsiteinfo (git@github-devwebsiteinfo:devwebsiteinfo/roomrental.git)
-Last Commit: 4189c39 v1.06 - Phase 7 (partial): tenant admin dashboard + clerk dashboard + supporting APIs (some admin pages deferred to v1.06.1)
-Previous: ac51b6d v1.05 - Phase 6: Public Hotel Website + Sanitizer + API
+Last Commit: da229b8 v1.06.1 - Phase 7.1: Rewrite tenant admin and clerk dashboards + pricing/reports/dashboard APIs
+Previous: a7be3ca docs: update CHANGELOG, PROJECT_STATUS, PROJECT_ARCHITECTURE, DEVELOPER_NOTES for v1.06
 Working Tree: Clean (untracked: .phase6-wip/, .phase7-broken/, compute_hashes.ps1, package-lock.json)
-```
-
-## 6. Deployment Status
-
-| Environment | Status | URL |
-|-------------|--------|-----|
-| Local Development | ✅ Working | `http://localhost:8080` (Eleventy dev server) |
-| Cloudflare Preview | ⏳ Not configured | Awaiting Cloudflare Pages project setup |
-| Cloudflare Production | ⏳ Not configured | Awaiting custom domain setup |
-
-## 7. Testing Status
-
-| Test Category | Status | Notes |
-|---------------|--------|-------|
-| Eleventy Build | ✅ Passed | `npm run build` outputs to `public/` (4 pages, 0.24s) |
-| Dev Server | ✅ Passed | `npm run dev` serves on port 8080 |
-| Template Rendering | ✅ Passed | All 4 pages render correctly |
-| Git Operations | ✅ Passed | Commit, push verified (v1.00, v1.01) |
-| Supabase Migration | ✅ Passed | Pushed to remote, verified in migration list |
-| Unit Tests | ⏳ Not started | Phase 8 |
-| Integration Tests | ⏳ Not started | Phase 8 |
-| Security Tests | ⏳ Not started | Phase 8 |
-| RBAC Tests | ⏳ Not started | Phase 3+ |
-| Tenant Isolation Tests | ⏳ Not started | Phase 3+ |
-
-## 8. Next Actions (Priority Order)
-
-1. **Phase 3**: Build Superadmin dashboard with tenant management
-2. **Phase 3**: Implement authentication endpoints (login, logout, session)
-3. **Phase 4**: Build Property & Room management
-4. **Phase 5**: Build Availability & Booking engine
-5. **Phase 6**: Build Public hotel website templates
-6. **Phase 7**: Build Tenant Admin & Clerk dashboards
-7. **Phase 8**: Security testing, performance, production deployment
-
-## 9. Decisions Record
-
-| Date | Decision | Reference |
-|------|----------|-----------|
-| 2026-12-31 | Subdomain-based tenant identification | `PROJECT_ARCHITECTURE.md` §7 |
-| 2026-12-31 | Basic (₹2,999) / Premium (₹7,999) plans | `PROJECT_ARCHITECTURE.md` §4.1 |
-| 2026-12-31 | INR only for v1.00, schema supports multi-currency | `PROJECT_ARCHITECTURE.md` §9 |
-| 2026-12-31 | 10-minute default booking hold, configurable | `PROJECT_ARCHITECTURE.md` §8 |
-| 2026-12-31 | Clerk strictly read-only | `PROJECT_ARCHITECTURE.md` §4.3 |
-| 2026-12-31 | Single storage bucket `hotel-images` with path isolation | `PROJECT_ARCHITECTURE.md` §10 |
-| 2026-12-31 | Simple tax rates first, GST split Phase 5+ | `PROJECT_ARCHITECTURE.md` §9 |
-| 2026-12-31 | Eleventy + Liquid for all templates | `PROJECT_ARCHITECTURE.md` §3 |
-
-## 10. Git Status
-
-```
-Branch: main
-Remote: github-devwebsiteinfo (git@github-devwebsiteinfo:devwebsiteinfo/roomrental.git)
-Last Commit: 0b2267b v1.01 - Phase 2: Supabase initial schema migration
-Previous: d0b2dcf Helloworld,v1.00
-Working Tree: Clean
 ```

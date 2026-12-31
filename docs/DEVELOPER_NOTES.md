@@ -34,14 +34,16 @@ roomrental/
 │   │   ├── layout/           # base.liquid, admin.liquid, superadmin.liquid
 │   │   ├── components/       # navbar, sidebar, card, table, modal, toast, form
 │   │   └── partials/
-│   ├── admin/                # Tenant admin pages (index.liquid deferred to v1.06.1)
+│   ├── admin/                # Tenant admin pages
+│   │   ├── index.liquid          # Dashboard (v1.06.1)
 │   │   ├── properties.liquid
 │   │   ├── rooms.liquid
 │   │   ├── bookings.liquid
 │   │   ├── amenities.liquid
 │   │   ├── settings.liquid
 │   │   └── users.liquid
-│   ├── clerk/                # Clerk read-only pages (index.liquid deferred to v1.06.1)
+│   ├── clerk/                # Clerk read-only pages
+│   │   ├── index.liquid          # Dashboard (v1.06.1)
 │   │   ├── rooms.liquid
 │   │   ├── bookings.liquid
 │   │   └── availability.liquid
@@ -69,11 +71,14 @@ roomrental/
 │   │   │   ├── bookings.js
 │   │   │   ├── amenities.js
 │   │   │   ├── settings.js
-│   │   │   └── dashboard.js  # New in v1.06
+│   │   │   ├── dashboard.js  # v1.06
+│   │   │   ├── pricing.js    # v1.06.1 — pricing_rules & additional_charges CRUD
+│   │   │   └── reports.js    # v1.06.1 — occupancy, revenue, bookings reports
 │   │   ├── clerk/            # Clerk read-only APIs
 │   │   │   ├── rooms.js
 │   │   │   ├── bookings.js   # Enhanced with /rooms, /availability (v1.06)
-│   │   │   └── availability.js
+│   │   │   ├── availability.js
+│   │   │   └── dashboard.js  # v1.06.1 — clerk read-only dashboard stats
 │   │   ├── superadmin/       # Superadmin APIs
 │   │   │   ├── tenants.js
 │   │   │   ├── plans.js
@@ -213,7 +218,7 @@ npm run build
 npx serve public
 ```
 
-## 5. Current Implementation Status (v1.06)
+## 5. Current Implementation Status (v1.06.1)
 
 ### 5.1 Completed
 
@@ -226,28 +231,29 @@ npx serve public
 - [x] Session handling (AES-GCM cookie pattern from invoice project)
 - [x] Generic data gateway pattern (allow-listed tables/RPCs)
 - [x] All 6 mandatory documentation files
-- [x] Git repository with remote, commits pushed (v1.00, v1.01, v1.06)
+- [x] Git repository with remote, commits pushed (v1.00, v1.01, v1.06, v1.06.1)
 - [x] Database schema (Phase 2) — 17 tables with RLS, 5 helper functions, 2 default plans
 - [x] Tenant dashboard API (`functions/api/tenant/dashboard.js`) — v1.06
 - [x] Clerk bookings API enhanced (`/rooms`, `/availability`) — v1.06
 - [x] Public pricing API enhanced (additional charges) — v1.06
 - [x] Eleventy dryrun fix (removed hanging liquid files) — v1.06
+- [x] Tenant admin dashboard UI (`src/admin/index.liquid`) — v1.06.1
+- [x] Clerk read-only dashboard UI (`src/clerk/index.liquid`) — v1.06.1
+- [x] Tenant pricing API (`functions/api/tenant/pricing.js`) — v1.06.1
+- [x] Tenant reports API (`functions/api/tenant/reports.js`) — v1.06.1
+- [x] Clerk dashboard API (`functions/api/clerk/dashboard.js`) — v1.06.1
+- [x] Error handling fix (restored `dbError` in 3 API files) — v1.06.1
 
 ### 5.2 Placeholders (Need Implementation in Later Phases)
 
 - [ ] Authentication endpoints (login, logout, session validation)
 - [ ] RLS policies (done in Phase 2, but not all validated)
 - [ ] Public hotel website templates (content-driven)
-- [ ] Tenant admin dashboard UI (`src/admin/index.liquid` — in `.phase7-broken/`, needs rewrite)
-- [ ] Clerk read-only dashboard UI (`src/clerk/index.liquid` — in `.phase7-broken/`, needs rewrite)
 - [ ] Superadmin platform dashboard
 - [ ] Booking/availability engine
 - [ ] Pricing engine (backend logic partially in API)
 - [ ] Image upload to Supabase Storage
 - [ ] Automated tests
-- [ ] Tenant pricing API (`functions/api/tenant/pricing.js`)
-- [ ] Tenant reports API (`functions/api/tenant/reports.js`)
-- [ ] Clerk dashboard API (`functions/api/clerk/dashboard.js`)
 
 ## 6. Technical Debt & Known Issues
 
@@ -258,9 +264,10 @@ npx serve public
 | No error boundaries in JS | Uncaught errors crash UI | Add try/catch + toast notifications |
 | No CSP headers configured | Security hardening | Phase 2+: Add CSP via _headers |
 | No rate limiting on auth endpoints | Brute force risk | Phase 2: Add Cloudflare rate limiting |
-| `src/admin/index.liquid` and `src/clerk/index.liquid` cause Eleventy dryrun hang | Cannot build/admin preview | v1.06.1: Rewrite liquid files (moved to `.phase7-broken/`) |
-| API error handling uses `new Error` instead of `dbError` | Loses HTTP status codes | v1.06.1: Restore `dbError` pattern with status codes |
-| Missing API files: `tenant/pricing.js`, `tenant/reports.js`, `clerk/dashboard.js` | Dashboard features incomplete | v1.06.1: Implement missing endpoints |
+| Report grouping (week/month) uses simple aggregation | Not database-level | Future: Use Postgres date_trunc for grouping |
+| Additional charges in pricing are simplified (hardcoded amounts) | Not configurable per property | Future: Load from additional_charges table |
+| Tax calculation not implemented (returns 0) | Incomplete pricing | Future: Implement tax rules engine |
+| .phase6-wip/, .phase7-broken/, compute_hashes.ps1, package-lock.json remain untracked | Clutter | Clean up in future |
 
 ## 7. References
 
