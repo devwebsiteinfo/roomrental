@@ -189,6 +189,112 @@ Test progressively:
 
 Include negative tests. Do not claim security or testing complete without evidence.
 
+## 12. Subscription & Plan Expiry Write Policy
+
+**Decision (Phase 5 prerequisite):**
+
+| Condition | Writes Allowed | Error Code |
+|-----------|----------------|------------|
+| `plan_status = 'active'` AND `plan_end_date >= current_date` | ✅ Yes | — |
+| `plan_status = 'grace'` AND `now() <= grace_until` | ✅ Yes | — |
+| `plan_status = 'expired'` OR (`plan_end_date < current_date` AND no active grace) | ❌ No (reads allowed) | `SUBSCRIPTION_EXPIRED` (402) |
+| `tenant.status = 'suspended'` or `'deactivated'` | ❌ No (all writes blocked) | `TENANT_SUSPENDED` (403) |
+| Superadmin | ✅ Bypasses all | — |
+
+**Implementation Details:**
+- Grace period: configurable per plan (default 7 days), stored in `subscription_plans.grace_days` column (additive migration if needed)
+- `tenant.status = 'suspended'` blocks ALL writes including admin paths; superadmin bypasses
+- `checkTenantCanWrite()` in `functions/lib/entitlements.js` enforces this policy
+- Superadmin bypasses all subscription/tenant status checks
+- Reads always allowed regardless of status (for dashboard visibility)
+
+## 13. Timezone & Date Handling
+
+**Decision:** All date-range logic uses `date` (not `timestamptz`) for `check_in_date`/`check_out_date`.
+
+- Night calculation: `nights = check_out_date - check_in_date` (integer, no timezone shifts)
+- Half-open ranges: `[check_in_date, check_out_date)` — room available for next guest on checkout date
+- Holds only: `room_holds.hold_expires_at` uses `timestamptz` for precise expiry
+- All date math uses `date` type; no timezone shifts in night calculations
+- Availability queries ignore expired holds (`hold_expires_at <= now()`) even before cleanup runs
+- Cron cleanup runs every 5 minutes via Cloudflare Cron Trigger (see `wrangler.toml`)
+
+## 14. Capacity Rules (Phase 5 Booking)
+
+**Per-room capacity check (Phase 5):**
+
+- Each room_type defines: `max_adults`, `max_children`, `max_infants`, `max_occupancy`
+- Booking validation: total guests (adults + children + infants) across all rooms ≤ `num_rooms × max_occupancy`
+- Per-room: adults ≤ `max_adults`, children ≤ `max_children`, infants ≤ `max_infants`
+- Children aged 12+ counted as adults (per `child_policy`)
+- Infants: free with existing bedding per `infant_policy`; cot/extra bed charged only if requested and available
+- Capacity check returns 400/409 with clear code when exceeded
+
+## 15. Pricing Precedence (Phase 5)
+
+**Deterministic pricing rule precedence:**
+
+1. `date_specific` (highest specificity)
+2. `special_date` 
+3. `seasonal` (date range)
+4. `weekend` (days_of_week)
+5. Base price (lowest)
+
+Rules of same specificity do NOT stack — highest priority wins. Adjustment types: `fixed` (add), `percentage` (of current), `multiplier` (× current). Document in `functions/lib/pricing.js`.
+
+## 16. Rounding Rule (Phase 5)
+
+**Monetary rounding:** Half-up at line level (per-night price, per-charge amount). Total = sum of rounded lines. Document in `functions/lib/pricing.js`.
+
+## 17. Hold/Confirmation Workflow (Phase 5)
+
+**Default "Pay at Hotel" flow:**
+
+1. Public visitor submits booking form → server re-validates availability
+2. Creates booking with `booking_status='pending'`, `payment_status='pay_at_hotel'`
+3. Generates `booking_reference`, creates `room_holds` with short expiry (30 min)
+4. Tenant admin confirms (`status='confirmed'`) or rejects (`status='cancelled'`)
+5. On confirm: holds → `booking_rooms`, holds deleted
+6. On expiry without confirmation: booking auto-cancels, holds release
+7. Holds = single source of truth for temp blocks; `booking_rooms` = confirmed blocks
+
+Tenant admin can also create directly (`status='confirmed'`). Auto-confirm on submit is NOT the default.
+
+## 18. Booking Reference Format (Phase 5)
+
+**Format:** `{TENANT_SLUG}-{YYYYMMDD}-{6 random alphanum}` (e.g., `myhotel-20260115-A3F9K2`)
+
+- Uniqueness enforced by unique index
+- Collision retry (retry up to 3 times with new random suffix)
+
+## 19. Booking Reference Generation (Phase 5)
+
+**Masking Rule for Audit Logs:**
+
+- Never log full PII in `audit_logs.new_data`/`old_data`
+- Mask email: `us***@example.com`
+- Mask phone: `+91-XXXXX-XXXXX` (last 4 digits visible)
+- Mask guest_name: first letter + `***` (e.g., `J***`)
+- Apply in `audit_logs` insert helpers
+
+## 20. Hold/Booking Cleanup Cron (Phase 5)
+
+**Schedule:** Every 5 minutes via Cloudflare Cron Trigger
+
+- Deletes expired `room_holds` (`hold_expires_at <= now()`)
+- Auto-cancels bookings in `hold`/`pending` whose hold expired
+- Availability queries ignore expired holds even before cleanup runs
+- Schedule in `wrangler.toml`: `"* * * * *"` (every minute) or `*/5 * * * *` (every 5 min)
+
+## 21. Overlap Constraint (Phase 5)
+
+**Chosen approach:** Unique index on `booking_rooms (room_id, check_in_date, check_out_date)` + application-level `FOR UPDATE SKIP LOCKED` in `create_booking()` RPC.
+
+- `booking_rooms` unique index: `UNIQUE (room_id, check_in_date, check_out_date)` prevents double allocation
+- `create_booking()` RPC uses `SELECT ... FOR UPDATE SKIP LOCKED` to lock candidate rooms atomically
+- If fewer than `num_rooms` locked → exception `INSUFFICIENT_AVAILABILITY`
+- EXCLUDE constraint with gist/daterange considered but not used (unique index sufficient, simpler)
+
 ## 12. Milestone Completion Report
 
 After every successfully completed milestone, provide a report with:
