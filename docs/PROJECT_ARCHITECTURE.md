@@ -1,6 +1,6 @@
 # PROJECT_ARCHITECTURE.md — RoomRental
 
-Permanent technical reference. Last updated **31 December 2026** (version line v1.00).
+Permanent technical reference. Last updated **1 January 2027** (version line v1.06).
 
 ## 1. Purpose and Stack
 
@@ -54,16 +54,14 @@ roomrental/
 │   │   │   ├── toast.liquid
 │   │   │   └── form.liquid
 │   │   └── partials/             # Small reusable snippets
-│   ├── admin/                    # Tenant admin pages
-│   │   ├── index.liquid          # Dashboard
+│   ├── admin/                    # Tenant admin pages (index.liquid deferred to v1.06.1)
 │   │   ├── properties.liquid
 │   │   ├── rooms.liquid
 │   │   ├── bookings.liquid
 │   │   ├── amenities.liquid
 │   │   ├── settings.liquid
 │   │   └── users.liquid
-│   ├── clerk/                    # Clerk read-only pages
-│   │   ├── index.liquid
+│   ├── clerk/                    # Clerk read-only pages (index.liquid deferred to v1.06.1)
 │   │   ├── rooms.liquid
 │   │   ├── bookings.liquid
 │   │   └── availability.liquid
@@ -109,16 +107,18 @@ roomrental/
 │   │   │   ├── properties.js
 │   │   │   ├── rooms.js
 │   │   │   ├── availability.js
-│   │   │   └── bookings.js
+│   │   │   ├── bookings.js
+│   │   │   └── pricing.js        # Enhanced with additional charges (v1.06)
 │   │   ├── tenant/               # Tenant admin APIs
 │   │   │   ├── properties.js
 │   │   │   ├── rooms.js
 │   │   │   ├── bookings.js
 │   │   │   ├── amenities.js
-│   │   │   └── settings.js
+│   │   │   ├── settings.js
+│   │   │   └── dashboard.js      # New in v1.06
 │   │   ├── clerk/                # Clerk read-only APIs
 │   │   │   ├── rooms.js
-│   │   │   ├── bookings.js
+│   │   │   ├── bookings.js       # Enhanced with /rooms, /availability (v1.06)
 │   │   │   └── availability.js
 │   │   ├── superadmin/           # Superadmin APIs
 │   │   │   ├── tenants.js
@@ -202,29 +202,33 @@ roomrental/
 3. Cloudflare Functions middleware (session + role + tenant status)
 4. Frontend UI (hides unauthorized actions — never trusted for security)
 
-## 5. API Endpoints (Planned)
+## 5. API Endpoints (Implemented: v1.06 marked ✅)
 
-| Endpoint | Auth | Purpose |
-|----------|------|---------|
-| `POST /api/session` | email/password | Login, returns encrypted session cookie |
-| `DELETE /api/session` | cookie | Logout, clears cookie |
-| `GET /api/session` | cookie | Current user + tenant context |
-| `GET /api/public/properties` | subdomain | Public: tenant's properties |
-| `GET /api/public/rooms` | subdomain | Public: available room types |
-| `POST /api/public/availability` | subdomain | Public: search availability |
-| `POST /api/public/bookings` | subdomain | Public: create booking (hold → confirm) |
-| `GET /api/tenant/dashboard` | owner/admin | Tenant admin dashboard data |
-| `GET/POST/PATCH /api/tenant/properties` | owner/admin | Property CRUD |
-| `GET/POST/PATCH /api/tenant/rooms` | owner/admin | Room/room type CRUD |
-| `GET/PATCH /api/tenant/bookings` | owner/admin | Booking management |
-| `GET /api/clerk/rooms` | clerk | Read-only room list |
-| `GET /api/clerk/bookings` | clerk | Read-only booking list |
-| `GET /api/clerk/availability` | clerk | Read-only availability |
-| `GET/POST/PATCH /api/superadmin/tenants` | superadmin | Tenant management |
-| `GET/POST/PATCH /api/superadmin/plans` | superadmin | Plan management |
-| `GET/POST/PATCH /api/superadmin/features` | superadmin | Feature entitlements |
-| `GET/POST /api/data/<table>` | user token | Generic data gateway (allow-listed) |
-| `POST /api/data/rpc/<fn>` | user token | Generic RPC gateway (allow-listed) |
+| Endpoint | Auth | Purpose | Status |
+|----------|------|---------|--------|
+| `POST /api/session` | email/password | Login, returns encrypted session cookie | ⏳ Planned |
+| `DELETE /api/session` | cookie | Logout, clears cookie | ⏳ Planned |
+| `GET /api/session` | cookie | Current user + tenant context | ⏳ Planned |
+| `GET /api/public/properties` | subdomain | Public: tenant's properties | ⏳ Planned |
+| `GET /api/public/rooms` | subdomain | Public: available room types | ⏳ Planned |
+| `POST /api/public/availability` | subdomain | Public: search availability | ⏳ Planned |
+| `POST /api/public/bookings` | subdomain | Public: create booking (hold → confirm) | ⏳ Planned |
+| `POST /api/public/pricing` | subdomain | Public: calculate pricing with extras | ✅ v1.06 |
+| `GET /api/tenant/dashboard` | owner/admin | Tenant admin dashboard data | ✅ v1.06 |
+| `GET/POST/PATCH /api/tenant/properties` | owner/admin | Property CRUD | ⏳ Planned |
+| `GET/POST/PATCH /api/tenant/rooms` | owner/admin | Room/room type CRUD | ⏳ Planned |
+| `GET/PATCH /api/tenant/bookings` | owner/admin | Booking management | ⏳ Planned |
+| `GET /api/tenant/pricing` | owner/admin | Tenant pricing rules | ⏳ v1.06.1 |
+| `GET /api/tenant/reports` | owner/admin | Occupancy, revenue reports | ⏳ v1.06.1 |
+| `GET /api/clerk/rooms` | clerk | Read-only room list with status | ✅ v1.06 |
+| `GET /api/clerk/bookings` | clerk | Read-only booking list | ✅ v1.06 |
+| `GET /api/clerk/availability` | clerk | Read-only availability search | ✅ v1.06 |
+| `GET /api/clerk/dashboard` | clerk | Clerk dashboard data | ⏳ v1.06.1 |
+| `GET/POST/PATCH /api/superadmin/tenants` | superadmin | Tenant management | ⏳ Planned |
+| `GET/POST/PATCH /api/superadmin/plans` | superadmin | Plan management | ⏳ Planned |
+| `GET/POST/PATCH /api/superadmin/features` | superadmin | Feature entitlements | ⏳ Planned |
+| `GET/POST /api/data/<table>` | user token | Generic data gateway (allow-listed) | ⏳ Planned |
+| `POST /api/data/rpc/<fn>` | user token | Generic RPC gateway (allow-listed) | ⏳ Planned |
 
 ## 6. Authentication & Session
 

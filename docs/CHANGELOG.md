@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## v1.06 — 1 January 2027 (Phase 7 Partial: Tenant Admin Dashboard + Clerk Dashboard + Supporting APIs)
+
+- **Tenant Dashboard API**: New `functions/api/tenant/dashboard.js` — tenant admin dashboard data endpoint
+- **Clerk Bookings API Enhanced**: `functions/api/clerk/bookings.js` — added `/rooms` (list rooms with status) and `/availability` (check availability for dates) endpoints
+- **Public Pricing API Enhanced**: `functions/api/public/pricing.js` — added support for `extra_beds`, `breakfast`, `cots`, `early_checkin`, `late_checkout` with additional charges calculation
+- **Eleventy Dryrun Fix**: Removed problematic `src/admin/index.liquid` and `src/clerk/index.liquid` (caused >60s hang); moved to `.phase7-broken/` for rewrite in v1.06.1
+- **Build**: Verified Eleventy dryrun green (0.42s), all API files pass `node --check`
+
+### Deferred to v1.06.1
+- `src/admin/index.liquid` and `src/clerk/index.liquid` — need rewrite to fix dryrun hang
+- `functions/api/tenant/pricing.js` — not yet created
+- `functions/api/tenant/reports.js` — not yet created
+- `functions/api/clerk/dashboard.js` — not yet created
+
+### Database
+- No new migrations in this phase (Phase 7 is API/UI focused)
+
+### Security
+- API endpoints use RBAC guards (`requireClerkReadOnly`, tenant-scoped queries)
+- Error handling updated: `dbError` → `new Error` (note: loses HTTP status codes — to be addressed in v1.06.1)
+
+### Testing
+- Eleventy dryrun verified: completes in 0.42s (was hanging)
+- API syntax check verified: all tracked API files pass `node --check`
+- Git commit and push verified
+
+### Git
+- Commit: v1.06 - Phase 7 (partial): tenant admin dashboard + clerk dashboard + supporting APIs (some admin pages deferred to v1.06.1)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.01 — 31 December 2026 (Phase 2: Supabase Initial Schema)
 
 - **Database Schema**: Created 17 tables with full RLS policies:

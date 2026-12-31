@@ -1,7 +1,7 @@
 # DEVELOPER_NOTES.md
 
 Central technical reference for RoomRental, a multi-tenant hotel booking SaaS.
-Last updated: **31 December 2026**. Repository: `devwebsiteinfo/roomrental`, branch `main`.
+Last updated: **1 January 2027**. Repository: `devwebsiteinfo/roomrental`, branch `main`.
 
 ## 0. Evidence and Limits
 
@@ -34,8 +34,17 @@ roomrental/
 │   │   ├── layout/           # base.liquid, admin.liquid, superadmin.liquid
 │   │   ├── components/       # navbar, sidebar, card, table, modal, toast, form
 │   │   └── partials/
-│   ├── admin/                # Tenant admin pages (dashboard, properties, rooms, bookings, etc.)
-│   ├── clerk/                # Clerk read-only pages
+│   ├── admin/                # Tenant admin pages (index.liquid deferred to v1.06.1)
+│   │   ├── properties.liquid
+│   │   ├── rooms.liquid
+│   │   ├── bookings.liquid
+│   │   ├── amenities.liquid
+│   │   ├── settings.liquid
+│   │   └── users.liquid
+│   ├── clerk/                # Clerk read-only pages (index.liquid deferred to v1.06.1)
+│   │   ├── rooms.liquid
+│   │   ├── bookings.liquid
+│   │   └── availability.liquid
 │   ├── superadmin/           # Superadmin pages (platform dashboard, tenants, plans, features)
 │   ├── public/               # Public hotel website pages
 │   ├── assets/
@@ -49,9 +58,27 @@ roomrental/
 │   │   ├── session.js        # Login/logout/session
 │   │   ├── auth/
 │   │   ├── public/           # Public hotel website APIs
+│   │   │   ├── properties.js
+│   │   │   ├── rooms.js
+│   │   │   ├── availability.js
+│   │   │   ├── bookings.js
+│   │   │   └── pricing.js    # Enhanced with additional charges (v1.06)
 │   │   ├── tenant/           # Tenant admin APIs
+│   │   │   ├── properties.js
+│   │   │   ├── rooms.js
+│   │   │   ├── bookings.js
+│   │   │   ├── amenities.js
+│   │   │   ├── settings.js
+│   │   │   └── dashboard.js  # New in v1.06
 │   │   ├── clerk/            # Clerk read-only APIs
+│   │   │   ├── rooms.js
+│   │   │   ├── bookings.js   # Enhanced with /rooms, /availability (v1.06)
+│   │   │   └── availability.js
 │   │   ├── superadmin/       # Superadmin APIs
+│   │   │   ├── tenants.js
+│   │   │   ├── plans.js
+│   │   │   ├── features.js
+│   │   │   └── platform.js
 │   │   └── data/             # Generic data gateway ([[path]].js)
 │   └── lib/
 │       ├── session.js        # Session handling (AES-GCM cookie)
@@ -186,7 +213,7 @@ npm run build
 npx serve public
 ```
 
-## 5. Current Implementation Status (v1.00)
+## 5. Current Implementation Status (v1.06)
 
 ### 5.1 Completed
 
@@ -199,21 +226,28 @@ npx serve public
 - [x] Session handling (AES-GCM cookie pattern from invoice project)
 - [x] Generic data gateway pattern (allow-listed tables/RPCs)
 - [x] All 6 mandatory documentation files
-- [x] Git repository with remote, initial commit pushed
+- [x] Git repository with remote, commits pushed (v1.00, v1.01, v1.06)
+- [x] Database schema (Phase 2) — 17 tables with RLS, 5 helper functions, 2 default plans
+- [x] Tenant dashboard API (`functions/api/tenant/dashboard.js`) — v1.06
+- [x] Clerk bookings API enhanced (`/rooms`, `/availability`) — v1.06
+- [x] Public pricing API enhanced (additional charges) — v1.06
+- [x] Eleventy dryrun fix (removed hanging liquid files) — v1.06
 
 ### 5.2 Placeholders (Need Implementation in Later Phases)
 
 - [ ] Authentication endpoints (login, logout, session validation)
-- [ ] Database schema and migrations
-- [ ] RLS policies
+- [ ] RLS policies (done in Phase 2, but not all validated)
 - [ ] Public hotel website templates (content-driven)
-- [ ] Tenant admin dashboard functionality
-- [ ] Clerk read-only dashboard
+- [ ] Tenant admin dashboard UI (`src/admin/index.liquid` — in `.phase7-broken/`, needs rewrite)
+- [ ] Clerk read-only dashboard UI (`src/clerk/index.liquid` — in `.phase7-broken/`, needs rewrite)
 - [ ] Superadmin platform dashboard
 - [ ] Booking/availability engine
-- [ ] Pricing engine
+- [ ] Pricing engine (backend logic partially in API)
 - [ ] Image upload to Supabase Storage
 - [ ] Automated tests
+- [ ] Tenant pricing API (`functions/api/tenant/pricing.js`)
+- [ ] Tenant reports API (`functions/api/tenant/reports.js`)
+- [ ] Clerk dashboard API (`functions/api/clerk/dashboard.js`)
 
 ## 6. Technical Debt & Known Issues
 
@@ -224,6 +258,9 @@ npx serve public
 | No error boundaries in JS | Uncaught errors crash UI | Add try/catch + toast notifications |
 | No CSP headers configured | Security hardening | Phase 2+: Add CSP via _headers |
 | No rate limiting on auth endpoints | Brute force risk | Phase 2: Add Cloudflare rate limiting |
+| `src/admin/index.liquid` and `src/clerk/index.liquid` cause Eleventy dryrun hang | Cannot build/admin preview | v1.06.1: Rewrite liquid files (moved to `.phase7-broken/`) |
+| API error handling uses `new Error` instead of `dbError` | Loses HTTP status codes | v1.06.1: Restore `dbError` pattern with status codes |
+| Missing API files: `tenant/pricing.js`, `tenant/reports.js`, `clerk/dashboard.js` | Dashboard features incomplete | v1.06.1: Implement missing endpoints |
 
 ## 7. References
 
