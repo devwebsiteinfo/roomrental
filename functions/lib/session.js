@@ -178,3 +178,18 @@ export async function authCall(env, path, body, token) {
         body: JSON.stringify(body || {})
     });
 }
+
+/**
+ * Load session from request and return user ID
+ * @param {Request} request - Cloudflare Pages Functions request
+ * @param {Object} env - Environment bindings
+ * @returns {Promise<string>} User ID
+ */
+export async function loadSessionRequest(request, env) {
+    const session = await loadSession(request, env);
+    if (!session?.access) {
+        throw new Error('No valid session');
+    }
+    const payload = JSON.parse(decoder.decode(b64decode(session.access.split('.')[1])));
+    return { userId: payload.sub, email: payload.email };
+}

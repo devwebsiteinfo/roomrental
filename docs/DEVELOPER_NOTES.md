@@ -124,11 +124,17 @@ roomrental/
 
 **Reason:** Superadmin can create/modify plans and features without code changes. Supports future plan tiers.
 
-### 3.6 Single Storage Bucket with Path-Based Isolation
+### 3.6 Image Storage: External URLs Only (Deferred for v1.00)
 
-**Decision:** One Supabase Storage bucket `hotel-images` with paths `tenant_id/property_id/room_type_id/`.
+**Decision:** Image storage is DEFERRED for v1.00. Images are stored as plain external URL text fields (e.g., `https://placehold.co/600x400?text=Hello+World`). No Supabase Storage buckets, no upload endpoints, no `storage.objects` RLS policies, no upload UI in v1.00.
 
-**Reason:** Simpler bucket management, RLS policies on `storage.objects` enforce isolation, signed URLs for private access.
+**Reason:** 
+- Simplifies v1.00 scope significantly
+- Allows future migration to Cloudflare R2 / Cloudinary / DigitalOcean Spaces / Supabase Storage as drop-in replacement
+- Store full absolute URLs (not bucket-relative paths) to enable seamless provider switch
+- All image fields are `text` or `text[]` columns in the database
+
+**Future Migration Path:** When image storage is needed, add a new `storage_provider` column to track provider per tenant/property, and implement upload endpoints that write to the configured provider. The existing URL columns remain unchanged.
 
 ### 3.7 Half-Open Date Ranges for Availability
 

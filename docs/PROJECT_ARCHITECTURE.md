@@ -263,12 +263,11 @@ roomrental/
 - Price snapshots stored at booking time (immutable)
 - Multi-currency support in schema (INR only for v1.00)
 
-## 10. Storage
+## 10. Image Storage (Deferred for v1.00)
 
-- **Bucket**: `hotel-images` (single bucket)
-- **Path isolation**: `tenant_id/property_id/room_type_id/{filename}`
-- **RLS policies** on `storage.objects` enforce tenant isolation
-- **Signed URLs** for private images, public URLs for published content
+- **Decision**: Image storage is DEFERRED for v1.00. No Supabase Storage buckets, no upload endpoints, no `storage.objects` RLS policies.
+- **Current Implementation**: All image fields store absolute external URLs as `text` or `text[]` columns (e.g., `https://placehold.co/600x400?text=Hello+World`).
+- **Future Migration Path**: When image storage is implemented, add a `storage_provider` column per tenant/property to track provider (Cloudflare R2, Cloudinary, DigitalOcean Spaces, Supabase Storage, etc.). Upload endpoints will write to the configured provider. Existing URL columns remain unchanged — full absolute URLs are stored, not bucket-relative paths, enabling seamless provider switching.
 
 ## 11. Configuration & Deployment
 
