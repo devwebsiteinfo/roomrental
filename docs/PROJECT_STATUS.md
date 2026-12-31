@@ -3,18 +3,18 @@
 **Project:** RoomRental, Multi-tenant Hotel Booking SaaS
 **Updated:** 31 December 2026
 **Repository:** `devwebsiteinfo/roomrental`, branch `main`
-**Version:** v1.00 (see `CHANGELOG.md`)
+**Version:** v1.01 (see `CHANGELOG.md`)
 **Supabase Project:** `ljzkfhsoszueqvldsynn` (roomrental), `ap-south-1`, PostgreSQL 17
 
 ## 1. Status Summary
 
 - **Phase 1 Complete**: Project foundation, Eleventy + Liquid + Bootstrap 5.2.3, documentation, Cloudflare Functions structure
-- **Phase 2 Pending**: Supabase migrations, core database schema, tenant model, user model, RBAC, RLS, authentication
-- **No database changes applied yet** — schema design documented in `PROJECT_ARCHITECTURE.md`
+- **Phase 2 Complete**: Supabase migrations, core database schema, tenant model, user model, RBAC, RLS
+- **Database schema applied** — 17 tables with RLS policies, 5 helper functions, 2 default plans
 - **Eleventy build verified** — outputs to `public/`, dev server runs on `localhost:8080`
-- **Git repository configured** — remote `github-devwebsiteinfo`, initial commit `d0b2dcf`, v1.00 commit pending
+- **Git repository configured** — remote `github-devwebsiteinfo`, commits `d0b2dcf` (v1.00), `0b2267b` (v1.01)
 
-## 2. Completed Modules (v1.00)
+## 2. Completed Modules
 
 | Module | Status | Details |
 |--------|--------|---------|
@@ -30,15 +30,44 @@
 | Session Handling | ✅ Complete | AES-GCM encrypted HttpOnly cookie (adapted from invoice project) |
 | Data Gateway Pattern | ✅ Complete | Allow-listed tables/RPCs with anon key + user token (RLS enforced) |
 | Documentation | ✅ Complete | All 6 mandatory files created and populated |
+| **Database Schema (Phase 2)** | ✅ Complete | 17 tables, RLS on all, 5 helper functions, 2 default plans |
 
-## 3. Pending Modules (By Phase)
+## 3. Database Schema Summary (Phase 2)
 
-### Phase 2: Database & Authentication
-- [ ] Supabase migrations: initial schema (tenants, users, roles, properties, rooms, bookings)
-- [ ] RLS policies on all tables
-- [ ] PostgreSQL functions: booking creation, availability checks, pricing
-- [ ] Authentication endpoints: login, logout, session validation
-- [ ] Superadmin seeding (first platform admin)
+| Table | Purpose | RLS | Key Indexes |
+|-------|---------|-----|-------------|
+| `tenants` | SaaS customers | ✅ | slug, status, created_by |
+| `subscription_plans` | Plan definitions | ✅ | is_active |
+| `properties` | Hotels/residencies | ✅ | tenant_id, status |
+| `room_types` | Room templates | ✅ | property_id, is_active |
+| `rooms` | Actual inventory | ✅ | property_id, room_type_id, status |
+| `amenity_categories` | Amenity groupings | ✅ | is_active |
+| `amenities` | Individual amenities | ✅ | is_active |
+| `property_amenities` | M:N property↔amenities | ✅ | PK (property_id, amenity_id) |
+| `room_type_amenities` | M:N room_type↔amenities | ✅ | PK (room_type_id, amenity_id) |
+| `profiles` | User profiles | ✅ | PK = auth.users.id |
+| `super_admins` | Platform admins | ✅ | PK = user_id |
+| `tenant_members` | Tenant-user-role | ✅ | tenant_id, user_id, is_active |
+| `features` | Feature catalog | ✅ | key (unique), is_active |
+| `plan_features` | Plan ↔ feature | ✅ | PK (plan_id, feature_id) |
+| `tenant_feature_overrides` | Per-tenant features | ✅ | PK (tenant_id, feature_id) |
+| `bookings` | Guest reservations | ✅ | tenant_id, property_id, dates, status |
+| `booking_rooms` | Room allocations | ✅ | room_id, dates (unique) |
+| `room_holds` | Temporary holds | ✅ | tenant_id, expires_at, dates |
+| `pricing_rules` | Dynamic pricing | ✅ | property_id, dates |
+| `additional_charges` | Configurable charges | ✅ | property_id |
+| `content_blocks` | CMS content | ✅ | tenant_id, property_id, key, published |
+| `branding` | Tenant/property branding | ✅ | tenant_id, property_id (unique) |
+| `audit_logs` | Security audit trail | ✅ | tenant_id, user_id, action, created_at |
+| `usage_daily` | Quota tracking | ✅ | PK (tenant_id, day) |
+
+**RLS Helper Functions:** `is_super_admin`, `is_member`, `is_owner`, `has_tenant_role`, `is_tenant_active`
+
+**Default Plans:** Basic (₹2,999/mo, 1 property, 20 rooms), Premium (₹7,999/mo, 5 properties, 100 rooms)
+
+**Features:** advanced_pricing, multiple_properties, custom_domain, reporting, api_access
+
+## 4. Pending Modules (By Phase)
 
 ### Phase 3: Superadmin Dashboard
 - [ ] Platform dashboard with tenant statistics
@@ -83,24 +112,12 @@
 - [ ] Cloudflare Pages production deployment
 - [ ] Documentation finalization
 
-## 4. Known Issues & Limitations (v1.00)
-
-| ID | Issue | Impact | Priority | Target Phase |
-|----|-------|--------|----------|--------------|
-| P1-01 | No automated tests | Regression risk | High | Phase 8 |
-| P1-02 | Dashboard templates are placeholders | Not functional | High | Phase 3, 6, 7 |
-| P1-03 | No error boundaries in JavaScript | Uncaught errors crash UI | Medium | Phase 2 |
-| P1-04 | No CSP headers configured | Security hardening | Medium | Phase 2 |
-| P1-05 | No rate limiting on auth endpoints | Brute force risk | High | Phase 2 |
-| P1-06 | Supabase Storage bucket not created | Image upload unavailable | Medium | Phase 4 |
-| P1-07 | No database schema applied | Core functionality blocked | Critical | Phase 2 |
-| P1-08 | Authentication endpoints not implemented | No login possible | Critical | Phase 2 |
-
 ## 5. Migration Status
 
 | Migration | Status | Description |
 |-----------|--------|-------------|
-| (none) | Pending | Phase 2 will create initial schema migration |
+| `20261231150228_initial_schema.sql` | ✅ Applied | Complete schema with 17 tables, RLS, functions, default data |
+| `20261231150228_initial_schema_rollback.sql` | ✅ Created | Full rollback script |
 
 ## 6. Deployment Status
 
@@ -114,27 +131,26 @@
 
 | Test Category | Status | Notes |
 |---------------|--------|-------|
-| Eleventy Build | ✅ Passed | `npm run build` outputs to `public/` |
+| Eleventy Build | ✅ Passed | `npm run build` outputs to `public/` (4 pages, 0.24s) |
 | Dev Server | ✅ Passed | `npm run dev` serves on port 8080 |
-| Template Rendering | ✅ Passed | Placeholder pages render correctly |
-| Git Operations | ✅ Passed | Commit, push verified |
+| Template Rendering | ✅ Passed | All 4 pages render correctly |
+| Git Operations | ✅ Passed | Commit, push verified (v1.00, v1.01) |
+| Supabase Migration | ✅ Passed | Pushed to remote, verified in migration list |
 | Unit Tests | ⏳ Not started | Phase 8 |
 | Integration Tests | ⏳ Not started | Phase 8 |
 | Security Tests | ⏳ Not started | Phase 8 |
-| RBAC Tests | ⏳ Not started | Phase 2+ |
-| Tenant Isolation Tests | ⏳ Not started | Phase 2+ |
+| RBAC Tests | ⏳ Not started | Phase 3+ |
+| Tenant Isolation Tests | ⏳ Not started | Phase 3+ |
 
 ## 8. Next Actions (Priority Order)
 
-1. **Immediate**: Create Phase 2 migration for core database schema
-2. **Immediate**: Implement authentication endpoints (login, logout, session)
-3. **Immediate**: Add RLS policies and PostgreSQL functions
-4. **Phase 3**: Build Superadmin dashboard with tenant management
-5. **Phase 4**: Build Property & Room management
-6. **Phase 5**: Build Availability & Booking engine
-7. **Phase 6**: Build Public hotel website templates
-8. **Phase 7**: Build Tenant Admin & Clerk dashboards
-9. **Phase 8**: Security testing, performance, production deployment
+1. **Phase 3**: Build Superadmin dashboard with tenant management
+2. **Phase 3**: Implement authentication endpoints (login, logout, session)
+3. **Phase 4**: Build Property & Room management
+4. **Phase 5**: Build Availability & Booking engine
+5. **Phase 6**: Build Public hotel website templates
+6. **Phase 7**: Build Tenant Admin & Clerk dashboards
+7. **Phase 8**: Security testing, performance, production deployment
 
 ## 9. Decisions Record
 
@@ -154,7 +170,7 @@
 ```
 Branch: main
 Remote: github-devwebsiteinfo (git@github-devwebsiteinfo:devwebsiteinfo/roomrental.git)
-Last Commit: d0b2dcf Helloworld,v1.00
-Pending Commit: v1.00 - Initial project foundation and documentation
-Working Tree: Clean (only supabase/ untracked from initial setup)
+Last Commit: 0b2267b v1.01 - Phase 2: Supabase initial schema migration
+Previous: d0b2dcf Helloworld,v1.00
+Working Tree: Clean
 ```

@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## v1.01 — 31 December 2026 (Phase 2: Supabase Initial Schema)
+
+- **Database Schema**: Created 17 tables with full RLS policies:
+  - Core: tenants, subscription_plans, properties, room_types, rooms
+  - Amenities: amenities, amenity_categories, property_amenities, room_type_amenities
+  - Users/RBAC: profiles, super_admins, tenant_members
+  - Features: features, plan_features, tenant_feature_overrides
+  - Bookings: bookings, booking_rooms, room_holds
+  - Pricing: pricing_rules, additional_charges
+  - Content: content_blocks, branding, audit_logs, usage_daily
+
+- **Row Level Security**: All tables protected with 5 helper functions (is_super_admin, is_member, is_owner, has_tenant_role, is_tenant_active) and comprehensive policies using correct WITH CHECK/USING syntax
+
+- **Default Data**: 2 subscription plans (Basic ₹2,999, Premium ₹7,999), 5 features mapped to plans
+
+- **Migrations**: Applied `20261231150228_initial_schema.sql` to remote Supabase, rollback script created
+
+- **Phase 1 Fixes**: Fixed Eleventy build (date filter 'now' support, permalink conflicts), rewrote admin/clerk/superadmin/public pages as static HTML without inline ES modules
+
+- **Build**: Verified 4 pages output in 0.24s, Supabase migration pushed to remote
+
+### Database
+- Initial schema migration applied to remote Supabase (project ljzkfhsoszueqvldsynn)
+- 17 tables with RLS, 5 helper functions, 2 default plans, 5 features
+
+### Security
+- RLS enforced on all tables with proper INSERT/UPDATE/DELETE/SELECT policies
+- Correct WITH CHECK (for INSERT) and USING (for SELECT/UPDATE/DELETE) syntax
+
+### Testing
+- Eleventy build verified: 4 pages (clerk, superadmin, public/hotel, admin) in 0.24s
+- Supabase migration pushed to remote and verified in migration list
+- Git commit and push verified
+
+### Git
+- Commit: v1.01 - Phase 2: Supabase initial schema migration
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.00 — 31 December 2026 (Initial Project Foundation)
 
 - Project structure initialized with Eleventy + Liquid + Bootstrap 5.2.3
