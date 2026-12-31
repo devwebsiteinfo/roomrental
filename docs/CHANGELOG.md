@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## v1.07 — 1 January 2027 (Phase 8: Verification Pass + Cloudflare Deploy Checklist)
+
+### Verification Completed
+- **Sanitizer Raw Test (Step 3)**: All 13 XSS vectors blocked — `<script>`, `<style>` removed WITH their contents; `javascript:`/`data:` protocols stripped from href/src; event handlers (`onclick`, `onload`) removed; `<iframe>`, `<embed>` completely removed; malformed/incomplete tags discarded; HTML comments and PHP tags stripped. Raw stdout captured and verified.
+- **Phase 6 DB Tests DEFERRED**: Tenant isolation, suspended tenant, RLS spot-check (anon key), E2E booking flow — blocked on local env vars (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` not set in this shell). Will run post-deploy against Cloudflare URL with production secrets.
+- **Rate Limiting Decision**: Option (b) chosen — documented as known pre-launch gap (requires Cloudflare KV namespace via dashboard). Added to Post-Launch Backlog.
+
+### Documentation Cleanup (Step 5)
+- **PROJECT_STATUS.md**: Added Sanitizer Test to Testing Status; moved Phase 6 DB tests to 'Deferred'; added Post-Launch Backlog section (10 admin pages in `.phase7-broken/`, rate limiting, deferred DB tests, email notifications, payment gateway, custom domains, SEO, performance); updated Git Status to `c7ae461`.
+- **PROJECT_ARCHITECTURE.md**: Updated version line to v1.07; expanded admin folder structure showing 10 deferred pages in `.phase7-broken/`; updated functions folder with pricing.js/reports.js/dashboard.js; API endpoints table verified clean (no duplicates).
+- **DEVELOPER_NOTES.md**: Updated admin folder structure; added Post-Launch Backlog table; updated rate limiting entry to reflect deferred implementation.
+- **New: docs/CLOUDFLARE_DEPLOY.md** — Complete deploy checklist: build config, env vars (plain vs secret), KV namespace steps, wrangler.toml production changes, custom domain DNS (wildcard subdomain), 8 smoke tests with exact curl commands, rollback plan, monitoring, sign-off checklist.
+- **.gitignore**: Confirmed `.phase6-wip/`, `.phase7-broken/`, `compute_hashes.ps1` excluded; `package-lock.json` committed for reproducible installs.
+
+### Security
+- All 8 tracked API files pass `node --check` syntax verification
+- Sanitizer test confirms XSS protection: scripts/styles removed with contents, no `alert(1)` text leaks
+- No secrets in committed files (env vars redacted, service role key not in repo)
+
+### Testing
+- All 8 API files pass `node --check`
+- Eleventy dryrun: 0.39s (green)
+- Full build: 19 pages in 0.45s
+- Sanitizer raw test: 13/13 cases pass
+
+### Git
+- Commit: v1.07 - Phase 8: Verification pass (Phase 6 deferred tests, sanitizer raw test, docs cleanup, Cloudflare deploy checklist)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+- package-lock.json committed for reproducible installs (no secrets)
+
 ## v1.06.1 — 1 January 2027 (Phase 7.1: Rewrite Tenant Admin & Clerk Dashboards + Pricing/Reports/Dashboard APIs)
 
 - **Tenant Admin Dashboard UI**: New `src/admin/index.liquid` — stats grid (12 metrics), recent bookings table, upcoming activity list; uses admin layout with inline ES module script
