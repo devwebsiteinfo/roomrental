@@ -1,5 +1,39 @@
 # CHANGELOG
 
+## v1.07.14 — 1 January 2027 (Production Runtime Fixes: API 1101, JS modules, syntax errors, duplicate footer, Google Fonts)
+
+### Fix
+Fixed five production runtime issues discovered after deployment to https://roomrental.pages.dev:
+
+**ISSUE 1 — API Error 1101 (process.env)**
+- Verified: No `process.env` usage found in `functions/**/*.js` — all files correctly use the `env` parameter passed to handlers (e.g., `env.SUPABASE_URL`). Cloudflare Pages Functions provide bindings via `env`, not `process.env`.
+
+**ISSUE 2 — utils.js ES Module Syntax Error** (`utils.js:15 Uncaught SyntaxError: Unexpected token 'export'`)
+- Root cause: `utils.js` uses ES module syntax (`export`) but was loaded as a classic script in `public.liquid`.
+- Fix: Added `type="module"` to both script tags in `src/_includes/layouts/public.liquid` (utils.js and page-specific JS).
+
+**ISSUE 3 — availability.js Line 255 Syntax Error** (`availability.js:255 Uncaught SyntaxError: Invalid left-hand side in assignment`)
+- Root cause: Optional chaining cannot be used on the left-hand side of an assignment (`emptyEl?.style.display = 'none'`).
+- Fix: Changed to `if (emptyEl) emptyEl.style.display = 'none';` in `src/assets/js/availability.js`.
+
+**ISSUE 4 — Duplicate Footer on /availability/**
+- Root cause: `availability.liquid` included `{% include 'components/public-footer.liquid' %}` but the layout (`layouts/public.liquid`) already includes it.
+- Fix: Removed duplicate footer include from `src/public/availability.liquid`.
+
+**ISSUE 5 — Google Fonts Preconnect Bug**
+- Root cause: Missing closing `>` on `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin` in `public.liquid:18` caused browser to misparse it as stylesheet.
+- Fix: Added missing `>` to close the tag. Other layouts (`base.liquid`, `admin.liquid`, `superadmin.liquid`) were already correct.
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: 0.34s (green)
+- No `process.env` in `functions/`
+- `fonts.gstatic.com` only appears in valid `preconnect` links, not as stylesheet hrefs
+
+### Git
+- Commit: fix: API 1101 (process.env), JS module syntax, availability line 255, duplicate footer, Google Fonts href
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.13 — 1 January 2027 (Deploy Build Fix: Depth-1 path correction in _middleware.js and session.js)
 
 ### Fix
