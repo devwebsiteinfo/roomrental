@@ -227,23 +227,27 @@ export async function onRequest({ request, env, params }) {
     const path = url.pathname.replace('/api/clerk', '');
 
     try {
+        // Load session and userContext once (withGuard will also do this, but we need it for handlers)
+        const session = await loadSessionRequest(request, env);
+        const userContext = await getUserContext(env, session.userId);
+
         if (method === 'GET' && !params?.id && path === '/bookings') {
-            return withGuard(requireClerkReadOnly)(request, env, () => handleGetBookings({ request, env, userContext: await getUserContext(env, (await loadSessionRequest(request, env)).userId) }));
+            return withGuard(requireClerkReadOnly)(request, env, () => handleGetBookings({ request, env, userContext }));
         }
         if (method === 'GET' && params?.id && path === `/bookings/${params.id}`) {
-            return withGuard(requireClerkReadOnly)(request, env, () => handleGetBooking({ request, env, params, userContext: await getUserContext(env, (await loadSessionRequest(request, env)).userId) }));
+            return withGuard(requireClerkReadOnly)(request, env, () => handleGetBooking({ request, env, params, userContext }));
         }
         if (method === 'GET' && path === '/check-ins') {
-            return withGuard(requireClerkReadOnly)(request, env, () => handleGetCheckIns({ request, env, userContext: await getUserContext(env, (await loadSessionRequest(request, env)).userId) }));
+            return withGuard(requireClerkReadOnly)(request, env, () => handleGetCheckIns({ request, env, userContext }));
         }
         if (method === 'GET' && path === '/check-outs') {
-            return withGuard(requireClerkReadOnly)(request, env, () => handleGetCheckOuts({ request, env, userContext: await getUserContext(env, (await loadSessionRequest(request, env)).userId) }));
+            return withGuard(requireClerkReadOnly)(request, env, () => handleGetCheckOuts({ request, env, userContext }));
         }
         if (method === 'GET' && (path === '/rooms' || (params?.propertyId && path === `/properties/${params.propertyId}/rooms`))) {
-            return withGuard(requireClerkReadOnly)(request, env, () => handleGetRooms({ request, env, params, userContext: await getUserContext(env, (await loadSessionRequest(request, env)).userId) }));
+            return withGuard(requireClerkReadOnly)(request, env, () => handleGetRooms({ request, env, params, userContext }));
         }
         if (method === 'GET' && path === '/availability') {
-            return withGuard(requireClerkReadOnly)(request, env, () => handleGetAvailability({ request, env, userContext: await getUserContext(env, (await loadSessionRequest(request, env)).userId) }));
+            return withGuard(requireClerkReadOnly)(request, env, () => handleGetAvailability({ request, env, userContext }));
         }
         return json({ error: 'Not found' }, 404);
     } catch (e) {
