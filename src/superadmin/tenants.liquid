@@ -198,7 +198,7 @@ function populatePlanDropdown() {
         opt.value = plan.id;
         opt.textContent = `${plan.name} (${formatCurrency(plan.price, plan.currency)}/${plan.billing_period})`;
         select.appendChild(opt);
-    }
+    });
 }
 
 async function loadTenants(page = 1) {
@@ -489,24 +489,6 @@ function renderTenantDetails(t) {
             ` : '<p class="text-muted">No recent activity</p>'}
         </div>
     `;
-}
-
-async function loadPlansForFilter() {
-    try {
-        const data = await api.superadmin.getPlans();
-        const select = document.getElementById('planFilter');
-        if (select) {
-            select.innerHTML = '<option value="">All Plans</option>';
-            (data.plans || []).forEach(plan => {
-                const opt = document.createElement('option');
-                opt.value = plan.id;
-                opt.textContent = plan.name;
-                select.appendChild(opt);
-            });
-        }
-    } catch (error) {
-        console.error('Load plans for filter error:', error);
-    }
 }
 
 // Load on auth ready

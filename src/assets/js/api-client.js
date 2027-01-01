@@ -44,8 +44,11 @@ async function apiRequest(path, options = {}) {
     try {
         const response = await fetch(url, config);
 
-        // Handle session expiry
-        if (response.status === 401) {
+        // Handle session expiry - only on protected routes
+        const isProtectedPath = window.location.pathname.startsWith('/admin/') ||
+                               window.location.pathname.startsWith('/superadmin/') ||
+                               window.location.pathname.startsWith('/clerk/');
+        if (response.status === 401 && isProtectedPath) {
             // Try to refresh session once
             const refreshed = await refreshSession();
             if (refreshed) {
@@ -787,6 +790,14 @@ export const superadminApi = {
 
     async getTenantFeatureOverrides(tenantId) {
         return apiRequest(`/superadmin/tenants/${tenantId}/features`);
+    },
+
+    async getAllTenantFeatureOverrides() {
+        return apiRequest('/superadmin/tenant-feature-overrides');
+    },
+
+    async deleteTenantFeatureOverride(tenantId, featureId) {
+        return apiRequest(`/superadmin/tenants/${tenantId}/features/${featureId}`, { method: 'DELETE' });
     },
 
     async setTenantFeatureOverride(tenantId, featureId, data) {

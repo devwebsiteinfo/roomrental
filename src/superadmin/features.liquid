@@ -255,7 +255,7 @@ description: Superadmin Feature Entitlement Management
 
 <script type="module">
 import api from '/assets/js/api-client.js';
-import { formatDate, esc, showSuccess, showError } from '/assets/js/utils.js';
+import { formatCurrency, formatDate, esc, showSuccess, showError } from '/assets/js/utils.js';
 import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
 
 // Initialize auth
@@ -294,8 +294,8 @@ function populatePlanDropdowns() {
                 opt.textContent = `${p.name} (${formatCurrency(p.price, p.currency)}/${p.billing_period})`;
                 select.appendChild(opt);
             });
-        });
-    }
+        }
+    });
 
     // Populate plan filter for plan-feature table
     const planFilter = document.getElementById('planFilterSelect');
@@ -370,7 +370,7 @@ async function loadPlanFeatureAssignments() {
         } catch (error) {
             console.error('Load plan features error:', error);
         }
-    }
+    });
 }
 
 function renderPlanFeatureTable(planFeatures) {
@@ -400,14 +400,39 @@ function renderPlanFeatureTable(planFeatures) {
 
 async function loadTenantOverrides() {
     try {
-        // This would need a new API endpoint, for now show placeholder
-        const tbody = document.getElementById('overridesTable tbody') || document.querySelector('#overridesTable tbody');
-        if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Tenant overrides loaded via API (endpoint to be implemented)</td></tr>';
-        }
+        const data = await api.superadmin.getAllTenantFeatureOverrides();
+        renderOverridesTable(data.tenant_feature_overrides || []);
     } catch (error) {
         console.error('Load overrides error:', error);
     }
+}
+
+function renderOverridesTable(overrides) {
+    const tbody = document.querySelector('#overridesTable tbody');
+    if (!tbody) return;
+
+    if (!overrides || overrides.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No tenant feature overrides</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = overrides.map(o => `
+        <tr>
+            <td>${esc(o.tenants?.business_name || o.tenants?.slug || o.tenant_id)}</td>
+            <td>${esc(o.features?.name || o.features?.key)}</td>
+            <td class="text-center">
+                <span class="badge ${o.is_enabled ? 'bg-success' : 'bg-secondary'}">${o.is_enabled ? 'Enabled' : 'Disabled'}</span>
+            </td>
+            <td class="text-center">${o.limit_value ? `<span class="badge bg-info">${o.limit_value}</span>` : '<span class="text-muted">Unlimited</span>'}</td>
+            <td>${o.expires_at ? formatDate(o.expires_at) : '—'}</td>
+            <td>${esc(o.profiles?.full_name || '—')}</td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-danger" onclick="deleteOverride('${esc(o.tenant_id)}', '${esc(o.feature_id)}')" title="Delete"><i class="bi bi-trash"></i></button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
 }
 
 // Event listeners
@@ -538,6 +563,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// Delete tenant feature override
+async function deleteOverride(tenantId, featureId) {
+    if (!confirm('Delete this tenant feature override?')) return;
+    try {
+        await api.superadmin.deleteTenantFeatureOverride(tenantId, featureId);
+        showSuccess('Deleted', 'Tenant feature override removed');
+        loadTenantOverrides();
+    } catch (error) {
+        showError('Delete Failed', error.message);
+    }
+}
 
 async function togglePlanFeature(planId, featureId, enabled) {
     try {
