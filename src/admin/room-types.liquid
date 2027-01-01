@@ -1,0 +1,952 @@
+---
+layout: layouts/admin
+permalink: /admin/room-types/index.html
+title: Room Type Management
+description: Manage room types
+---
+
+{% include 'components/admin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/admin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Room Type Management</h1>
+                    <p class="page-subtitle mb-0">Create and manage room types for your properties</p>
+                </div>
+            </div>
+
+            <!-- Property Selector -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">Select Property <span class="text-danger">*</span></label>
+                            <select class="form-select" id="propertySelector" required>
+                                <option value="">Select a property...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-primary" id="btnCreateRoomType" disabled data-bs-toggle="modal" data-bs-target="#createRoomTypeModal">
+                                <i class="bi bi-plus-circle me-1"></i> New Room Type
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters (shown when property selected) -->
+            <div class="card mb-4" id="filtersCard" style="display: none;">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="roomTypeSearch" placeholder="Search by name...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="roomTypeStatusFilter">
+                                <option value="">All Status</option>
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-secondary w-100" id="clearRoomTypeFilters">
+                                <i class="bi bi-x-circle me-1"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room Types Table -->
+            <div class="card" id="roomTypesTableCard" style="display: none;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="roomTypesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Room Type</th>
+                                    <th>Base Price</th>
+                                    <th>Max Occupancy</th>
+                                    <th>Bed Config</th>
+                                    <th>Rooms</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                        Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <nav aria-label="Pagination">
+                            <ul class="pagination justify-content-center mb-0" id="roomTypesPagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Create Room Type Modal -->
+<div class="modal fade" id="createRoomTypeModal" tabindex="-1" aria-labelledby="createRoomTypeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createRoomTypeModalLabel"><i class="bi bi-plus-circle me-2"></i>Create New Room Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createRoomTypeForm">
+                <input type="hidden" name="property_id" id="createPropertyId">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Room Type Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required placeholder="Deluxe Room">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Base Price <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="base_price" required step="0.01" min="0" placeholder="5000">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Currency</label>
+                            <select class="form-select" name="currency">
+                                <option value="INR">INR</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" name="sort_order" value="0" min="0">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3" placeholder="Room type description for guests..."></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Adults <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="max_adults" required min="1" max="20" value="2">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Children</label>
+                            <input type="number" class="form-control" name="max_children" min="0" max="10" value="2">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Infants</label>
+                            <input type="number" class="form-control" name="max_infants" min="0" max="5" value="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Occupancy <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="max_occupancy" required min="1" max="20" value="4">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Bed Configuration <span class="text-danger">*</span></label>
+                            <select class="form-select" name="bed_configuration" required>
+                                <option value="1 King">1 King</option>
+                                <option value="1 Queen">1 Queen</option>
+                                <option value="2 Twin">2 Twin</option>
+                                <option value="2 Double">2 Double</option>
+                                <option value="1 King + 1 Sofa Bed">1 King + 1 Sofa Bed</option>
+                                <option value="1 Queen + 1 Sofa Bed">1 Queen + 1 Sofa Bed</option>
+                                <option value="2 Single">2 Single</option>
+                                <option value="Bunk Beds">Bunk Beds</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Room Size (sq ft)</label>
+                            <input type="number" class="form-control" name="room_size_sqft" min="50" max="5000" placeholder="300">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Number of Beds</label>
+                            <input type="number" class="form-control" name="num_beds" min="1" max="10" value="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Extra Bed Available</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="extra_bed_available" id="createExtraBedAvailable">
+                                <label class="form-check-label" for="createExtraBedAvailable">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Extra Bed Charge</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="extra_bed_charge" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Child Policy</label>
+                            <textarea class="form-control" name="child_policy" rows="2" placeholder="Children policy details..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Infant Policy</label>
+                            <textarea class="form-control" name="infant_policy" rows="2" placeholder="Infant policy details..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Room Size (sq ft)</label>
+                            <input type="number" class="form-control" name="room_size_sqft" min="50" max="5000" placeholder="300">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Beds</label>
+                            <input type="number" class="form-control" name="num_beds" min="1" max="10" value="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Extra Bed Available</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="extra_bed_available" id="createExtraBedAvailable">
+                                <label class="form-check-label" for="createExtraBedAvailable">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Extra Bed Charge</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="extra_bed_charge" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Child Policy</label>
+                            <textarea class="form-control" name="child_policy" rows="2" placeholder="Children policy details..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Infant Policy</label>
+                            <textarea class="form-control" name="infant_policy" rows="2" placeholder="Infant policy details..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Images (URLs, one per line)</label>
+                            <textarea class="form-control" name="images" rows="3" placeholder="https://example.com/img1.jpg&#10;https://example.com/img2.jpg"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Amenities (JSON)</label>
+                            <textarea class="form-control" name="amenities" rows="3" placeholder='{"wifi": true, "tv": true, "ac": true}'></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="createIsActive" checked>
+                                <label class="form-check-label" for="createIsActive">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" name="sort_order" value="0" min="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Amenity IDs (comma separated)</label>
+                            <input type="text" class="form-control" name="amenity_ids" placeholder="uuid1, uuid2, uuid3">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Create Room Type
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Room Type Modal -->
+<div class="modal fade" id="editRoomTypeModal" tabindex="-1" aria-labelledby="editRoomTypeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editRoomTypeModalLabel"><i class="bi bi-pencil me-2"></i>Edit Room Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editRoomTypeForm">
+                <input type="hidden" name="id" id="editRoomTypeId">
+                <input type="hidden" name="property_id" id="editPropertyId">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Room Type Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required id="editName">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Base Price <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="base_price" required step="0.01" min="0" id="editBasePrice">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Currency</label>
+                            <select class="form-select" name="currency" id="editCurrency">
+                                <option value="INR">INR</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" name="sort_order" min="0" id="editSortOrder">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3" id="editDescription"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Adults <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="max_adults" required min="1" max="20" id="editMaxAdults">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Children</label>
+                            <input type="number" class="form-control" name="max_children" min="0" max="10" id="editMaxChildren">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Infants</label>
+                            <input type="number" class="form-control" name="max_infants" min="0" max="5" id="editMaxInfants">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Max Occupancy <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="max_occupancy" required min="1" max="20" id="editMaxOccupancy">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Bed Configuration <span class="text-danger">*</span></label>
+                            <select class="form-select" name="bed_configuration" required id="editBedConfiguration">
+                                <option value="1 King">1 King</option>
+                                <option value="1 Queen">1 Queen</option>
+                                <option value="2 Twin">2 Twin</option>
+                                <option value="2 Double">2 Double</option>
+                                <option value="1 King + 1 Sofa Bed">1 King + 1 Sofa Bed</option>
+                                <option value="1 Queen + 1 Sofa Bed">1 Queen + 1 Sofa Bed</option>
+                                <option value="2 Single">2 Single</option>
+                                <option value="Bunk Beds">Bunk Beds</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Room Size (sq ft)</label>
+                            <input type="number" class="form-control" name="room_size_sqft" min="50" max="5000" id="editRoomSizeSqft">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Number of Beds</label>
+                            <input type="number" class="form-control" name="num_beds" min="1" max="10" id="editNumBeds">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Extra Bed Available</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="extra_bed_available" id="editExtraBedAvailable">
+                                <label class="form-check-label" for="editExtraBedAvailable">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Extra Bed Charge</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="extra_bed_charge" min="0" step="0.01" value="0" id="editExtraBedCharge">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Child Policy</label>
+                            <textarea class="form-control" name="child_policy" rows="2" id="editChildPolicy"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Infant Policy</label>
+                            <textarea class="form-control" name="infant_policy" rows="2" id="editInfantPolicy"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Room Size (sq ft)</label>
+                            <input type="number" class="form-control" name="room_size_sqft" min="50" max="5000" id="editRoomSizeSqft">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Beds</label>
+                            <input type="number" class="form-control" name="num_beds" min="1" max="10" id="editNumBeds">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Extra Bed Available</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="extra_bed_available" id="editExtraBedAvailable">
+                                <label class="form-check-label" for="editExtraBedAvailable">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Extra Bed Charge</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="extra_bed_charge" min="0" step="0.01" value="0" id="editExtraBedCharge">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Child Policy</label>
+                            <textarea class="form-control" name="child_policy" rows="2" id="editChildPolicy"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Infant Policy</label>
+                            <textarea class="form-control" name="infant_policy" rows="2" id="editInfantPolicy"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Images (URLs, one per line)</label>
+                            <textarea class="form-control" name="images" rows="3" id="editImages"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Amenities (JSON)</label>
+                            <textarea class="form-control" name="amenities" rows="3" id="editAmenities"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="editIsActive">
+                                <label class="form-check-label" for="editIsActive">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" name="sort_order" min="0" id="editSortOrder">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Amenity IDs (comma separated)</label>
+                            <input type="text" class="form-control" name="amenity_ids" id="editAmenityIds" placeholder="uuid1, uuid2, uuid3">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Room Type Modal -->
+<div class="modal fade" id="viewRoomTypeModal" tabindex="-1" aria-labelledby="viewRoomTypeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewRoomTypeModalLabel"><i class="bi bi-eye me-2"></i>Room Type Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewRoomTypeContent">
+                <div class="text-center py-4"><i class="bi bi-hourglass-split fs-1"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, formatNumber, formatCurrency, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let currentPage = 1;
+const pageSize = 20;
+let currentPropertyId = null;
+let allProperties = [];
+
+// Load room types page
+async function loadRoomTypesPage() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        // Load properties for selector
+        await loadPropertiesForSelector();
+    } catch (error) {
+        console.error('Load room types page error:', error);
+        showError('Error', 'Failed to load room types page');
+    }
+}
+
+async function loadPropertiesForSelector() {
+    try {
+        const data = await api.tenant.getProperties({ limit: 100 });
+        allProperties = data.properties || [];
+        const selector = document.getElementById('propertySelector');
+        selector.innerHTML = '<option value="">Select a property...</option>';
+        allProperties.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.slug})`;
+            selector.appendChild(opt);
+        });
+    } catch (error) {
+        console.error('Load properties error:', error);
+        showError('Error', 'Failed to load properties');
+    }
+}
+
+async function loadRoomTypes(page = 1) {
+    if (!currentPropertyId) return;
+
+    currentPage = page;
+    const search = document.getElementById('roomTypeSearch')?.value || '';
+    const status = document.getElementById('roomTypeStatusFilter')?.value || '';
+
+    try {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: pageSize.toString(),
+        });
+        if (search) params.append('search', search);
+        if (status) params.append('is_active', status);
+
+        const data = await api.tenant.getRoomTypes(currentPropertyId, params);
+
+        renderRoomTypesTable(data.room_types || []);
+        renderRoomTypesPagination(data.pagination);
+        document.getElementById('roomTypesTableCard').style.display = 'block';
+        document.getElementById('filtersCard').style.display = 'block';
+    } catch (error) {
+        console.error('Load room types error:', error);
+        showError('Error', 'Failed to load room types');
+    }
+}
+
+function renderRoomTypesTable(roomTypes) {
+    const tbody = document.querySelector('#roomTypesTable tbody');
+    if (!tbody) return;
+
+    if (!roomTypes || roomTypes.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No room types found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = roomTypes.map(rt => `
+        <tr data-id="${esc(rt.id)}">
+            <td>
+                <div>
+                    <strong>${esc(rt.name)}</strong>
+                </div>
+            </td>
+            <td>${formatCurrency(rt.base_price, rt.currency)}</td>
+            <td>${formatNumber(rt.max_occupancy)}</td>
+            <td>${esc(rt.bed_configuration)}</td>
+            <td>${formatNumber(rt.rooms_count || 0)}</td>
+            <td>
+                <span class="badge ${rt.is_active ? 'bg-success' : 'bg-secondary'}">
+                    ${rt.is_active ? 'Active' : 'Inactive'}
+                </span>
+            </td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-action="view" data-id="${esc(rt.id)}" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" data-action="edit" data-id="${esc(rt.id)}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    ${rt.is_active ? `
+                        <button class="btn btn-outline-warning" data-action="deactivate" data-id="${esc(rt.id)}" title="Deactivate">
+                            <i class="bi bi-pause-circle"></i>
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-outline-danger" data-action="delete" data-id="${esc(rt.id)}" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderRoomTypesPagination(pagination) {
+    const container = document.getElementById('roomTypesPagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    container.innerHTML = html;
+}
+
+// Modal handling
+let createModal = null;
+let editModal = null;
+let viewModal = null;
+
+function openCreateModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createRoomTypeModal'));
+    document.getElementById('createRoomTypeForm').reset();
+    document.getElementById('createPropertyId').value = currentPropertyId;
+    createModal.show();
+}
+
+async function openEditModal(roomTypeId) {
+    if (!editModal) editModal = new bootstrap.Modal(document.getElementById('editRoomTypeModal'));
+
+    try {
+        const data = await api.tenant.getRoomType(roomTypeId);
+        const roomType = data.room_type;
+
+        if (!roomType) throw new Error('Room type not found');
+
+        // Populate form
+        document.getElementById('editRoomTypeId').value = roomType.id;
+        document.getElementById('editPropertyId').value = roomType.property_id;
+        document.getElementById('editName').value = roomType.name || '';
+        document.getElementById('editBasePrice').value = roomType.base_price || '';
+        document.getElementById('editCurrency').value = roomType.currency || 'INR';
+        document.getElementById('editSortOrder').value = roomType.sort_order || 0;
+        document.getElementById('editDescription').value = roomType.description || '';
+        document.getElementById('editMaxAdults').value = roomType.max_adults || 2;
+        document.getElementById('editMaxChildren').value = roomType.max_children || 2;
+        document.getElementById('editMaxInfants').value = roomType.max_infants || 1;
+        document.getElementById('editMaxOccupancy').value = roomType.max_occupancy || 4;
+        document.getElementById('editBedConfiguration').value = roomType.bed_configuration || '1 King';
+        document.getElementById('editRoomSizeSqft').value = roomType.room_size_sqft || '';
+        document.getElementById('editNumBeds').value = roomType.num_beds || 1;
+        document.getElementById('editExtraBedAvailable').checked = roomType.extra_bed_available || false;
+        document.getElementById('editExtraBedCharge').value = roomType.extra_bed_charge || 0;
+        document.getElementById('editChildPolicy').value = roomType.child_policy || '';
+        document.getElementById('editInfantPolicy').value = roomType.infant_policy || '';
+        document.getElementById('editRoomSizeSqft').value = roomType.room_size_sqft || '';
+        document.getElementById('editNumBeds').value = roomType.num_beds || 1;
+        document.getElementById('editExtraBedAvailable').checked = roomType.extra_bed_available || false;
+        document.getElementById('editExtraBedCharge').value = roomType.extra_bed_charge || 0;
+        document.getElementById('editChildPolicy').value = roomType.child_policy || '';
+        document.getElementById('editInfantPolicy').value = roomType.infant_policy || '';
+        document.getElementById('editImages').value = Array.isArray(roomType.images) ? roomType.images.join('\n') : '';
+        document.getElementById('editAmenities').value = roomType.amenities ? JSON.stringify(roomType.amenities, null, 2) : '';
+        document.getElementById('editIsActive').checked = roomType.is_active || false;
+        document.getElementById('editSortOrder').value = roomType.sort_order || 0;
+        document.getElementById('editAmenityIds').value = '';
+
+        editModal.show();
+    } catch (error) {
+        console.error('Load room type error:', error);
+        showError('Error', 'Failed to load room type details');
+    }
+}
+
+async function openViewModal(roomTypeId) {
+    if (!viewModal) viewModal = new bootstrap.Modal(document.getElementById('viewRoomTypeModal'));
+
+    try {
+        const data = await api.tenant.getRoomType(roomTypeId);
+        const roomType = data.room_type;
+
+        if (!roomType) throw new Error('Room type not found');
+
+        const content = document.getElementById('viewRoomTypeContent');
+        content.innerHTML = `
+            <div class="row g-3">
+                <div class="col-md-6"><strong>Name:</strong> ${esc(roomType.name)}</div>
+                <div class="col-md-6"><strong>Property ID:</strong> ${esc(roomType.property_id)}</div>
+                <div class="col-md-6"><strong>Base Price:</strong> ${formatCurrency(roomType.base_price, roomType.currency)}</div>
+                <div class="col-md-6"><strong>Currency:</strong> ${esc(roomType.currency)}</div>
+                <div class="col-md-6"><strong>Max Adults:</strong> ${formatNumber(roomType.max_adults)}</div>
+                <div class="col-md-6"><strong>Max Children:</strong> ${formatNumber(roomType.max_children)}</div>
+                <div class="col-md-6"><strong>Max Infants:</strong> ${formatNumber(roomType.max_infants)}</div>
+                <div class="col-md-6"><strong>Max Occupancy:</strong> ${formatNumber(roomType.max_occupancy)}</div>
+                <div class="col-md-6"><strong>Bed Config:</strong> ${esc(roomType.bed_configuration)}</div>
+                <div class="col-md-6"><strong>Room Size:</strong> ${formatNumber(roomType.room_size_sqft || 0)} sq ft</div>
+                <div class="col-md-6"><strong>Num Beds:</strong> ${formatNumber(roomType.num_beds)}</div>
+                <div class="col-md-6"><strong>Extra Bed:</strong> ${roomType.extra_bed_available ? 'Yes' : 'No'}</div>
+                <div class="col-md-6"><strong>Extra Bed Charge:</strong> ${formatCurrency(roomType.extra_bed_charge, roomType.currency)}</div>
+                <div class="col-md-6"><strong>Active:</strong> ${roomType.is_active ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'}</div>
+                <div class="col-md-6"><strong>Sort Order:</strong> ${formatNumber(roomType.sort_order)}</div>
+                <div class="col-12"><strong>Description:</strong> ${esc(roomType.description || '—')}</div>
+                <div class="col-md-6"><strong>Child Policy:</strong> ${esc(roomType.child_policy || '—')}</div>
+                <div class="col-md-6"><strong>Infant Policy:</strong> ${esc(roomType.infant_policy || '—')}</div>
+                <div class="col-md-6"><strong>Images:</strong> ${Array.isArray(roomType.images) && roomType.images.length > 0 ? roomType.images.map(img => `<a href="${esc(img)}" target="_blank"><img src="${esc(img)}" style="max-width:100px; margin: 2px;" alt="Image"></a>`).join('') : '—'}</div>
+                <div class="col-12"><strong>Amenities:</strong> ${roomType.amenities ? `<pre>${esc(JSON.stringify(roomType.amenities, null, 2))}</pre>` : '—'}</div>
+            `;
+
+        viewModal.show();
+    } catch (error) {
+        console.error('View room type error:', error);
+        showError('Error', 'Failed to load room type details');
+    }
+}
+
+async function handleCreate(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'images') {
+            data[key] = value.split('\n').map(s => s.trim()).filter(s => s);
+        } else if (key === 'amenities') {
+            try {
+                data[key] = value ? JSON.parse(value) : {};
+            } catch {
+                data[key] = {};
+            }
+        } else if (key === 'amenity_ids') {
+            data[key] = value.split(',').map(s => s.trim()).filter(s => s);
+        } else if (['max_adults', 'max_children', 'max_infants', 'max_occupancy', 'room_size_sqft', 'num_beds', 'sort_order'].includes(key)) {
+            data[key] = value ? parseInt(value) : null;
+        } else if (['base_price', 'extra_bed_charge'].includes(key)) {
+            data[key] = value ? parseFloat(value) : 0;
+        } else if (['extra_bed_available', 'is_active'].includes(key)) {
+            data[key] = value === 'on' || value === 'true';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    // Add property_id from current selection
+    data.property_id = currentPropertyId;
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+    try {
+        const result = await api.tenant.createRoomType(data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createRoomTypeModal'))?.hide();
+            showSuccess('Success', 'Room type created successfully');
+            await loadRoomTypes(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to create room type');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleEdit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+    const id = document.getElementById('editRoomTypeId').value;
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'images') {
+            data[key] = value.split('\n').map(s => s.trim()).filter(s => s);
+        } else if (key === 'amenities') {
+            try {
+                data[key] = value ? JSON.parse(value) : {};
+            } catch {
+                data[key] = {};
+            }
+        } else if (key === 'amenity_ids') {
+            data[key] = value.split(',').map(s => s.trim()).filter(s => s);
+        } else if (['max_adults', 'max_children', 'max_infants', 'max_occupancy', 'room_size_sqft', 'num_beds', 'sort_order'].includes(key)) {
+            data[key] = value ? parseInt(value) : null;
+        } else if (['base_price', 'extra_bed_charge'].includes(key)) {
+            data[key] = value ? parseFloat(value) : 0;
+        } else if (['extra_bed_available', 'is_active'].includes(key)) {
+            data[key] = value === 'on' || value === 'true';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateRoomType(id, data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editRoomTypeModal'))?.hide();
+            showSuccess('Success', 'Room type updated successfully');
+            await loadRoomTypes(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to update room type');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleDeactivate(roomTypeId) {
+    if (!confirm('Are you sure you want to deactivate this room type?')) return;
+
+    try {
+        const result = await api.tenant.deactivateRoomType(roomTypeId);
+        if (result.ok) {
+            showSuccess('Success', 'Room type deactivated successfully');
+            await loadRoomTypes(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to deactivate room type');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+async function handleDelete(roomTypeId) {
+    if (!confirm('Are you sure you want to delete this room type? This action cannot be undone.')) return;
+
+    try {
+        const result = await api.tenant.deleteRoomType(roomTypeId);
+        if (result.ok) {
+            showSuccess('Success', 'Room type deleted successfully');
+            await loadRoomTypes(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to delete room type');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadRoomTypesPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadRoomTypesPage();
+    }
+
+    // Property selector
+    const propertySelector = document.getElementById('propertySelector');
+    propertySelector?.addEventListener('change', (e) => {
+        currentPropertyId = e.target.value || null;
+        const createBtn = document.getElementById('btnCreateRoomType');
+        if (currentPropertyId) {
+            createBtn.disabled = false;
+            loadRoomTypes(1);
+        } else {
+            createBtn.disabled = true;
+            document.getElementById('roomTypesTableCard').style.display = 'none';
+            document.getElementById('filtersCard').style.display = 'none';
+        }
+    });
+
+    // Search and filters
+    const searchInput = document.getElementById('roomTypeSearch');
+    const statusFilter = document.getElementById('roomTypeStatusFilter');
+    const clearFilters = document.getElementById('clearRoomTypeFilters');
+
+    let searchTimeout;
+    function debouncedSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadRoomTypes(1), 300);
+    }
+
+    searchInput?.addEventListener('input', debouncedSearch);
+    statusFilter?.addEventListener('change', () => loadRoomTypes(1));
+    clearFilters?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        if (statusFilter) statusFilter.value = '';
+        loadRoomTypes(1);
+    });
+
+    // Pagination
+    document.getElementById('roomTypesPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) loadRoomTypes(page);
+        }
+    });
+
+    // Table actions
+    document.getElementById('roomTypesTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const roomTypeId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'view') openViewModal(roomTypeId);
+        else if (action === 'edit') openEditModal(roomTypeId);
+        else if (action === 'deactivate') handleDeactivate(roomTypeId);
+        else if (action === 'delete') {
+            if (confirm('Are you sure you want to delete this room type? This action cannot be undone.')) {
+                handleDelete(roomTypeId);
+            }
+        }
+    });
+
+    // Forms
+    document.getElementById('createRoomTypeForm')?.addEventListener('submit', handleCreate);
+    document.getElementById('editRoomTypeForm')?.addEventListener('submit', handleEdit);
+});
+
+async function handleDeactivate(roomTypeId) {
+    // For deactivation, we just update is_active to false
+    try {
+        const result = await api.tenant.updateRoomType(roomTypeId, { is_active: false });
+        if (result.ok) {
+            showSuccess('Success', 'Room type deactivated successfully');
+            await loadRoomTypes(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to deactivate room type');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+async function handleDelete(roomTypeId) {
+    try {
+        const result = await api.tenant.deleteRoomType(roomTypeId);
+        if (result.ok) {
+            showSuccess('Success', 'Room type deleted successfully');
+            await loadRoomTypes(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to delete room type');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+</script>
