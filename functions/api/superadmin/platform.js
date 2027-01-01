@@ -168,7 +168,7 @@ async function handleGetStats({ request, env }) {
         createClient(env).from('bookings').select('*', { count: 'exact', head: true }).eq('booking_status', 'confirmed'),
         createClient(env).from('tenants').select('payment_status, plan_status, subscription_plans(price)').eq('status', 'active'),
         createClient(env).from('tenants').select('business_name, plan_end_date, plan_status').eq('plan_status', 'expired').not('plan_end_date', 'is', null)
-    );
+    ]);
 
     // Compute plan distribution
     const planDist = {};

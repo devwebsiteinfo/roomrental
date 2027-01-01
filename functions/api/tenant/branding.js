@@ -66,7 +66,7 @@ async function handlePutTenantBranding({ request, env, userContext }) {
         if (patch[field] && !/^#[0-9a-fA-F]{6}$/.test(patch[field])) {
             throw new Error(`${field} must be a valid hex color (e.g., #2563eb)`);
         }
-    }
+    });
 
     // Validate font family
     if (patch.font_family && !/^[a-zA-Z0-9\s,\-']+$/.test(patch.font_family)) {
@@ -191,7 +191,7 @@ async function handlePutPropertyBranding({ request, env, params, userContext }) 
         if (patch[field] && !/^#[0-9a-fA-F]{6}$/.test(patch[field])) {
             throw new Error(`${field} must be a valid hex color (e.g., #2563eb)`);
         }
-    }
+    });
 
     // Validate font family
     if (patch.font_family && !/^[a-zA-Z0-9\s,\-']+$/.test(patch.font_family)) {
