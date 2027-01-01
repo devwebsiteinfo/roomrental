@@ -43,6 +43,19 @@
     <script type="module" src="/assets/js/utils.js"></script>
     <script type="module" src="/assets/js/api-client.js"></script>
     <script type="module" src="/assets/js/auth.js"></script>
+    <script type="module">
+    import { doLogout } from '/assets/js/auth.js';
+    document.addEventListener('DOMContentLoaded', () => {
+        const logoutBtn = document.getElementById('saLogoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                await doLogout();
+                window.location.href = '/login';
+            });
+        }
+    });
+    </script>
     {% if page.js %}<script type="module" src="{{ page.js }}"></script>{% endif %}
 </body>
 </html>

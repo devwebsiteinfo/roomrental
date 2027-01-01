@@ -1,0 +1,522 @@
+---
+layout: layouts/superadmin
+permalink: /superadmin/analytics/index.html
+title: Platform Analytics
+description: Platform analytics and insights
+---
+
+{% include 'components/superadmin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/superadmin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Platform Analytics</h1>
+                    <p class="page-subtitle mb-0">Platform-wide analytics and insights</p>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-4" id="summaryCards" style="display: none;">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Tenants</h6>
+                            <h3 class="card-text" id="statTotalTenants">—</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h6 class="card-title">Active Tenants</h6>
+                                <h3 class="card-text" id="statActiveTenants">—</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-dark">
+                                <div class="card-body">
+                                    <h6 class="card-title">Suspended Tenants</h6>
+                                    <h3 class="card-text" id="statSuspendedTenants">—</h3>
+                                </div>
+                            </div>
+                        <div class="col-md-3">
+                            <div class="card bg-danger text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Expired Subscriptions</h6>
+                                    <h3 class="card-text" id="statExpiredTenants">—</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Properties</h6>
+                                    <h3 class="card-text" id="statTotalProperties">—</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Rooms</h6>
+                                    <h3 class="card-text" id="statTotalRooms">—</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Active Bookings</h6>
+                                    <h3 class="card-text" id="statActiveBookings">—</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-secondary text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Monthly Revenue</h6>
+                                    <h3 class="card-text" id="statMonthlyRevenue">—</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+            <!-- Filters -->
+            <div class="card mb-4" id="filtersCard" style="display: none;">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Date From</label>
+                            <input type="date" class="form-control" id="dateFrom" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date To</label>
+                            <input type="date" class="form-control" id="dateTo" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Group By</label>
+                            <select class="form-select" id="groupBy">
+                                <option value="day">Day</option>
+                                <option value="week">Week</option>
+                                <option value="month">Month</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-primary w-100" id="btnGenerateReport">
+                                <i class="bi bi-graph-up me-1"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Summary Cards -->
+            <div class="row g-3 mb-4" id="summaryCards" style="display: none;">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Rooms</h6>
+                            <h3 class="card-text" id="statTotalRooms">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h6 class="card-title">Avg Occupancy</h6>
+                                <h3 class="card-text" id="summaryAvgOccupancy">0%</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Revenue</h6>
+                                    <h3 class="card-text" id="summaryTotalRevenue">₹0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-dark">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Bookings</h6>
+                                    <h3 class="card-text" id="summaryTotalBookings">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+            <!-- Report Table -->
+            <div class="card" id="reportTableCard" style="display: none;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0" id="reportTableTitle">Report Data</h5>
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="tablePageSize" style="width: auto;">
+                            <option value="20">20 per page</option>
+                            <option value="50">50 per page</option>
+                            <option value="100">100 per page</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="reportTable">
+                            <thead class="table-light">
+                                <tr id="reportTableHeader">
+                                    <th>Date</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="10" class="text-center py-4 text-muted">
+                                        Click "Generate Report" to load data
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <nav aria-label="Report pagination">
+                            <ul class="pagination justify-content-center mb-0" id="reportPagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, formatNumber, formatCurrency, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let currentReportData = null;
+let currentPage = 1;
+const tablePageSize = 20;
+
+// Load reports page
+async function loadReportsPage() {
+    if (!hasRole('superadmin')) return;
+
+    try {
+        await loadProperties();
+        // Set default dates (last 30 days)
+        const today = new Date();
+        const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+        document.getElementById('dateFrom').value = thirtyDaysAgo.toISOString().split('T')[0];
+        document.getElementById('dateTo').value = today.toISOString().split('T')[0];
+    } catch (error) {
+        console.error('Load reports page error:', error);
+        showError('Error', 'Failed to load reports page');
+    }
+}
+
+async function loadProperties() {
+    try {
+        const data = await api.tenant.getProperties({ limit: 100 });
+        const allProperties = data.properties || [];
+        const selector = document.getElementById('reportPropertySelector');
+        selector.innerHTML = '<option value="">All Properties</option>';
+        allProperties.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.slug})`;
+            selector.appendChild(opt);
+        });
+    } catch (error) {
+        console.error('Load properties error:', error);
+    }
+}
+
+// Report generation
+async function generateReport() {
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+
+    if (!dateFrom || !dateTo) {
+        showError('Error', 'Please select both date from and date to');
+        return;
+    }
+
+    if (new Date(dateFrom) >= new Date(dateTo)) {
+        showError('Error', 'Date to must be after date from');
+        return;
+    }
+
+    const btn = document.getElementById('btnGenerateReport');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+
+    // Hide previous results
+    document.getElementById('featureNotAvailableAlert').classList.add('d-none');
+    document.getElementById('summaryCards').style.display = 'none';
+    document.getElementById('reportTableCard').style.display = 'none';
+
+    try {
+        const params = new URLSearchParams({
+            date_from: dateFrom,
+            date_to: dateTo,
+            group_by: document.getElementById('groupBy').value
+        });
+        const propertyId = document.getElementById('reportPropertySelector')?.value || null;
+        if (propertyId) params.append('property_id', propertyId);
+
+        let data;
+        const endpoint = `/reports/${reportType}`;
+
+        const data = await api.superadmin.getStats(params);
+
+        currentReportData = data;
+        renderReport(data);
+        document.getElementById('btnExportCSV').disabled = false;
+
+    } catch (error) {
+        console.error('Generate report error:', error);
+
+        // Handle feature not available
+        if (error.message?.includes('FEATURE_NOT_AVAILABLE') || error.message?.includes('feature') || error.message?.includes('entitlement')) {
+            document.getElementById('featureNotAvailableAlert').classList.remove('d-none');
+        } else {
+            showError('Error', error.message);
+        }
+    } finally {
+        const btn = document.getElementById('btnGenerateReport');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-graph-up me-1"></i> Generate Report';
+    }
+}
+
+function renderReport(data) {
+    // Hide feature not available alert
+    document.getElementById('featureNotAvailableAlert').classList.add('d-none');
+
+    // Show summary cards
+    document.getElementById('summaryCards').style.display = 'flex';
+
+    // Update summary cards
+    if (currentReportType === 'occupancy') {
+        document.getElementById('summaryTotalRooms').textContent = formatNumber(data.summary?.total_rooms || 0);
+        document.getElementById('summaryAvgOccupancy').textContent = (data.summary?.avg_occupancy_rate || 0) + '%';
+        document.getElementById('summaryTotalRevenue').textContent = formatCurrency(data.summary?.total_revenue || 0);
+        document.getElementById('summaryTotalBookings').textContent = '—';
+    } else if (currentReportType === 'revenue') {
+        document.getElementById('summaryTotalRooms').textContent = '—';
+        document.getElementById('summaryAvgOccupancy').textContent = '—';
+        document.getElementById('summaryTotalRevenue').textContent = formatCurrency(data.summary?.total_revenue || 0);
+        document.getElementById('summaryTotalBookings').textContent = formatNumber(data.summary?.total_bookings || 0);
+    } else if (currentReportType === 'bookings') {
+        document.getElementById('summaryTotalRooms').textContent = '—';
+        document.getElementById('summaryAvgOccupancy').textContent = '—';
+        document.getElementById('summaryTotalRevenue').textContent = formatCurrency(data.summary?.total_revenue || 0);
+        document.getElementById('summaryTotalBookings').textContent = formatNumber(data.summary?.total_bookings || 0);
+    }
+
+    document.getElementById('summaryCards').style.display = 'flex';
+
+    // Render table
+    renderReportTable(data);
+    document.getElementById('reportTableCard').style.display = 'block';
+}
+
+function renderReportTable(data) {
+    const table = document.getElementById('reportTable');
+    const header = document.getElementById('reportTableHeader');
+    const tbody = table.querySelector('tbody');
+    const pagination = document.getElementById('reportPagination');
+
+    // Determine which data array to use based on group_by
+    let rows = data.data?.daily || data.data?.weekly || data.data?.monthly || data.data || [];
+    if (!Array.isArray(rows)) rows = [];
+
+    // Build header based on report type
+    let headerHtml = '<th>Date</th>';
+    let rowMapper;
+
+    if (currentReportType === 'occupancy') {
+        headerHtml += '<th>Total Rooms</th><th>Occupied</th><th>Available</th><th>Maintenance</th><th>Occupancy %</th><th>Revenue</th>';
+        rowMapper = (row) => `
+            <td>${esc(row.date)}</td>
+            <td>${formatNumber(row.total_rooms)}</td>
+            <td>${formatNumber(row.occupied_rooms)}</td>
+            <td>${formatNumber(row.available_rooms)}</td>
+            <td>${formatNumber(row.maintenance_rooms)}</td>
+            <td>${formatNumber(row.occupancy_rate)}%</td>
+            <td>${formatCurrency(row.revenue)}</td>
+        `;
+    } else if (currentReportType === 'revenue') {
+        headerHtml += '<th>Room Revenue</th><th>Additional Charges</th><th>Tax</th><th>Total Revenue</th><th>Bookings</th>';
+        rowMapper = (row) => `
+            <td>${esc(row.date)}</td>
+            <td>${formatCurrency(row.room_revenue)}</td>
+            <td>${formatCurrency(row.additional_charges)}</td>
+            <td>${formatCurrency(row.tax)}</td>
+            <td>${formatCurrency(row.total_revenue)}</td>
+            <td>${formatNumber(row.booking_count)}</td>
+        `;
+    } else if (currentReportType === 'bookings') {
+        headerHtml += '<th>Total</th><th>Confirmed</th><th>Pending</th><th>Checked In</th><th>Checked Out</th><th>Cancelled</th><th>Revenue</th>';
+        rowMapper = (row) => `
+            <td>${esc(row.date)}</td>
+            <td>${formatNumber(row.total_bookings)}</td>
+            <td>${formatNumber(row.confirmed)}</td>
+            <td>${formatNumber(row.pending)}</td>
+            <td>${formatNumber(row.checked_in)}</td>
+            <td>${formatNumber(row.checked_out)}</td>
+            <td>${formatNumber(row.cancelled)}</td>
+            <td>${formatCurrency(row.revenue)}</td>
+        `;
+    }
+
+    header.innerHTML = headerHtml;
+
+    // Pagination
+    const totalRows = rows.length;
+    const totalPages = Math.ceil(rows.length / tablePageSize);
+    if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+
+    const startIdx = (currentPage - 1) * tablePageSize;
+    const endIdx = Math.min(startIdx + tablePageSize, rows.length);
+    const pageRows = rows.slice(startIdx, endIdx);
+
+    if (pageRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No data for this period</td></tr>';
+    } else {
+        tbody.innerHTML = pageRows.map(row => `<tr>${rowMapper(row)}</tr>`).join('');
+    }
+
+    // Render pagination
+    renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+    const container = document.getElementById('reportPagination');
+    if (!container || totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${currentPage - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, currentPage - 2);
+    let end = Math.min(totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${currentPage + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    document.getElementById('reportPagination').innerHTML = html;
+}
+
+// CSV Export
+function exportToCSV() {
+    if (!currentReportData) return;
+
+    let rows;
+    if (currentReportType === 'occupancy') {
+        rows = currentReportData.data?.daily || currentReportData.data?.weekly || currentReportData.data?.monthly || currentReportData.data || [];
+    } else if (currentReportType === 'revenue') {
+        rows = currentReportData.data?.daily || currentReportData.data?.weekly || currentReportData.data?.monthly || currentReportData.data || [];
+    } else {
+        rows = currentReportData.data?.daily || currentReportData.data?.weekly || currentReportData.data?.monthly || currentReportData.data || [];
+    }
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+        showError('Error', 'No data to export');
+        return;
+    }
+
+    let headers = ['Date'];
+    let rowMapper;
+
+    if (currentReportType === 'occupancy') {
+        headers = ['Date', 'Total Rooms', 'Occupied', 'Available', 'Maintenance', 'Occupancy %', 'Revenue'];
+    } else if (currentReportType === 'revenue') {
+        headers = ['Date', 'Room Revenue', 'Additional Charges', 'Tax', 'Total Revenue', 'Bookings'];
+    } else {
+        headers = ['Date', 'Total', 'Confirmed', 'Pending', 'Checked In', 'Checked Out', 'Cancelled', 'Revenue'];
+    }
+
+    const csv = [
+        headers.join(','),
+        ...rows.map(row => {
+            if (currentReportType === 'occupancy') {
+                return [row.date, row.total_rooms, row.occupied_rooms, row.available_rooms, row.maintenance_rooms, row.occupancy_rate + '%', row.revenue].map(v => `"${v}"`).join(',');
+            } else if (currentReportType === 'revenue') {
+                return [row.date, row.room_revenue, row.additional_charges, row.tax, row.total_revenue, row.booking_count].map(v => `"${v}"`).join(',');
+            } else {
+                return [row.date, row.total_bookings, row.confirmed, row.pending, row.checked_in, row.checked_out, row.cancelled, row.revenue].map(v => `"${v}"`).join(',');
+            }
+        })
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${currentReportType}_report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+            loadReportsPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasRole('superadmin')) {
+        loadReportsPage();
+    }
+
+    // Generate report button
+    document.getElementById('btnGenerateReport')?.addEventListener('click', generateReport);
+
+    // Export CSV
+    document.getElementById('btnExportCSV')?.addEventListener('click', exportToCSV);
+
+    // Pagination
+    document.getElementById('reportPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPage = page;
+                renderReport(currentReportData);
+            }
+        }
+    });
+
+    // Page size change
+    document.getElementById('tablePageSize')?.addEventListener('change', (e) => {
+        tablePageSize = parseInt(e.target.value);
+        currentPage = 1;
+        if (currentReportData) renderReport(currentReportData);
+    });
+});
+</script>

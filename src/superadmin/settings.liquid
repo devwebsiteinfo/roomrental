@@ -1,0 +1,139 @@
+---
+layout: layouts/superadmin
+permalink: /superadmin/settings/index.html
+title: Platform Settings
+description: Configure platform-wide settings
+---
+
+{% include 'components/superadmin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/superadmin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Platform Settings</h1>
+                    <p class="page-subtitle mb-0">Configure platform-wide settings</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-gear me-2"></i>Platform Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <form id="platformSettingsForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Platform Name</label>
+                                <input type="text" class="form-control" name="brand_text" id="brandText" placeholder="RoomRental Platform">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Support Email</label>
+                                <input type="email" class="form-control" name="support_email" id="supportEmail" placeholder="support@roomrental.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Brand Logo URL</label>
+                                <input type="url" class="form-control" name="brand_logo_url" id="brandLogoUrl" placeholder="https://example.com/logo.svg">
+                                <div class="form-text">Must be a valid HTTPS URL</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { showSuccess, showError, esc } from '/assets/js/utils.js';
+import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+// Load settings page
+async function loadSettingsPage() {
+    if (!hasRole('superadmin')) return;
+
+    try {
+        await loadSettings();
+    } catch (error) {
+        console.error('Load settings page error:', error);
+        showError('Error', 'Failed to load settings page');
+    }
+}
+
+async function loadSettings() {
+    try {
+        const data = await api.superadmin.getSettings();
+        const settings = data.settings || {};
+
+        document.getElementById('brandText').value = settings.brand_text || 'RoomRental Platform';
+        document.getElementById('supportEmail').value = settings.support_email || 'support@roomrental.com';
+        document.getElementById('brandLogoUrl').value = settings.brand_logo_url || '';
+    } catch (error) {
+        console.error('Load settings error:', error);
+        showError('Error', 'Failed to load settings');
+    }
+}
+
+async function handleSaveSettings(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.superadmin.updateSettings(data);
+        if (result.ok) {
+            showSuccess('Success', 'Settings updated successfully');
+            await loadSettings();
+        } else {
+            throw new Error(result.error || 'Failed to update settings');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+            loadSettingsPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasRole('superadmin')) {
+        loadSettingsPage();
+    }
+
+    // Form submission
+    document.getElementById('platformSettingsForm')?.addEventListener('submit', handleSaveSettings);
+});
+</script>

@@ -1,0 +1,299 @@
+---
+layout: layouts/superadmin
+permalink: /superadmin/audit/index.html
+title: Audit Logs
+description: View platform audit logs
+---
+
+{% include 'components/superadmin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/superadmin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Audit Logs</h1>
+                    <p class="page-subtitle mb-0">View platform activity and audit trail</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Action</label>
+                            <input type="text" class="form-control" id="auditActionFilter" placeholder="Filter by action...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Entity Type</label>
+                            <select class="form-select" id="auditEntityFilter">
+                                <option value="">All Entity Types</option>
+                                <option value="tenant">Tenant</option>
+                                <option value="property">Property</option>
+                                <option value="room_type">Room Type</option>
+                                <option value="room">Room</option>
+                                <option value="booking">Booking</option>
+                                <option value="user">User</option>
+                                <option value="staff">Staff</option>
+                                <option value="content_block">Content Block</option>
+                                <option value="branding">Branding</option>
+                                <option value="tenant_settings">Tenant Settings</option>
+                                <option value="platform_settings">Platform Settings</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tenant</label>
+                            <input type="text" class="form-control" id="auditTenantFilter" placeholder="Tenant slug or ID">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary w-100" id="clearAuditFilters">
+                                <i class="bi bi-x-circle me-1"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs Table -->
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="auditTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Action</th>
+                                    <th>Entity</th>
+                                    <th>Entity ID</th>
+                                    <th>User</th>
+                                    <th>Tenant</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                        Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <nav aria-label="Audit pagination">
+                            <ul class="pagination justify-content-center mb-0" id="auditPagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let currentPage = 1;
+const pageSize = 50;
+
+// Load audit page
+async function loadAuditPage() {
+    if (!hasRole('superadmin')) return;
+
+    try {
+        await loadAuditLogs(1);
+    } catch (error) {
+        console.error('Load audit page error:', error);
+        showError('Error', 'Failed to load audit page');
+    }
+}
+
+async function loadAuditLogs(page = 1) {
+    currentPage = page;
+    const action = document.getElementById('auditActionFilter')?.value || '';
+    const entityType = document.getElementById('auditEntityFilter')?.value || '';
+    const tenantFilter = document.getElementById('auditTenantFilter')?.value || '';
+
+    try {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: pageSize.toString()
+        });
+        if (action) params.append('action', action);
+        if (entityType) params.append('entity_type', entityType);
+        if (tenantFilter) params.append('tenant_id', tenantFilter);
+
+        const data = await api.superadmin.getAuditLogs(params);
+
+        renderAuditTable(data.data || []);
+        renderPagination(data.pagination);
+    } catch (error) {
+        console.error('Load audit logs error:', error);
+        if (error.message?.includes('FEATURE_NOT_AVAILABLE') || error.message?.includes('entitlement')) {
+            showError('Error', 'Audit logs feature not available on your plan');
+        } else {
+            showError('Error', 'Failed to load audit logs');
+        }
+    }
+}
+
+function renderAuditTable(logs) {
+    const tbody = document.querySelector('#auditTable tbody');
+    if (!tbody) return;
+
+    if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No audit logs found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = logs.map(log => `
+        <tr>
+            <td>${formatDate(log.created_at)}</td>
+            <td><span class="badge bg-secondary">${esc(log.action)}</span></td>
+            <td>${esc(log.entity_type || '—')}</td>
+            <td><code>${esc(log.entity_id || '—')}</code></td>
+            <td>${esc(log.profiles?.full_name || log.user_id || '—')}</td>
+            <td>${esc(log.tenant?.business_name || log.tenant_id || '—')}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-secondary" data-action="viewDetails" data-log='${esc(JSON.stringify(log))}' title="View Details">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderPagination(pagination) {
+    const container = document.getElementById('auditPagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    container.innerHTML = html;
+}
+
+// View details modal
+let viewModal = null;
+
+function openViewModal(log) {
+    if (!viewModal) viewModal = new bootstrap.Modal(document.getElementById('viewAuditModal'));
+
+    const content = document.getElementById('viewAuditContent');
+    content.innerHTML = `
+        <div class="row g-3">
+            <div class="col-md-6"><strong>Action:</strong> ${esc(log.action)}</div>
+            <div class="col-md-6"><strong>Entity Type:</strong> ${esc(log.entity_type || '—')}</div>
+            <div class="col-md-6"><strong>Entity ID:</strong> <code>${esc(log.entity_id || '—')}</code></div>
+            <div class="col-md-6"><strong>User:</strong> ${esc(log.profiles?.full_name || log.user_id || '—')}</div>
+            <div class="col-md-6"><strong>Email:</strong> ${esc(log.auth_users?.email || '—')}</div>
+            <div class="col-md-6"><strong>Tenant:</strong> ${esc(log.tenant?.business_name || log.tenant_id || '—')}</div>
+            <div class="col-md-6"><strong>Time:</strong> ${formatDate(log.created_at)}</div>
+            <div class="col-md-6"><strong>IP:</strong> ${esc(log.ip_address || '—')}</div>
+            <div class="col-md-6"><strong>User Agent:</strong> ${esc(log.user_agent || '—')}</div>
+            <div class="col-12"><strong>Old Data:</strong></div>
+            <div class="col-12"><pre class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;">${esc(JSON.stringify(log.old_data || {}, null, 2))}</pre></div>
+            <div class="col-12"><strong>New Data:</strong></div>
+            <div class="col-12"><pre class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;">${esc(JSON.stringify(log.new_data || {}, null, 2))}</pre></div>
+        `;
+
+    viewModal.show();
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+            loadAuditPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasRole('superadmin')) {
+        loadAuditPage();
+    }
+
+    // Filters
+    document.getElementById('auditActionFilter')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadAuditLogs(1), 300);
+    });
+
+    document.getElementById('auditEntityFilter')?.addEventListener('change', () => loadAuditLogs(1));
+    document.getElementById('auditTenantFilter')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadAuditLogs(1), 300);
+    });
+
+    document.getElementById('clearAuditFilters')?.addEventListener('click', () => {
+        document.getElementById('auditActionFilter').value = '';
+        document.getElementById('auditEntityFilter').value = '';
+        document.getElementById('auditTenantFilter').value = '';
+        loadAuditLogs(1);
+    });
+
+    // Pagination
+    document.getElementById('auditPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) loadAuditLogs(page);
+        }
+    });
+
+    // Table actions
+    document.getElementById('auditTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const log = JSON.parse(btn.dataset.log);
+        if (btn.dataset.action === 'viewDetails') {
+            openViewModal(log);
+        }
+    });
+
+    // Search debounce
+    let searchTimeout;
+    document.getElementById('auditActionFilter')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadAuditLogs(1), 300);
+    });
+    document.getElementById('auditTenantFilter')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadAuditLogs(1), 300);
+    });
+});
+</script>
