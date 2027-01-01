@@ -146,7 +146,7 @@ export async function login(email, password, remember = false) {
  * @returns {Promise<Object>} Logout response
  */
 export async function logout() {
-    return apiRequest('/session', { method: 'DELETE' });
+    return apiRequest('/auth/logout', { method: 'POST' });
 }
 
 /**
