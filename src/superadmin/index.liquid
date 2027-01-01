@@ -1,5 +1,5 @@
 ---
-layout: layouts/base.liquid
+layout: layouts/superadmin
 permalink: /superadmin/index.html
 title: Platform Dashboard
 description: Superadmin Platform Dashboard
@@ -12,83 +12,109 @@ description: Superadmin Platform Dashboard
 
     <main class="admin-main" role="main">
         <div class="admin-content">
-            <div class="page-header">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
-                    <h1 class="page-title">Platform Dashboard</h1>
-                    <p class="page-subtitle">Welcome, <span id="superadminName">Superadmin</span>. Platform overview and management.</p>
-                </div>
-                <div class="page-actions">
-                    <a href="/superadmin/tenants/new" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-1"></i> New Tenant
-                    </a>
+                    <h1 class="page-title mb-1">Platform Dashboard</h1>
+                    <p class="page-subtitle mb-0">Welcome, <span id="superadminName">Superadmin</span>. Platform overview and management.</p>
                 </div>
             </div>
 
-            <!-- Platform Stats -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon primary"><i class="bi bi-building"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statTotalTenants">—</div>
-                        <div class="stat-label">Total Tenants</div>
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-4" id="summaryCards">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white h-100">
+                        <div class="card-body">
+                            <div class="stat-icon"><i class="bi bi-building"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="statTotalTenants">—</div>
+                                <div class="stat-label">Total Tenants</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white h-100">
+                            <div class="card-body">
+                                <div class="stat-icon"><i class="bi bi-building-check"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="statActiveTenants">—</div>
+                                    <div class="stat-label">Active Tenants</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-dark h-100">
+                            <div class="card-body">
+                                <div class="stat-icon"><i class="bi bi-building-lock"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="statSuspendedTenants">—</div>
+                                    <div class="stat-label">Suspended</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-danger text-white h-100">
+                            <div class="card-body">
+                                <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="statExpiredTenants">—</div>
+                                    <div class="stat-label">Expired Subscriptions</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white h-100">
+                            <div class="card-body">
+                                <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="statTotalRevenue">—</div>
+                                    <div class="stat-label">Monthly Revenue</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white h-100">
+                            <div class="card-body">
+                                <div class="stat-icon"><i class="bi bi-credit-card"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="statTotalProperties">—</div>
+                                    <div class="stat-label">Total Properties</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white h-100">
+                            <div class="card-body">
+                                <div class="stat-icon"><i class="bi bi-door-open"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="statTotalRooms">—</div>
+                                    <div class="stat-label">Total Rooms</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white h-100">
+                            <div class="card-body">
+                                <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="statTotalBookings">—</div>
+                                    <div class="stat-label">Active Bookings</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-icon success"><i class="bi bi-building-check"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statActiveTenants">—</div>
-                        <div class="stat-label">Active Tenants</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon warning"><i class="bi bi-building-lock"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statSuspendedTenants">—</div>
-                        <div class="stat-label">Suspended</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon danger"><i class="bi bi-x-circle"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statExpiredTenants">—</div>
-                        <div class="stat-label">Expired Subscriptions</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon info"><i class="bi bi-currency-rupee"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statTotalRevenue">—</div>
-                        <div class="stat-label">Monthly Revenue</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon primary"><i class="bi bi-credit-card"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statTotalProperties">—</div>
-                        <div class="stat-label">Total Properties</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon success"><i class="bi bi-door-open"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statTotalRooms">—</div>
-                        <div class="stat-label">Total Rooms</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon info"><i class="bi bi-calendar-check"></i></div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="statTotalBookings">—</div>
-                        <div class="stat-label">Active Bookings</div>
-                    </div>
-                </div>
-            </div>
 
             <!-- Plan Distribution & Expiry Alerts -->
             <div class="row g-4">
                 <div class="col-lg-8">
                     <!-- Plan Distribution -->
-                    <div class="card">
+                    <div class="card mb-4">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="card-title mb-0">Plan Distribution</h5>
                         </div>
@@ -191,9 +217,6 @@ async function loadSuperadminDashboard() {
         document.getElementById('statTotalProperties').textContent = data.total_properties || 0;
         document.getElementById('statTotalRooms').textContent = data.total_rooms || 0;
         document.getElementById('statTotalBookings').textContent = data.active_bookings || 0;
-        document.getElementById('statTotalProperties').textContent = data.total_properties || 0;
-        document.getElementById('statTotalRooms').textContent = data.total_rooms || 0;
-        document.getElementById('statTotalBookings').textContent = data.active_bookings || 0;
 
         // Plan distribution
         const planDistContainer = document.getElementById('planDistribution');
@@ -206,8 +229,7 @@ async function loadSuperadminDashboard() {
                             <div class="display-4 fw-bold text-primary">${count}</div>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
         } else {
             planDistContainer.innerHTML = '<div class="col-12 text-center text-muted py-4">No plan data</div>';
         }

@@ -1,5 +1,5 @@
 ---
-layout: layouts/base.liquid
+layout: layouts/superadmin
 permalink: /superadmin/tenants.html
 title: Tenant Management
 description: Superadmin Tenant Management
@@ -12,7 +12,7 @@ description: Superadmin Tenant Management
 
     <main class="admin-main" role="main">
         <div class="admin-content">
-            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
                     <h1 class="page-title mb-1">Tenant Management</h1>
                     <p class="page-subtitle mb-0">Create, manage, and monitor all tenants</p>
@@ -185,6 +185,7 @@ async function loadTenantsPage() {
         await loadTenants(1);
     } catch (error) {
         console.error('Load tenants page error:', error);
+        showError('Error', 'Failed to load tenants page');
     }
 }
 
@@ -229,7 +230,7 @@ function renderTenantsTable(tenants) {
     if (!tbody) return;
 
     if (!tenants || tenants.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No tenants found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No tenants found. <button class="btn btn-primary btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#createTenantModal">Create Tenant</button></td></tr>';
         return;
     }
 
@@ -237,8 +238,8 @@ function renderTenantsTable(tenants) {
         const plan = t.subscription_plans;
         const planName = plan?.name || '—';
         const planPrice = plan ? formatCurrency(plan.price, plan.currency) : '—';
-        const propsCount = t.properties?.length || 0;
-        const roomsCount = t.rooms?.length || 0;
+        const propsCount = t.properties_count || 0;
+        const roomsCount = t.rooms_count || 0;
         const status = t.status || '—';
         const planEnd = t.plan_end_date ? formatDate(t.plan_end_date) : '—';
         const planStatus = t.plan_status || '—';
@@ -253,14 +254,14 @@ function renderTenantsTable(tenants) {
                     <span class="badge bg-primary">${esc(planName)}</span>
                     <br><small class="text-muted">${planPrice}/${plan?.billing_period || 'month'}</small>
                 </td>
-                <td>${t.properties_count || 0}</td>
-                <td>${t.rooms_count || 0}</td>
+                <td>${propsCount}</td>
+                <td>${roomsCount}</td>
                 <td><span class="status-badge ${status}">${esc(status)}</span></td>
                 <td>
                     <div>${esc(planStatus)}</div>
                     <small class="text-muted">${t.payment_status || '—'}</small>
                 </td>
-                <td>${t.plan_end_date ? formatDate(t.plan_end_date) : '—'}</td>
+                <td>${planEnd}</td>
                 <td class="text-end">
                     <div class="btn-group btn-group-sm">
                         <button class="btn btn-outline-primary" onclick="viewTenant('${esc(t.id)}')" title="View"><i class="bi bi-eye"></i></button>
@@ -507,8 +508,6 @@ async function loadPlansForFilter() {
         console.error('Load plans for filter error:', error);
     }
 }
-
-let currentPage = 1;
 
 // Load on auth ready
 onAuthChange((state) => {

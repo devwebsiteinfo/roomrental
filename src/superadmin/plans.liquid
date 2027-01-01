@@ -1,5 +1,5 @@
 ---
-layout: layouts/base.liquid
+layout: layouts/superadmin
 permalink: /superadmin/plans.html
 title: Subscription Plans
 description: Superadmin Subscription Plan Management
@@ -12,7 +12,7 @@ description: Superadmin Subscription Plan Management
 
     <main class="admin-main" role="main">
         <div class="admin-content">
-            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
                     <h1 class="page-title mb-1">Subscription Plans</h1>
                     <p class="page-subtitle mb-0">Manage subscription plans, pricing, limits, and features</p>
@@ -48,6 +48,11 @@ description: Superadmin Subscription Plan Management
                             </tbody>
                         </table>
                     </div>
+                    <div class="card-footer">
+                        <nav aria-label="Pagination">
+                            <ul class="pagination justify-content-center mb-0" id="plansPagination"></ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
         </div>
@@ -75,12 +80,15 @@ description: Superadmin Subscription Plan Management
                             <div class="input-group">
                                 <span class="input-group-text">₹</span>
                                 <input type="number" class="form-control" name="price" id="planPrice" step="0.01" min="0" required>
-                                <span class="input-group-text">/month</span>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Currency</label>
-                            <input type="text" class="form-control" name="currency" id="planCurrency" value="INR" readonly>
+                            <select class="form-select" name="currency" id="planCurrency">
+                                <option value="INR">INR</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Billing Period <span class="text-danger">*</span></label>
@@ -89,25 +97,15 @@ description: Superadmin Subscription Plan Management
                                 <option value="yearly">Yearly</option>
                             </select>
                         </div>
-                        <div class="col-md-12">
-                            <label class="form-label">Description</label>
-                            <textarea class="form-control" name="description" id="planDescription" rows="2"></textarea>
-                        </div>
-                    </div>
-
-                    <hr class="my-4">
-
-                    <h6 class="mb-3"><i class="bi bi-sliders me-2"></i>Limits</h6>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label">Max Properties</label>
                             <input type="number" class="form-control" name="max_properties" id="planMaxProperties" min="1" value="1">
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label">Max Rooms</label>
                             <input type="number" class="form-control" name="max_rooms" id="planMaxRooms" min="1" value="20">
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label">Max Bookings/Month</label>
                             <input type="number" class="form-control" name="max_bookings_monthly" id="planMaxBookings" min="1" value="100">
                         </div>
@@ -164,6 +162,7 @@ async function loadPlansPage() {
         await loadPlans();
     } catch (error) {
         console.error('Load plans page error:', error);
+        showError('Error', 'Failed to load plans page');
     }
 }
 
@@ -196,7 +195,7 @@ function renderFeaturesCheckboxes() {
                                 ${f.description ? `<br><small class="text-muted">${esc(f.description)}</small>` : ''}
                             </label>
                         </div>
-                `).join('')}
+                    `).join('')}
             </div>
         </div>
     `).join('');
@@ -204,29 +203,14 @@ function renderFeaturesCheckboxes() {
     document.getElementById('featuresList').innerHTML = html;
 }
 
-// Load plans page
-async function loadPlansPage() {
-    if (!hasRole('superadmin')) return;
-
+async function loadPlans(page = 1) {
     try {
-        // Load features for modal
-        const featuresData = await api.superadmin.getFeatures();
-        allFeatures = featuresData.features || [];
-        renderFeaturesCheckboxes();
-
-        // Load plans
-        await loadPlans();
-    } catch (error) {
-        console.error('Load plans page error:', error);
-    }
-}
-
-async function loadPlans() {
-    try {
-        const data = await api.superadmin.getPlans();
+        const data = await api.superadmin.getPlans({ page, limit: 20 });
         renderPlansTable(data.plans || []);
+        renderPagination(data.pagination);
     } catch (error) {
         console.error('Load plans error:', error);
+        showError('Error', 'Failed to load plans');
     }
 }
 
@@ -235,7 +219,7 @@ function renderPlansTable(plans) {
     if (!tbody) return;
 
     if (!plans || plans.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No plans found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No plans yet. <button class="btn btn-primary btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#planModal" onclick="openCreatePlanModal()">Create your first plan</button></td></tr>';
         return;
     }
 
@@ -247,7 +231,7 @@ function renderPlansTable(plans) {
         return `
             <tr>
                 <td>
-                    <div class="fw-medium">${esc(p.name)}</td>
+                    <div class="fw-medium">${esc(p.name)}</div>
                     <small class="text-muted">${esc(p.description || '')}</small>
                 </td>
                 <td>${formatCurrency(p.price, p.currency)}</td>
@@ -272,144 +256,470 @@ function renderPlansTable(plans) {
             </tr>
         `;
     }).join('');
-    document.querySelector('#plansTable tbody').innerHTML = html;
 }
 
-// Event listeners
-document.addEventListener('DOMContentLoaded', () => {
-    // Create plan modal
-    const planModal = document.getElementById('planModal');
-    if (planModal) {
-        planModal.addEventListener('show.bs.modal', () => {
-            // Reset form
-            document.getElementById('planForm').reset();
-            document.getElementById('planId').value = '';
-            document.getElementById('planModalLabel').textContent = 'Create Plan';
-            document.getElementById('submitBtnText').textContent = 'Create Plan';
-            document.getElementById('planIsActive').checked = true;
+function renderPagination(pagination) {
+    const container = document.getElementById('plansPagination');
+    if (!container) return;
 
-            // Uncheck all features
-            document.querySelectorAll('#featuresList input[name="feature_ids"]').forEach(cb => {
-                cb.checked = false;
-            });
-        }
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
 
-        // Form submit
-        document.getElementById('planForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const form = e.target;
-            const submitBtn = form.querySelector('button[type="submit"]');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
 
-            const formData = new FormData(form);
-            const data = Object.fromEntries(formData);
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
 
-            // Collect feature IDs
-            data.feature_ids = Array.from(form.querySelectorAll('input[name="feature_ids"]:checked')).map(cb => cb.value);
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
 
-            // Convert checkbox to boolean
-            data.is_active = data.is_active === 'on';
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
 
-            try {
-                if (data.id) {
-                    await api.superadmin.updatePlan(data.id, data);
-                    showSuccess('Plan Updated', 'Plan updated successfully');
-                } else {
-                    await api.superadmin.createPlan(data);
-                    showSuccess('Plan Created', 'Plan created successfully');
-                }
-                bootstrap.Modal.getInstance(document.getElementById('planModal')).hide();
-                loadPlans();
-            } catch (error) {
-                showError('Save Failed', error.message);
-            } finally {
-                document.getElementById('planModal').querySelector('button[type="submit"]').disabled = false;
-            }
-        });
+    container.innerHTML = html;
+}
+
+// Modal handling
+let createModal = null;
+let editModal = null;
+
+function openCreatePlanModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('planModal'));
+    document.getElementById('planForm').reset();
+    document.getElementById('planId').value = '';
+    document.getElementById('planModalLabel').textContent = 'Create Plan';
+    document.getElementById('submitBtnText').textContent = 'Create Plan';
+    document.getElementById('planIsActive').checked = true;
+
+    // Uncheck all features
+    document.querySelectorAll('#featuresList input[name="feature_ids"]').forEach(cb => {
+        cb.checked = false;
     });
 
-    // Open create modal
-    window.openCreatePlanModal = function() {
+    createModal.show();
+}
+
+async function openEditPlanModal(planId) {
+    if (!editModal) editModal = new bootstrap.Modal(document.getElementById('planModal'));
+
+    try {
+        const data = await api.superadmin.getPlan(planId);
+        const plan = data.plan;
+
+        if (!plan) throw new Error('Plan not found');
+
+        document.getElementById('editPlanId').value = plan.id;
+        document.getElementById('planName').value = plan.name || '';
+        document.getElementById('planPrice').value = plan.price || '';
+        document.getElementById('planCurrency').value = plan.currency || 'INR';
+        document.getElementById('planBillingPeriod').value = plan.billing_period || 'monthly';
+        document.getElementById('planDescription').value = plan.description || '';
+        document.getElementById('planMaxProperties').value = plan.max_properties || 1;
+        document.getElementById('planMaxRooms').value = plan.max_rooms || 20;
+        document.getElementById('planMaxBookings').value = plan.max_bookings_monthly || 100;
+        document.getElementById('planIsActive').checked = plan.is_active !== false;
+
+        // Handle feature checkboxes
+        document.querySelectorAll('#featuresList input[name="feature_ids"]').forEach(cb => {
+            cb.checked = false;
+        });
+        if (plan.plan_features) {
+            plan.plan_features.forEach(pf => {
+                if (pf.is_enabled) {
+                    const cb = document.getElementById(`feat_${pf.feature_id}`);
+                    if (cb) cb.checked = true;
+                }
+            }
+
+            // Update adjustment prefix
+            const adjType = document.getElementById('erAdjustmentType').value;
+            const prefix = document.getElementById('adjTypePrefixEdit');
+            if (adjType === 'fixed') prefix.textContent = '₹';
+            else if (adjType === 'percentage') prefix.textContent = '%';
+            else prefix.textContent = '×';
+
+            editModal.show();
+        } catch (error) {
+            console.error('Load plan error:', error);
+            showError('Error', 'Failed to load plan');
+        }
+    }
+
+    function openCreatePlanModal() {
+        if (!createModal) createModal = new bootstrap.Modal(document.getElementById('planModal'));
         document.getElementById('planForm').reset();
         document.getElementById('planId').value = '';
         document.getElementById('planModalLabel').textContent = 'Create Plan';
         document.getElementById('submitBtnText').textContent = 'Create Plan';
         document.getElementById('planIsActive').checked = true;
         document.querySelectorAll('#featuresList input[name="feature_ids"]').forEach(cb => cb.checked = false);
-        new bootstrap.Modal(document.getElementById('planModal')).show();
-    };
+        createModal.show();
+    }
 
-    // Edit plan
-    window.editPlan = async function(planId) {
-        try {
-            const data = await api.superadmin.getPlan(planId);
-            const p = data.plan;
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', async () => {
+        await initAuth();
 
-            document.getElementById('planId').value = p.id;
-            document.getElementById('planName').value = p.name;
-            document.getElementById('planPrice').value = p.price;
-            document.getElementById('planCurrency').value = p.currency;
-            document.getElementById('planBillingPeriod').value = p.billing_period;
-            document.getElementById('planDescription').value = p.description || '';
-            document.getElementById('planMaxProperties').value = p.max_properties;
-            document.getElementById('planMaxRooms').value = p.max_rooms;
-            document.getElementById('planMaxBookings').value = p.max_bookings_monthly;
-            document.getElementById('planIsActive').checked = p.is_active;
-
-            // Check feature checkboxes
-            document.querySelectorAll('#featuresList input[name="feature_ids"]').forEach(cb => {
-                cb.checked = false;
-            });
-            if (p.plan_features) {
-                p.plan_features.forEach(pf => {
-                    if (pf.is_enabled) {
-                        const cb = document.getElementById(`feat_${pf.feature_id}`);
-                        if (cb) cb.checked = true;
-                    }
-                });
+        // Load on auth ready
+        onAuthChange((state) => {
+            if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+                loadPlansPage();
             }
+        });
 
-            document.getElementById('planModalLabel').textContent = 'Edit Plan';
-            document.getElementById('submitBtnText').textContent = 'Update Plan';
-            new bootstrap.Modal(document.getElementById('planModal')).show();
-        } catch (error) {
-            showError('Load Failed', error.message);
-        }
-    };
-
-    // Toggle plan status
-    window.togglePlanStatus = async function(planId, isActive) {
-        try {
-            await api.superadmin.updatePlan(planId, { is_active: isActive });
-            showSuccess('Status Updated', `Plan ${isActive ? 'activated' : 'deactivated'}`);
-            loadPlans();
-        } catch (error) {
-            showError('Update Failed', error.message);
-        }
-    };
-
-    // Delete plan
-    window.deletePlan = async function(planId) {
-        if (!confirm('Are you sure you want to delete this plan? This cannot be undone.')) return;
-        try {
-            await api.superadmin.deletePlan(planId);
-            showSuccess('Plan Deleted', 'Plan deleted successfully');
-            loadPlans();
-        } catch (error) {
-            showError('Delete Failed', error.message);
-        }
-    };
-
-    // Load on auth ready
-    onAuthChange((state) => {
-        if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+        // Initial load if already authenticated
+        if (hasRole('superadmin')) {
             loadPlansPage();
         }
-    });
 
-    // Initial load if already authenticated
-    if (hasRole('superadmin')) {
-        loadPlansPage();
-    }
-</script>
+        // Pagination
+        document.getElementById('plansPagination')?.addEventListener('click', (e) => {
+            const link = e.target.closest('a.page-link');
+            if (link && !link.parentElement.classList.contains('disabled')) {
+                e.preventDefault();
+                const page = parseInt(link.dataset.page);
+                if (page) loadPlans(page);
+            }
+        });
+
+        // Rule type change - show/hide fields
+        document.getElementById('crRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+        document.getElementById('erRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+
+        // Adjustment type prefix update
+        ['crAdjustmentType', 'erAdjustmentType'].forEach(id => {
+            const select = document.getElementById(id);
+            if (select) {
+                select.addEventListener('change', () => {
+                    const prefixId = id.replace('AdjustmentType', 'AdjTypePrefix');
+                    const prefix = document.getElementById(prefixId) || document.getElementById(prefixId + 'Edit');
+                    const val = select.value;
+                    if (prefix) {
+                        if (val === 'fixed') prefix.textContent = '₹';
+                        else if (val === 'percentage') prefix.textContent = '%';
+                        else prefix.textContent = '×';
+                    }
+                });
+            });
+
+        // Pricing Rule forms
+        document.getElementById('createPricingRuleForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = {};
+
+            for (const [key, value] of formData.entries()) {
+                if (key === 'days_of_week') {
+                    if (!data[key]) data[key] = [];
+                    data[key].push(parseInt(value));
+                } else if (key === 'priority' || key === 'adjustment_value') {
+                    data[key] = value ? parseFloat(value) : 0;
+                } else if (key === 'is_active') {
+                    data[key] = value === 'on';
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            // Validate required fields based on rule type
+            const ruleType = data.rule_type;
+            if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+                showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+                return;
+            }
+            if (ruleType === 'special_date' && !data.start_date) {
+                showError('Error', 'Start date is required for special_date rules');
+                return;
+            }
+            if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+                showError('Error', 'At least one day of week must be selected for weekend rules');
+                return;
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+            try {
+                const result = await api.tenant.createPricingRule(data);
+                if (result.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('createPricingRuleModal'))?.hide();
+                    showSuccess('Success', 'Pricing rule created successfully');
+                    await loadPricingRules(currentPagePR);
+                } else {
+                    throw new Error(result.error || 'Failed to create pricing rule');
+                }
+            } catch (error) {
+                showError('Error', error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        async function handleEditPricingRule(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = {};
+            const id = document.getElementById('editPricingRuleId').value;
+
+            for (const [key, value] of formData.entries()) {
+                if (key === 'days_of_week') {
+                    if (!data[key]) data[key] = [];
+                    data[key].push(parseInt(value));
+                } else if (key === 'priority' || key === 'adjustment_value') {
+                    data[key] = value ? parseFloat(value) : 0;
+                } else if (key === 'is_active') {
+                    data[key] = value === 'on';
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            // Validate required fields based on rule type
+            const ruleType = data.rule_type;
+            if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+                showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+                return;
+            }
+            if (ruleType === 'special_date' && !data.start_date) {
+                showError('Error', 'Start date is required for special_date rules');
+                return;
+            }
+            if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+                showError('Error', 'At least one day of week must be selected for weekend rules');
+                return;
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+            try {
+                const result = await api.tenant.updatePricingRule(document.getElementById('editPricingRuleId').value, data);
+                if (result.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('editPricingRuleModal'))?.hide();
+                    showSuccess('Success', 'Pricing rule updated successfully');
+                    await loadPricingRules(currentPagePR);
+                } else {
+                    throw new Error(result.error || 'Failed to update pricing rule');
+                }
+            } catch (error) {
+                showError('Error', error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        async function handleDeletePricingRule(ruleId) {
+            if (!confirm('Are you sure you want to delete this pricing rule? This action cannot be undone.')) return;
+
+            try {
+                const result = await api.tenant.deletePricingRule(ruleId);
+                if (result.ok) {
+                    showSuccess('Success', 'Pricing rule deleted successfully');
+                    await loadPricingRules(currentPagePR);
+                } else {
+                    throw new Error(result.error || 'Failed to delete pricing rule');
+                }
+            } catch (error) {
+                showError('Error', error.message);
+            }
+        }
+
+        // Additional Charge CRUD
+        async function handleCreateAdditionalCharge(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = {};
+
+            for (const [key, value] of formData.entries()) {
+                if (key === 'amount') {
+                    data[key] = parseFloat(value) || 0;
+                } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+                    data[key] = value === 'on';
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+            try {
+                const result = await api.tenant.createAdditionalCharge(data);
+                if (result.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('createAdditionalChargeModal'))?.hide();
+                    showSuccess('Success', 'Additional charge created successfully');
+                    await loadAdditionalCharges(currentPageAC);
+                } else {
+                    throw new Error(result.error || 'Failed to create additional charge');
+                }
+            } catch (error) {
+                showError('Error', error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        async function handleEditAdditionalCharge(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = {};
+            const id = document.getElementById('editAdditionalChargeId').value;
+
+            for (const [key, value] of formData.entries()) {
+                if (key === 'amount') {
+                    data[key] = parseFloat(value) || 0;
+                } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+                    data[key] = value === 'on';
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            if (Object.keys(data).length === 0) {
+                showError('Error', 'No valid fields to update');
+                return;
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+            try {
+                const result = await api.tenant.updateAdditionalCharge(document.getElementById('editAdditionalChargeId').value, data);
+                if (result.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('editAdditionalChargeModal'))?.hide();
+                    showSuccess('Success', 'Additional charge updated successfully');
+                    await loadAdditionalCharges(currentPageAC);
+                } else {
+                    throw new Error(result.error || 'Failed to update additional charge');
+                }
+            } catch (error) {
+                showError('Error', error.message);
+            } finally {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        async function handleDeleteAdditionalCharge(chargeId) {
+            if (!confirm('Are you sure you want to delete this additional charge? This action cannot be undone.')) return;
+
+            try {
+                const result = await api.tenant.deleteAdditionalCharge(chargeId);
+                if (result.ok) {
+                    showSuccess('Success', 'Additional charge deleted successfully');
+                    await loadAdditionalCharges(currentPageAC);
+                } else {
+                    throw new Error(result.error || 'Failed to delete additional charge');
+                }
+            } catch (error) {
+                showError('Error', error.message);
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initAuth();
+
+            // Load on auth ready
+            onAuthChange((state) => {
+                if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+                    loadPricingPage();
+                }
+            });
+
+            // Initial load if already authenticated
+            if (hasTenantAdminAccess()) {
+                loadPricingPage();
+            }
+
+            // Tab change
+            document.getElementById('pricingRulesTab')?.addEventListener('shown.bs.tab', () => {
+                loadPricingRules(currentPagePR);
+            });
+            document.getElementById('additionalChargesTab')?.addEventListener('shown.bs.tab', () => {
+                loadAdditionalCharges(currentPageAC);
+            });
+
+            // Property selector for pricing rules
+            document.getElementById('prPropertySelector')?.addEventListener('change', () => loadPricingRules(1));
+            document.getElementById('prRuleTypeFilter')?.addEventListener('change', () => loadPricingRules(1));
+            document.getElementById('prStatusFilter')?.addEventListener('change', () => loadPricingRules(1));
+
+            // Property selector for additional charges
+            document.getElementById('acPropertySelector')?.addEventListener('change', () => loadAdditionalCharges(1));
+            document.getElementById('acChargeTypeFilter')?.addEventListener('change', () => loadAdditionalCharges(1));
+            document.getElementById('acStatusFilter')?.addEventListener('change', () => loadAdditionalCharges(1));
+
+            // Pagination for pricing rules
+            document.getElementById('prPricingRulesPagination')?.addEventListener('click', (e) => {
+                const link = e.target.closest('a.page-link');
+                if (link && !link.parentElement.classList.contains('disabled')) {
+                    e.preventDefault();
+                    const page = parseInt(link.dataset.page);
+                    if (page) {
+                        currentPagePR = page;
+                        loadPricingRules(currentPagePR);
+                    }
+                }
+            });
+
+            // Pagination for additional charges
+            document.getElementById('acPagination')?.addEventListener('click', (e) => {
+                const link = e.target.closest('a.page-link');
+                if (link && !link.parentElement.classList.contains('disabled')) {
+                    e.preventDefault();
+                    const page = parseInt(link.dataset.page);
+                    if (page) {
+                        currentPageAC = page;
+                        loadAdditionalCharges(currentPageAC);
+                    }
+                }
+            });
+
+            // Rule type change - show/hide fields
+            document.getElementById('crRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+            document.getElementById('erRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+
+            // Adjustment type prefix update
+            ['crAdjustmentType', 'erAdjustmentType'].forEach(id => {
+                const select = document.getElementById(id);
+                if (select) {
+                    select.addEventListener('change', () => {
+                        const prefixId = id.replace('AdjustmentType', 'AdjTypePrefix');
+                        const prefix = document.getElementById(prefixId) || document.getElementById(prefixId + 'Edit');
+                        const val = select.value;
+                        if (prefix) {
+                            if (val === 'fixed') prefix.textContent = '₹';
+                            else if (val === 'percentage') prefix.textContent = '%';
+                            else prefix.textContent = '×';
+                        }
+                    });
+                });
+        }
+    </script>
