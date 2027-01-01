@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## v1.07.2 — 1 January 2027 (Deploy Build Fixes: wrangler.toml TOML + cron comment)
+
+### Build Fixes
+- **wrangler.toml**: Fixed invalid TOML syntax in `[headers]` section — bare string paths (`"/assets/*"`, `"/api/*"`, `"/sw.js"`) converted to inline table format with `= { ... }`. Cloudflare Pages build now parses cleanly.
+- **functions/crons/cleanup-holds.js**: Fixed JSDoc comment containing `*/5 * * * *` — the `*/` sequence was parsed as comment termination. Changed to `"every 5 minutes"` to avoid premature closure.
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: 0.50s (green)
+- All 8 tracked API files + cron function pass `node --check`
+- Cloudflare Pages deploy should now succeed
+
+### Git
+- Commit: fix: valid wrangler.toml + escape cron expression in cleanup-holds comment (deploy build errors)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.1 — 1 January 2027 (Docs Fix: Corrected Stale Pending Issues + Env Var Checklist)
 
 ### Corrections
