@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## v1.07.17 — 1 January 2027 (Runtime Fix: session variable scope in _middleware.js)
+
+### Fix
+Fixed runtime `ReferenceError: session is not defined` in `functions/api/_middleware.js`.
+
+The `session` variable was declared with `const` inside the `if (isProtected || isAuthEndpoint)` block (line 122), but was referenced at lines 227-229 OUTSIDE that block (after the `next(request)` call) for the session cookie refresh logic. This caused `ReferenceError: session is not defined` at runtime.
+
+**Fix:** Declared `let session = null;` at function scope (top of `onRequest`), then changed the declaration inside the if-block to an assignment (`session = await loadSession(request, env);`). This keeps `session` in scope for the cookie refresh logic after `next()` completes.
+
+### Root Cause
+The `session` variable was block-scoped to the `if (isProtected || isAuthEndpoint)` block, but the session cookie refresh logic (lines 227-229) executes after `next()` completes, outside that block.
+
+### Verification
+- `node --check functions/api/_middleware.js`: PASS
+- `npx @11ty/eleventy --dryrun`: 0.47s (green)
+- Cloudflare Pages Functions build: ✅ "Compiled Worker successfully"
+
+### Git
+- Commit: fix: ensure session is declared in scope covering all uses in _middleware.js (runtime ReferenceError)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.16 — 1 January 2027 (Runtime Fix: ReferenceError on all method-specific API endpoints)
 
 ### Fix
