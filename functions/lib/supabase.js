@@ -3,7 +3,7 @@
  * Server-side Supabase client creation with appropriate keys
  */
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient as supabaseCreateClient } from '@supabase/supabase-js';
 
 /**
  * Create Supabase client with service role key (for admin operations)
@@ -11,7 +11,7 @@ import { createClient } from '@supabase/supabase-js';
  * @returns {Object} Supabase client
  */
 export function createClient(env) {
-    return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+    return supabaseCreateClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
         auth: {
             autoRefreshToken: false,
             persistSession: false
@@ -26,7 +26,7 @@ export function createClient(env) {
  * @returns {Object} Supabase client
  */
 export function createClientWithToken(env, userToken) {
-    return createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    return supabaseCreateClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
         global: {
             headers: {
                 Authorization: `Bearer ${userToken}`
