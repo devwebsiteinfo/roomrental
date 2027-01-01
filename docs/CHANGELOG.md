@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## v1.07.12 — 1 January 2027 (Deploy Build Fix: Relative import path depth + import sources in 23 API files)
+
+### Fix
+Fixed two cascading import issues that caused Cloudflare Pages Functions bundler (esbuild) to fail with "Could not resolve" errors:
+
+1. **Path depth correction**: All 23 files under `functions/api/` (subdirectories: `clerk/`, `public/`, `superadmin/`, `tenant/`, `data/`) used `../../../lib/` which resolved to repo root `lib/` instead of `functions/lib/`. Corrected to `../../lib/` (2 levels up from `functions/api/*/` = `functions/`, then `lib/`).
+
+2. **Import source correction**: Symbols were imported from wrong lib files. Fixed to import from correct sources:
+   - `json`, `loadSessionRequest` → `lib/session.js`
+   - `createClient`, `dbError`, `validateUUID` → `lib/supabase.js`
+   - `withGuard`, `requireSuperadmin`, `requireTenantAdmin`, `requireClerkReadOnly`, `getUserContext`, `getTenantId` → `lib/rbac.js`
+   - `validate*`, `sanitizeString`, `generateSlug` → `lib/validation.js`
+   - `checkTenantCanWrite`, `resolveEntitlement`, `getEffectiveMax*` → `lib/entitlements.js`
+   - `sanitizeHtml` → `lib/sanitize.js`
+
+3. **Removed invalid imports**: `validatePhone` (not exported), `dbError as dbErr` from `validation.js` (dbError is in supabase.js).
+
+**Files fixed (23):**
+- `functions/api/_middleware.js`
+- `functions/api/clerk/bookings.js`, `clerk/dashboard.js`
+- `functions/api/public/availability.js`, `public/bookings.js`, `public/pricing.js`, `public/properties.js`, `public/site.js`
+- `functions/api/session.js`
+- `functions/api/superadmin/features.js`, `superadmin/plans.js`, `superadmin/platform.js`, `superadmin/tenants.js`
+- `functions/api/tenant/amenities.js`, `tenant/bookings.js`, `tenant/branding.js`, `tenant/content.js`, `tenant/dashboard.js`, `tenant/pricing.js`, `tenant/properties.js`, `tenant/reports.js`, `tenant/room-types.js`, `tenant/rooms.js`
+
+### Root Cause
+The v1.07.7 merge introduced wrong path depth (`../../../lib/`) when consolidating imports. Additionally, the original imports had wrong source files (e.g., `json` imported from `supabase.js` instead of `session.js`). These were masked by the path error appearing first.
+
+### Verification
+- All 23 API files pass `node --check`
+- Import resolution test: all 23 files load without "Cannot find module" errors
+- `npx @11ty/eleventy --dryrun`: 0.35s (green)
+- No `../../../lib/` paths remain in `functions/`
+
+### Git
+- Commit: fix: correct relative import paths and fix import sources in 23 API files (Pages Functions bundler resolution errors)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.11 — 1 January 2027 (Deploy Build Fix: Missing @supabase/supabase-js dependency)
 
 ### Fix
