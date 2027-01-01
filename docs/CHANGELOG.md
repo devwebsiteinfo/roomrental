@@ -1,5 +1,39 @@
 # CHANGELOG
 
+## v1.07.6 — 1 January 2027 (Deploy Build Fix: Duplicate const declarations in public API files)
+
+### Fix
+- **functions/api/public/availability.js**: Renamed validated variables to avoid collision with destructured body vars
+  - `const adults = validatePositiveInt(...)` → `const adultsCount = validatePositiveInt(...)`
+  - `const children = validatePositiveInt(...)` → `const childrenCount = validatePositiveInt(...)`
+  - `const infants = validatePositiveInt(...)` → `const infantsCount = validatePositiveInt(...)`
+  - Updated all downstream references (RPC call, response)
+  
+- **functions/api/public/bookings.js**: First handler - renamed validated variables to avoid collision with destructured body vars
+  - `const adults = parseInt(adults) || 1` → `const adultsCount = parseInt(adults) || 1`
+  - `const children = parseInt(children) || 0` → `const childrenCount = parseInt(children) || 0`
+  - `const infants = parseInt(infants) || 0` → `const infantsCount = parseInt(infants) || 0`
+  - `const rooms = parseInt(rooms) || 1` → `const roomsCount = parseInt(rooms) || 1`
+  - Updated all downstream references (capacity check, hold creation, total amount calculation)
+
+### Root Cause
+Cloudflare Pages Functions bundler (esbuild) is stricter than Node.js about duplicate top-level identifiers in the same function scope. Destructuring `const { adults, children, infants, rooms } = body` followed by `const adults = validatePositiveInt(...)` creates a duplicate declaration in the same scope. `node --check` passes (syntactically valid) but the Pages build fails with: `The symbol "adults" has already been declared`.
+
+### Pattern Applied
+Followed the existing pattern in `functions/api/public/pricing.js` which already used `adultsCount`, `childrenCount`, `infantsCount`, `roomsCount` for validated variables.
+
+### Verification
+- `node --check functions/api/public/availability.js`: PASS
+- `node --check functions/api/public/bookings.js`: PASS
+- All 8 tracked API files + `functions/_scheduled.js` pass `node --check`
+- `npx @11ty/eleventy --dryrun`: 0.34s (green)
+- Grep confirms no other duplicate-declaration patterns remain in codebase
+
+### Git
+- Commit: fix: resolve duplicate const declarations in functions/api/public/availability.js and functions/api/public/bookings.js (Pages Functions bundler error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.5 — 1 January 2027 (Deploy Build Fix: await in non-async arrow function in functions/api/clerk/bookings.js)
 
 ### Fix
