@@ -409,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Initial load if already authenticated
-    if (!authState?.isLoading && hasRole('superadmin')) {
+    if (hasRole('superadmin')) {
         loadPlansPage();
     }
 </script>
