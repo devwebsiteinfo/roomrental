@@ -339,34 +339,24 @@ async function openEditPlanModal(planId) {
                     const cb = document.getElementById(`feat_${pf.feature_id}`);
                     if (cb) cb.checked = true;
                 }
-            }
-
-            // Update adjustment prefix
-            const adjType = document.getElementById('erAdjustmentType').value;
-            const prefix = document.getElementById('adjTypePrefixEdit');
-            if (adjType === 'fixed') prefix.textContent = '₹';
-            else if (adjType === 'percentage') prefix.textContent = '%';
-            else prefix.textContent = '×';
-
-            editModal.show();
-        } catch (error) {
-            console.error('Load plan error:', error);
-            showError('Error', 'Failed to load plan');
+            });
         }
-    }
 
-    function openCreatePlanModal() {
-        if (!createModal) createModal = new bootstrap.Modal(document.getElementById('planModal'));
-        document.getElementById('planForm').reset();
-        document.getElementById('planId').value = '';
-        document.getElementById('planModalLabel').textContent = 'Create Plan';
-        document.getElementById('submitBtnText').textContent = 'Create Plan';
-        document.getElementById('planIsActive').checked = true;
-        document.querySelectorAll('#featuresList input[name="feature_ids"]').forEach(cb => cb.checked = false);
-        createModal.show();
-    }
+        // Update adjustment prefix
+        const adjType = document.getElementById('erAdjustmentType').value;
+        const prefix = document.getElementById('adjTypePrefixEdit');
+        if (adjType === 'fixed') prefix.textContent = '₹';
+        else if (adjType === 'percentage') prefix.textContent = '%';
+        else prefix.textContent = '×';
 
-    // Event listeners
+        editModal.show();
+    } catch (error) {
+        console.error('Load plan error:', error);
+        showError('Error', 'Failed to load plan');
+    }
+}
+
+// Event listeners
     document.addEventListener('DOMContentLoaded', async () => {
         await initAuth();
 
@@ -391,8 +381,10 @@ async function openEditPlanModal(planId) {
                 if (page) loadPlans(page);
             }
         });
+    });
 
-        // Rule type change - show/hide fields
+    // Pricing page code below - this should ideally be in a separate file
+    // Rule type change - show/hide fields
         document.getElementById('crRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
         document.getElementById('erRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
 
@@ -410,7 +402,8 @@ async function openEditPlanModal(planId) {
                         else prefix.textContent = '×';
                     }
                 });
-            });
+            }
+        });
 
         // Pricing Rule forms
         document.getElementById('createPricingRuleForm')?.addEventListener('submit', async (e) => {
@@ -720,6 +713,7 @@ async function openEditPlanModal(planId) {
                             else prefix.textContent = '×';
                         }
                     });
-                });
-        }
+                }
+            });
+        });
     </script>

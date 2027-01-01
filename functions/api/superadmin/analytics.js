@@ -28,11 +28,11 @@ async function handleGetAnalytics({ request, env }) {
         supabase.from('tenants').select('*', { count: 'exact', head: true }),
         supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
-        supabase.from('tenants').select('plan_id, subscription_plans!inner(name)').eq('status', 'active'),
+        supabase.from('tenants').select('plan_id, plan_status, subscription_plans!inner(name, price, currency, billing_period)').eq('status', 'active'),
         supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('rooms').select('*', { count: 'exact', head: true }).eq('status', 'available'),
         supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('booking_status', 'confirmed'),
-        supabase.from('tenants').select('payment_status, plan_status, subscription_plans!inner(price)').eq('status', 'active'),
+        supabase.from('tenants').select('payment_status, payment_received_date, plan_status, subscription_plans!inner(price, currency, billing_period)').eq('status', 'active'),
         supabase.from('tenants').select('business_name, plan_end_date, plan_status').eq('plan_status', 'expired').not('plan_end_date', 'is', null)
     ]);
 
