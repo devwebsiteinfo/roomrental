@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## v1.07.20 — 1 January 2027 (Bug Fix: Login Flow Wrong Endpoint)
+
+### Bug Fix
+Fixed login flow calling wrong endpoint - was calling `POST /api/session` (session check) instead of `POST /api/auth/login` (login endpoint), causing 401 errors.
+
+**Root Cause:** In `src/assets/js/api-client.js`, the `login()` method was calling `apiRequest('/session')` which maps to the session-check endpoint (`functions/api/session.js`), not the login endpoint (`functions/api/auth/login.js`).
+
+**Fix:** Changed `apiRequest('/session')` to `apiRequest('/auth/login')` in the `login()` method.
+
+```javascript
+// Before (wrong)
+return apiRequest('/session', { method: 'POST', body: JSON.stringify({ email, password, remember }) });
+
+// After (correct)
+return apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ email, password, remember }) });
+```
+
+### Verification
+- `node --check src/assets/js/api-client.js`: PASS
+- `npx @11ty/eleventy --dryrun`: 0.34s (green)
+- Cloudflare Pages Functions build: ✅ "Compiled Worker successfully"
+
+### Git
+- Commit: fix: login flow calls POST /api/auth/login instead of POST /api/session (401 on login)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.19 — 1 January 2027 (Bug Fixes: SRI Hash, Module Scripts, Login Page)
 
 ### Bug Fixes
