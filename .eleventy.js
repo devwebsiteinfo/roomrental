@@ -72,13 +72,29 @@ module.exports = function (eleventyConfig) {
   });
 
   // ---------- Collections ----------
+  // Admin and Superadmin pages - statically built
   eleventyConfig.addCollection("adminPages", (collectionApi) => {
     return collectionApi.getFilteredByGlob("src/admin/**/*.liquid");
   });
 
+  eleventyConfig.addCollection("superadminPages", (collectionApi) => {
+    return collectionApi.getFilteredByGlob("src/superadmin/**/*.liquid");
+  });
+
+  // Public pages - handled dynamically by Cloudflare Pages Function
+  // (not statically built to allow per-tenant rendering)
   eleventyConfig.addCollection("publicPages", (collectionApi) => {
     return collectionApi.getFilteredByGlob("src/public/**/*.liquid");
   });
+
+  // Exclude public pages from static build - they are rendered dynamically
+  eleventyConfig.addCollection("allPagesExceptPublic", (collectionApi) => {
+    return collectionApi.getAll()
+      .filter(page => !page.inputPath?.includes('/src/public/'));
+  });
+
+  // Ignore public pages in static build - they are rendered dynamically per tenant
+  eleventyConfig.ignores.add("src/public/**/*.liquid");
 
   // ---------- Global Data ----------
   const isProduction = process.env.ELEVENTY_ENV === "production";
@@ -91,6 +107,8 @@ module.exports = function (eleventyConfig) {
   });
 
   // ---------- Return Configuration ----------
+  // Use custom collection to exclude public pages from static build
+  // Public pages are rendered dynamically by Cloudflare Pages Function per tenant
   return {
     dir: {
       input: "src",
@@ -101,5 +119,7 @@ module.exports = function (eleventyConfig) {
     templateFormats: ["liquid", "html", "css", "js", "json"],
     htmlTemplateEngine: "liquid",
     markdownTemplateEngine: "liquid",
+    // Use filtered collection to exclude public pages from static build
+    collections: ["allPagesExceptPublic", "adminPages", "superadminPages"],
   };
 };
