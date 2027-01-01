@@ -8,7 +8,7 @@ import { json, createClient } from '../lib/supabase.js';
 
 /**
  * Scheduled function to clean up expired holds
- * Triggered by Cloudflare Cron: "*/5 * * * *"
+ * Triggered by Cloudflare Cron: "every 5 minutes"
  */
 export default async function cleanupHolds({ env }) {
     const supabase = createClient(env);
