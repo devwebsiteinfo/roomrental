@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## v1.07.16 — 1 January 2027 (Runtime Fix: ReferenceError on all method-specific API endpoints)
+
+### Fix
+Fixed runtime `ReferenceError: session is not defined` on ALL public API endpoints. The Cloudflare Pages Functions bundler was generating a buggy auto-generated `onRequest` wrapper for files that only exported method-specific handlers (`onRequestGet`, `onRequestPost`, `onRequestDelete`). This wrapper crashed with `ReferenceError: session is not defined` even though the source code never references `session`.
+
+**Root cause:** The bundler's auto-generated `onRequest` wrapper for method-specific handlers has a bug where it tries to access a `session` variable that doesn't exist in the scope.
+
+**Fix:** Refactored 8 API files to only export a single generic `onRequest` handler that routes to internal handler functions based on `request.method`. All method-specific exports (`onRequestGet`, `onRequestPost`, `onRequestDelete`) were removed.
+
+**Files fixed (8):**
+- `functions/api/public/availability.js` — internal `handlePost`, `handleGet`
+- `functions/api/public/bookings.js` — internal `handleCreateHold`, `handleCreateBooking`, `handleGetBooking`
+- `functions/api/public/pricing.js` — internal `handlePost`
+- `functions/api/public/properties.js` — internal `handleListProperties`, `handleGetProperty`, `handleGetRoomTypes`
+- `functions/api/auth/login.js` — internal `handlePost`
+- `functions/api/auth/logout.js` — internal `handlePost`
+- `functions/api/auth/session.js` — internal `handleGet`
+- `functions/api/session.js` — internal `handlePost`, `handleGet`, `handleDelete`
+
+All files now export a single `onRequest` handler that routes to the appropriate internal function.
+
+### Verification
+- All 8 files pass `node --check`
+- `npx @11ty/eleventy --dryrun`: 0.52s (green)
+- Cloudflare Pages Functions build: ✅ "Compiled Worker successfully"
+
+### Git
+- Commit: fix: add explicit onRequest handler to all API files using method-specific exports (runtime ReferenceError: session not defined)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.15 — 1 January 2027 (Runtime Fix: API /api/public/site ReferenceError)
 
 ### Fix
