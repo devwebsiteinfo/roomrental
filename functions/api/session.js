@@ -12,7 +12,7 @@ import { validateUUID, dbError } from '../lib/supabase.js';
 /**
  * POST /api/session - Login with email and password
  */
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
     if (!configured(env)) return json({ error: 'Server not configured' }, 500);
 
     try {
@@ -111,7 +111,7 @@ export async function onRequestPost({ request, env }) {
 /**
  * GET /api/session - Get current session
  */
-export async function onRequestGet({ request, env }) {
+async function handleGet({ request, env }) {
     if (!configured(env)) return json({ error: 'Server not configured' }, 500);
 
     try {
@@ -191,7 +191,7 @@ export async function onRequestGet({ request, env }) {
 /**
  * DELETE /api/session - Logout
  */
-export async function onRequestDelete({ request, env }) {
+async function handleDelete({ request, env }) {
     if (!configured(env)) return json({ error: 'Server not configured' }, 500);
 
     try {
@@ -215,4 +215,20 @@ export async function onRequestDelete({ request, env }) {
         console.error('Logout error:', error);
         return json({ error: 'Logout failed' }, 500);
     }
+}
+
+/**
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
+ */
+export async function onRequest({ request, env, params }) {
+    if (request.method === 'POST') {
+        return handlePost({ request, env, params });
+    }
+    if (request.method === 'GET') {
+        return handleGet({ request, env, params });
+    }
+    if (request.method === 'DELETE') {
+        return handleDelete({ request, env, params });
+    }
+    return json({ error: 'Method not allowed' }, 405);
 }

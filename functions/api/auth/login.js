@@ -7,7 +7,11 @@ import { configured, makeCookie, clearCookie, authCall, json } from '../../lib/s
 import { createClient } from '../../lib/supabase.js';
 import { getUserContext } from '../../lib/rbac.js';
 
-export async function onRequestPost({ request, env }) {
+/**
+ * POST /api/auth/login
+ * Login with email/password, set AES-GCM encrypted HttpOnly session cookie
+ */
+async function handlePost({ request, env }) {
     if (!configured(env)) return json({ error: 'Server not configured' }, 500);
 
     try {
@@ -57,4 +61,14 @@ export async function onRequestPost({ request, env }) {
         console.error('Login error:', error);
         return json({ error: 'Login failed' }, 500);
     }
+}
+
+/**
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
+ */
+export async function onRequest({ request, env, params }) {
+    if (request.method === 'POST') {
+        return handlePost({ request, env, params });
+    }
+    return json({ error: 'Method not allowed' }, 405);
 }

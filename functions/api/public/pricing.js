@@ -12,7 +12,7 @@ import { json } from '../../lib/session.js';
  * POST /api/public/pricing
  * Calculate detailed pricing breakdown for a booking
  */
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
     try {
         const body = await request.json();
         const supabase = createClient(env);
@@ -135,4 +135,14 @@ export async function onRequestPost({ request, env }) {
     } catch (e) {
         return json({ error: e.message }, e.status || 500);
     }
+}
+
+/**
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
+ */
+export async function onRequest({ request, env, params }) {
+    if (request.method === 'POST') {
+        return handlePost({ request, env, params });
+    }
+    return json({ error: 'Method not allowed' }, 405);
 }

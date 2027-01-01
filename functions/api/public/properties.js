@@ -210,24 +210,25 @@ async function handleGetRoomTypes({ request, env, params }) {
 }
 
 /**
- * GET /api/public/properties - List properties
- * GET /api/public/properties/:slug - Get property details
- * GET /api/public/properties/:propertyId/room-types - Get room types
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
  */
-export async function onRequestGet({ request, env, params }) {
-    const url = new URL(request.url);
-    const path = url.pathname.replace('/api/public/properties', '');
+export async function onRequest({ request, env, params }) {
+    if (request.method === 'GET') {
+        const url = new URL(request.url);
+        const path = url.pathname.replace('/api/public/properties', '');
 
-    if (!params.slug && !params.propertyId) {
-        return handleListProperties({ request, env });
+        if (!params.slug && !params.propertyId) {
+            return handleListProperties({ request, env });
+        }
+        if (params.slug) {
+            return handleGetProperty({ request, env, params });
+        }
+        if (params.propertyId && path === '/room-types') {
+            return handleGetRoomTypes({ request, env, params });
+        }
+        return json({ error: 'Not found' }, 404);
     }
-    if (params.slug) {
-        return handleGetProperty({ request, env, params });
-    }
-    if (params.propertyId && path === '/room-types') {
-        return handleGetRoomTypes({ request, env, params });
-    }
-    return json({ error: 'Not found' }, 404);
+    return json({ error: 'Method not allowed' }, 405);
 }
 
 function getDefaultBranding() {

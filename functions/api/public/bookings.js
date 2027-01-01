@@ -333,27 +333,10 @@ async function handleCreateBooking({ request, env, params }) {
 }
 
 /**
- * POST /api/public/bookings/holds - Create a room hold
- * POST /api/public/bookings - Create booking from hold or direct booking
- */
-export async function onRequestPost({ request, env, params }) {
-    const url = new URL(request.url);
-    const path = url.pathname.replace('/api/public/bookings', '');
-
-    if (path === '/holds') {
-        return handleCreateHold({ request, env, params });
-    }
-    if (path === '/' || path === '') {
-        return handleCreateBooking({ request, env, params });
-    }
-    return json({ error: 'Not found' }, 404);
-}
-
-/**
  * GET /api/public/bookings/:reference
  * Get booking by reference with email verification
  */
-export async function onRequestGet({ request, env, params }) {
+async function handleGetBooking({ request, env, params }) {
     try {
         const supabase = createClient(env);
         const reference = params.reference;
@@ -419,4 +402,27 @@ export async function onRequestGet({ request, env, params }) {
     } catch (e) {
         return json({ error: e.message }, e.status || 500);
     }
+}
+
+/**
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
+ */
+export async function onRequest({ request, env, params }) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace('/api/public/bookings', '');
+
+    if (request.method === 'GET' && params.reference) {
+        return handleGetBooking({ request, env, params });
+    }
+    if (request.method === 'POST') {
+        const path = url.pathname.replace('/api/public/bookings', '');
+        if (path === '/holds') {
+            return handleCreateHold({ request, env, params });
+        }
+        if (path === '/' || path === '') {
+            return handleCreateBooking({ request, env, params });
+        }
+        return json({ error: 'Not found' }, 404);
+    }
+    return json({ error: 'Method not allowed' }, 405);
 }

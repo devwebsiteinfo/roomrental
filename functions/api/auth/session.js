@@ -7,7 +7,11 @@ import { configured, loadSession, json } from '../../lib/session.js';
 import { createClient } from '../../lib/supabase.js';
 import { getUserContext } from '../../lib/rbac.js';
 
-export async function onRequestGet({ request, env }) {
+/**
+ * GET /api/auth/session
+ * Get current session/user context
+ */
+async function handleGet({ request, env }) {
     if (!configured(env)) return json({ error: 'Server not configured' }, 500);
 
     try {
@@ -38,4 +42,14 @@ export async function onRequestGet({ request, env }) {
         console.error('Session check error:', error);
         return json({ authenticated: false });
     }
+}
+
+/**
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
+ */
+export async function onRequest({ request, env, params }) {
+    if (request.method === 'GET') {
+        return handleGet({ request, env, params });
+    }
+    return json({ error: 'Method not allowed' }, 405);
 }

@@ -4,8 +4,14 @@
  */
 
 import { configured, clearCookie, json } from '../../lib/session.js';
+import { loadSession } from '../../lib/session.js';
+import { createClient } from '../../lib/supabase.js';
 
-export async function onRequestPost({ request, env }) {
+/**
+ * POST /api/auth/logout
+ * Clear session cookie
+ */
+async function handlePost({ request, env }) {
     if (!configured(env)) return json({ error: 'Server not configured' }, 500);
 
     try {
@@ -31,6 +37,12 @@ export async function onRequestPost({ request, env }) {
     }
 }
 
-// Import at top level for reuse
-import { loadSession } from '../../lib/session.js';
-import { createClient } from '../../lib/supabase.js';
+/**
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
+ */
+export async function onRequest({ request, env, params }) {
+    if (request.method === 'POST') {
+        return handlePost({ request, env, params });
+    }
+    return json({ error: 'Method not allowed' }, 405);
+}

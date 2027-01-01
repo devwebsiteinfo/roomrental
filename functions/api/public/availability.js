@@ -13,7 +13,7 @@ import { validateDate, validatePositiveInt } from '../../lib/validation.js';
  * POST /api/public/availability
  * Search room availability for a property
  */
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
     try {
         const body = await request.json();
         const supabase = createClient(env);
@@ -119,6 +119,19 @@ export async function onRequestPost({ request, env }) {
  * GET /api/public/availability
  * Get availability for a property (simplified - redirect to POST)
  */
-export async function onRequestGet({ request, env }) {
+async function handleGet({ request, env }) {
     return json({ error: 'Use POST for availability search' }, 405);
+}
+
+/**
+ * Generic onRequest handler - single export to avoid bundler bug with method-specific exports
+ */
+export async function onRequest({ request, env, params }) {
+    if (request.method === 'GET') {
+        return handleGet({ request, env, params });
+    }
+    if (request.method === 'POST') {
+        return handlePost({ request, env, params });
+    }
+    return json({ error: 'Method not allowed' }, 405);
 }
