@@ -417,3 +417,4 @@ export async function onRequestGet({ request, env, params }) {
     } catch (e) {
         return json({ error: e.message }, e.status || 500);
     }
+}
