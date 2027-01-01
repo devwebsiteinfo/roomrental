@@ -1,0 +1,959 @@
+---
+layout: layouts/admin
+permalink: /admin/staff/index.html
+title: Staff Management
+description: Manage staff members
+---
+
+{% include 'components/admin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/admin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Staff Management</h1>
+                    <p class="page-subtitle mb-0">Manage staff members and their roles</p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createStaffModal">
+                    <i class="bi bi-plus-circle me-1"></i> Invite Staff
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">Role</label>
+                            <select class="form-select" id="staffRoleFilter">
+                                <option value="">All Roles</option>
+                                <option value="owner">Owner</option>
+                                <option value="admin">Admin</option>
+                                <option value="clerk">Clerk</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="staffStatusFilter">
+                                <option value="">All Status</option>
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="staffSearch" placeholder="Search by name or email...">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-secondary w-100" id="clearStaffFilters">
+                                <i class="bi bi-x-circle me-1"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Table -->
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="staffTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                        Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <nav aria-label="Pagination">
+                            <ul class="pagination justify-content-center mb-0" id="staffPagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Create Staff Modal -->
+<div class="modal fade" id="createStaffModal" tabindex="-1" aria-labelledby="createStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createStaffModalLabel"><i class="bi bi-plus-circle me-2"></i>Invite New Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createStaffForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="email" required placeholder="staff@hotel.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="full_name" required placeholder="John Doe">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role <span class="text-danger">*</span></label>
+                            <select class="form-select" name="role" required id="crStaffRole">
+                                <option value="admin">Admin</option>
+                                <option value="clerk">Clerk</option>
+                                <option value="owner">Owner</option>
+                            </select>
+                            <div class="form-text" id="ownerRoleNotice" class="d-none">Only owners can create other owners</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" placeholder="Auto-generated if left blank">
+                            <div class="form-text">Leave blank to auto-generate a secure password</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Send Invitation Email</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="send_invite" id="crSendInvite" checked>
+                                <label class="form-check-label" for="crSendInvite">Send invitation email</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-1"></i> Invite Staff
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal fade" id="editStaffModal" tabindex="-1" aria-labelledby="editStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editStaffModalLabel"><i class="bi bi-pencil me-2"></i>Edit Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editStaffForm">
+                <input type="hidden" name="id" id="editStaffId">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="full_name" id="editFullName">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" id="editEmail" readonly>
+                            <div class="form-text">Email cannot be changed</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role</label>
+                            <select class="form-select" name="role" id="editRole">
+                                <option value="owner">Owner</option>
+                                <option value="admin">Admin</option>
+                                <option value="clerk">Clerk</option>
+                            </select>
+                            <div class="form-text text-danger" id="ownerRoleNotice" class="d-none">Only owners can assign or change owner role</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="editIsActive">
+                                <label class="form-check-label" for="editIsActive">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, formatNumber, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, hasTenantAdminAccess, onAuthChange, isSuperadmin } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let currentPage = 1;
+const pageSize = 20;
+
+// Load staff page
+async function loadStaffPage() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        await loadStaff(1);
+    } catch (error) {
+        console.error('Load staff page error:', error);
+        showError('Error', 'Failed to load staff page');
+    }
+}
+
+async function loadStaff(page = 1) {
+    currentPage = page;
+    const role = document.getElementById('staffRoleFilter')?.value || '';
+    const status = document.getElementById('staffStatusFilter')?.value || '';
+    const search = document.getElementById('staffSearch')?.value || '';
+
+    try {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: pageSize.toString()
+        });
+        if (role) params.append('role', role);
+        if (status) params.append('status', status);
+        if (search) params.append('search', search);
+
+        const data = await api.tenant.getStaff(params);
+
+        renderStaffTable(data.staff || []);
+        renderPagination(data.pagination);
+    } catch (error) {
+        console.error('Load staff error:', error);
+        if (error.message?.includes('FEATURE_NOT_AVAILABLE') || error.message?.includes('entitlement')) {
+            showError('Error', 'Staff management feature not available on your plan');
+        } else {
+            showError('Error', 'Failed to load staff');
+        }
+    }
+}
+
+function renderStaffTable(staff) {
+    const tbody = document.querySelector('#staffTable tbody');
+    if (!tbody) return;
+
+    if (!staff || staff.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No staff members found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = staff.map(s => `
+        <tr data-id="${esc(s.id)}">
+            <td>${esc(s.profiles?.full_name || s.auth_users?.email || '—')}</td>
+            <td>${esc(s.auth_users?.email || '—')}</td>
+            <td>
+                <span class="badge ${getRoleBadgeClass(s.role)}">
+                    ${esc(s.role)}
+                </span>
+            </td>
+            <td>
+                <span class="badge ${s.is_active ? 'bg-success' : 'bg-secondary'}">
+                    ${s.is_active ? 'Active' : 'Inactive'}
+                </span>
+            </td>
+            <td>${formatDate(s.created_at)}</td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-action="view" data-id="${esc(s.id)}" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" data-action="edit" data-id="${esc(s.id)}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    ${s.role !== 'owner' ? `
+                        <button class="btn btn-outline-danger" data-action="delete" data-id="${esc(s.id)}" title="Remove">
+                            <i class="bi bi-person-x"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function getRoleBadgeClass(role) {
+    switch (role) {
+        case 'owner': return 'bg-danger';
+        case 'admin': return 'bg-primary';
+        case 'clerk': return 'bg-success';
+        default: return 'bg-secondary';
+    }
+}
+
+function renderPagination(pagination) {
+    const container = document.getElementById('staffPagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    container.innerHTML = html;
+}
+
+// Modals
+let createModal = null;
+let editModal = null;
+
+function openCreateModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createStaffModal'));
+    document.getElementById('createStaffForm').reset();
+    updateOwnerRoleVisibility();
+    createModal.show();
+}
+
+function updateCreateModalRoleOptions() {
+    const roleSelect = document.getElementById('crStaffRole');
+    const notice = document.getElementById('ownerRoleNotice');
+
+    // Get current user role to determine available roles
+    const userRole = authState?.role || '';
+    const isSuperadmin = authState?.role === 'superadmin';
+
+    // Clear and rebuild options based on user role
+    const options = [];
+    if (isSuperadmin || userRole === 'owner') {
+        options.push({ value: 'owner', label: 'Owner' });
+    }
+    if (isSuperadmin || userRole === 'owner' || userRole === 'admin') {
+        options.push({ value: 'admin', label: 'Admin' });
+    }
+    options.push({ value: 'clerk', label: 'Clerk' });
+
+    roleSelect.innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+
+    // Show notice if owner role is available
+    if (notice) {
+        notice.classList.toggle('d-none', !options.some(o => o.value === 'owner'));
+    }
+}
+
+function openCreateModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createStaffModal'));
+    document.getElementById('createStaffForm').reset();
+    updateCreateModalRoleOptions();
+    createModal.show();
+}
+
+async function openEditModal(staffId) {
+    if (!editModal) editModal = new bootstrap.Modal(document.getElementById('editStaffModal'));
+
+    try {
+        const data = await api.tenant.getStaff(staffId);
+        const staff = data.staff;
+
+        if (!staff) throw new Error('Staff member not found');
+
+        document.getElementById('editStaffId').value = staff.id;
+        document.getElementById('editFullName').value = staff.profiles?.full_name || '';
+        document.getElementById('editEmail').value = staff.auth_users?.email || '';
+        document.getElementById('editRole').value = staff.role || 'clerk';
+        document.getElementById('editIsActive').checked = staff.is_active || false;
+
+        editModal.show();
+    } catch (error) {
+        console.error('Load staff error:', error);
+        showError('Error', 'Failed to load staff member');
+    }
+}
+
+async function handleCreate(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'send_invite') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    // Validate required fields
+    if (!data.email || !data.role) {
+        showError('Error', 'Email and role are required');
+        return;
+    }
+
+    // Validate email format
+    if (!data.email.includes('@')) {
+        showError('Error', 'Invalid email format');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Inviting...';
+
+    try {
+        const result = await api.tenant.createStaff(data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createStaffModal'))?.hide();
+            showSuccess('Success', 'Staff member invited successfully');
+            if (result.temporary_password) {
+                showSuccess('Info', `Temporary password: ${result.temporary_password}`);
+            }
+            await loadStaff(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to invite staff');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleEdit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+    const id = document.getElementById('editStaffId').value;
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'is_active') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    if (Object.keys(data).length === 0) {
+        showError('Error', 'No changes to save');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateStaff(document.getElementById('editStaffId').value, data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editStaffModal'))?.hide();
+            showSuccess('Success', 'Staff member updated successfully');
+            await loadStaff(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to update staff member');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleDelete(staffId) {
+    // Check if current user is trying to delete themselves
+    const currentUser = await api.auth.getSession();
+    if (currentUser?.session?.user?.id) {
+        // We'd need to check if the staff being deleted is the current user
+        // This would require an additional API call or storing current user ID
+    }
+
+    if (!confirm('Are you sure you want to deactivate this staff member?')) return;
+
+    try {
+        const result = await api.tenant.removeStaff(staffId);
+        if (result.ok) {
+            showSuccess('Success', 'Staff member deactivated successfully');
+            await loadStaff(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to deactivate staff member');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadStaffPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadStaffPage();
+    }
+
+    // Filters
+    document.getElementById('staffRoleFilter')?.addEventListener('change', () => loadStaff(1));
+    document.getElementById('staffStatusFilter')?.addEventListener('change', () => loadStaff(1));
+
+    let searchTimeout;
+    document.getElementById('staffSearch')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadStaff(1), 300);
+    });
+
+    document.getElementById('clearStaffFilters')?.addEventListener('click', () => {
+        document.getElementById('staffRoleFilter').value = '';
+        document.getElementById('staffStatusFilter').value = '';
+        document.getElementById('staffSearch').value = '';
+        loadStaff(1);
+    });
+
+    // Pagination
+    document.getElementById('staffPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPage = page;
+                loadStaff(currentPage);
+            }
+        }
+    });
+
+    // Forms
+    document.getElementById('createStaffForm')?.addEventListener('submit', handleCreate);
+    document.getElementById('editStaffForm')?.addEventListener('submit', handleEdit);
+
+    // Modals
+    document.getElementById('createStaffModal')?.addEventListener('show.bs.modal', () => {
+        document.getElementById('createStaffForm').reset();
+        updateCreateModalRoleOptions();
+    });
+
+    // Table actions
+    document.getElementById('staffTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const staffId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'edit') openEditModal(staffId);
+        else if (action === 'delete') handleDelete(staffId);
+    });
+
+    // Role select change - update owner role notice
+    document.getElementById('crStaffRole')?.addEventListener('change', updateCreateModalRoleOptions);
+    document.getElementById('editRole')?.addEventListener('change', () => {
+        const notice = document.getElementById('ownerRoleNotice');
+        const role = document.getElementById('editRole').value;
+        if (notice) {
+            notice.classList.toggle('d-none', role !== 'owner');
+        }
+    });
+});
+
+async function loadStaff(page = 1) {
+    currentPage = page;
+    const role = document.getElementById('staffRoleFilter')?.value || '';
+    const status = document.getElementById('staffStatusFilter')?.value || '';
+    const search = document.getElementById('staffSearch')?.value || '';
+
+    try {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: pageSize.toString()
+        });
+        if (role) params.append('role', role);
+        if (status) params.append('status', status);
+        if (search) params.append('search', search);
+
+        const data = await api.tenant.getStaff(params);
+
+        renderStaffTable(data.staff || []);
+        renderPagination(data.pagination);
+    } catch (error) {
+        console.error('Load staff error:', error);
+        if (error.message?.includes('FEATURE_NOT_AVAILABLE') || error.message?.includes('entitlement')) {
+            showError('Error', 'Staff management feature not available on your plan');
+        } else {
+            showError('Error', 'Failed to load staff');
+        }
+    }
+}
+
+function renderStaffTable(staff) {
+    const tbody = document.querySelector('#staffTable tbody');
+    if (!tbody) return;
+
+    if (!staff || staff.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No staff members found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = staff.map(s => `
+        <tr data-id="${esc(s.id)}">
+            <td>${esc(s.profiles?.full_name || s.auth_users?.email || '—')}</td>
+            <td>${esc(s.auth_users?.email || '—')}</td>
+            <td>
+                <span class="badge ${getRoleBadgeClass(s.role)}">
+                    ${esc(s.role)}
+                </span>
+            </td>
+            <td>
+                <span class="badge ${s.is_active ? 'bg-success' : 'bg-secondary'}">
+                    ${s.is_active ? 'Active' : 'Inactive'}
+                </span>
+            </td>
+            <td>${formatDate(s.created_at)}</td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-action="view" data-id="${esc(s.id)}" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" data-action="edit" data-id="${esc(s.id)}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    ${s.role !== 'owner' ? `
+                        <button class="btn btn-outline-danger" data-action="delete" data-id="${esc(s.id)}" title="Deactivate">
+                            <i class="bi bi-person-x"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function getRoleBadgeClass(role) {
+    switch (role) {
+        case 'owner': return 'bg-danger';
+        case 'admin': return 'bg-primary';
+        case 'clerk': return 'bg-success';
+        default: return 'bg-secondary';
+    }
+}
+
+function renderPagination(pagination) {
+    const container = document.getElementById('staffPagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    container.innerHTML = html;
+}
+
+// Modals
+let createModal = null;
+let editModal = null;
+
+function openCreateModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createStaffModal'));
+    document.getElementById('createStaffForm').reset();
+    updateCreateModalRoleOptions();
+    createModal.show();
+}
+
+function updateCreateModalRoleOptions() {
+    const roleSelect = document.getElementById('crStaffRole');
+    const notice = document.getElementById('ownerRoleNotice');
+
+    // Get current user role to determine available roles
+    const userRole = authState?.role || '';
+    const isSuperadmin = authState?.isSuperadmin || false;
+
+    // Clear and rebuild options based on user role
+    const options = [];
+    if (isSuperadmin || userRole === 'owner') {
+        options.push({ value: 'owner', label: 'Owner' });
+    }
+    if (isSuperadmin || userRole === 'owner' || userRole === 'admin') {
+        options.push({ value: 'admin', label: 'Admin' });
+    }
+    options.push({ value: 'clerk', label: 'Clerk' });
+
+    roleSelect.innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+
+    // Show notice if owner role is available
+    if (notice) {
+        notice.classList.toggle('d-none', !options.some(o => o.value === 'owner'));
+    }
+}
+
+function openCreateModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createStaffModal'));
+    document.getElementById('createStaffForm').reset();
+    updateCreateModalRoleOptions();
+    createModal.show();
+}
+
+async function openEditModal(staffId) {
+    if (!editModal) editModal = new bootstrap.Modal(document.getElementById('editStaffModal'));
+
+    try {
+        const data = await api.tenant.getStaff(staffId);
+        const staff = data.staff;
+
+        if (!staff) throw new Error('Staff member not found');
+
+        document.getElementById('editStaffId').value = staff.id;
+        document.getElementById('editFullName').value = staff.profiles?.full_name || '';
+        document.getElementById('editEmail').value = staff.auth_users?.email || '';
+        document.getElementById('editRole').value = staff.role || 'clerk';
+        document.getElementById('editIsActive').checked = staff.is_active || false;
+
+        editModal.show();
+    } catch (error) {
+        console.error('Load staff error:', error);
+        showError('Error', 'Failed to load staff member');
+    }
+}
+
+async function handleCreate(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'send_invite') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    // Validate required fields
+    if (!data.email || !data.role) {
+        showError('Error', 'Email and role are required');
+        return;
+    }
+
+    // Validate email format
+    if (!data.email.includes('@')) {
+        showError('Error', 'Invalid email format');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Inviting...';
+
+    try {
+        const result = await api.tenant.createStaff(data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createStaffModal'))?.hide();
+            showSuccess('Success', 'Staff member invited successfully');
+            if (result.temporary_password) {
+                showSuccess('Info', `Temporary password: ${result.temporary_password}`);
+            }
+            await loadStaff(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to invite staff');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleEdit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+    const id = document.getElementById('editStaffId').value;
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'is_active') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    if (Object.keys(data).length === 0) {
+        showError('Error', 'No changes to save');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateStaff(document.getElementById('editStaffId').value, data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editStaffModal'))?.hide();
+            showSuccess('Success', 'Staff member updated successfully');
+            await loadStaff(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to update staff member');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleDelete(staffId) {
+    if (!confirm('Are you sure you want to deactivate this staff member?')) return.
+
+    try {
+        const result = await api.tenant.removeStaff(staffId);
+        if (result.ok) {
+            showSuccess('Success', 'Staff member deactivated successfully');
+            await loadStaff(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to deactivate staff member');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadStaffPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadStaffPage();
+    }
+
+    // Filters
+    document.getElementById('staffRoleFilter')?.addEventListener('change', () => loadStaff(1));
+    document.getElementById('staffStatusFilter')?.addEventListener('change', () => loadStaff(1));
+
+    let searchTimeout;
+    document.getElementById('staffSearch')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadStaff(1), 300);
+    });
+
+    document.getElementById('clearStaffFilters')?.addEventListener('click', () => {
+        document.getElementById('staffRoleFilter').value = '';
+        document.getElementById('staffStatusFilter').value = '';
+        document.getElementById('staffSearch').value = '';
+        loadStaff(1);
+    });
+
+    // Pagination
+    document.getElementById('staffPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPage = page;
+                loadStaff(currentPage);
+            }
+        }
+    });
+
+    // Forms
+    document.getElementById('createStaffForm')?.addEventListener('submit', handleCreate);
+    document.getElementById('editStaffForm')?.addEventListener('submit', handleEdit);
+
+    // Modals
+    document.getElementById('createStaffModal')?.addEventListener('show.bs.modal', () => {
+        document.getElementById('createStaffForm').reset();
+        updateCreateModalRoleOptions();
+    });
+
+    // Table actions
+    document.getElementById('staffTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const staffId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'edit') openEditModal(staffId);
+        else if (action === 'delete') handleDelete(staffId);
+    });
+
+    // Role select change - update owner role notice
+    document.getElementById('crStaffRole')?.addEventListener('change', updateCreateModalRoleOptions);
+    document.getElementById('editRole')?.addEventListener('change', () => {
+        const notice = document.getElementById('ownerRoleNotice');
+        const role = document.getElementById('editRole').value;
+        if (notice) {
+            notice.classList.toggle('d-none', role !== 'owner');
+        }
+    });
+});
+</script>
