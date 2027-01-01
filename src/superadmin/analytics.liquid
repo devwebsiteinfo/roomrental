@@ -268,9 +268,6 @@ async function generateReport() {
         const propertyId = document.getElementById('reportPropertySelector')?.value || null;
         if (propertyId) params.append('property_id', propertyId);
 
-        let data;
-        const endpoint = `/reports/${reportType}`;
-
         const data = await api.superadmin.getStats(params);
 
         currentReportData = data;
