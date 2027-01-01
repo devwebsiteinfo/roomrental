@@ -252,7 +252,7 @@ function renderResults(result) {
     }
 
     container.style.display = 'grid';
-    emptyEl?.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'none';
 
     container.innerHTML = roomTypes.map(roomType => renderRoomCard(roomType)).join('');
 
