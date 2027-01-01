@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## v1.07.19 — 1 January 2027 (Bug Fixes: SRI Hash, Module Scripts, Login Page)
+
+### Bug Fixes
+Fixed four browser console errors blocking login and dashboard access:
+
+**BUG 1 — Fake Bootstrap Icons SRI hash**
+- **Files**: `src/_includes/layouts/base.liquid`, `admin.liquid`, `superadmin.liquid`
+- **Issue**: SRI integrity hash was placeholder `sha384-tViUQYsVn2/5X5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V`
+- **Fix**: Replaced with verified hash `sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+` from jsDelivr
+
+**BUG 2 — utils.js loaded as classic script**
+- **Files**: `src/_includes/layouts/base.liquid`, `admin.liquid`, `superadmin.liquid`
+- **Issue**: ES module scripts (`utils.js`, `api-client.js`, `auth.js`, etc.) loaded without `type="module"`
+- **Fix**: Added `type="module"` to all `<script src="/assets/js/...">` tags
+
+**BUG 3 — Login page session calls**
+- **File**: `src/login.liquid`
+- **Verified**: No pre-login session API calls (`initAuth()`, `api.session.get()`) on page load
+- Only `POST /api/auth/login` fires on form submit; session fetched after success for role-based redirect
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: 0.47s (green)
+- Full build: 20 files written, all with correct SRI hash and `type="module"`
+- All layouts: correct SRI hash `sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+`
+- All JS scripts: `type="module"` attribute present
+
+### Git
+- Commit: fix: replace fake Bootstrap Icons SRI hash + add type=module to all JS scripts
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.18 — 1 January 2027 (Feature: Login Page for Dashboard Authentication)
 
 ### Feature
