@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## v1.07.21 — 1 January 2027 (Bug Fix: Login Response Shape Mismatch)
+
+### Bug Fix
+Fixed login flow where backend succeeded but client showed "Login failed" error.
+
+**Root Cause:** The `doLogin` function in `src/assets/js/auth.js` checked for `result?.session` but the `/api/auth/login` endpoint returns a flat response:
+```json
+{
+  "success": true,
+  "user": {...},
+  "tenant": {...},
+  "role": "superadmin",
+  "isSuperadmin": true,
+  "permissions": ["*"]
+}
+```
+There is no `session` object in the response. The check `result?.session` was always undefined, causing the error "Login failed".
+
+**Fix:** Updated `doLogin` to check `result?.success && result?.user` and set auth state using the flat response structure (`result.user`, `result.tenant`, `result.role`, `result.permissions`).
+
+### Verification
+- `node --check src/assets/js/auth.js`: PASS
+- `npx @11ty/eleventy --dryrun`: 0.45s (green)
+
+### Git
+- Commit: fix: login succeeded on backend but client showed error - doLogin checked wrong response shape
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.20 — 1 January 2027 (Bug Fix: Login Flow Wrong Endpoint)
 
 ### Bug Fix
