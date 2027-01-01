@@ -3,10 +3,11 @@
  * GET /api/tenant/dashboard - Aggregated stats for tenant admin home
  */
 
-import { json, dbError, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { loadSessionRequest } from '../../../lib/session.js';
-import { checkTenantCanWrite } from '../../../lib/entitlements.js';
+import { dbError, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
+import { checkTenantCanWrite } from '../../lib/entitlements.js';
 
 async function handleGet({ request, env, userContext }) {
     const supabase = createClient(env);

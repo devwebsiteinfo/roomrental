@@ -8,9 +8,10 @@
  * GET /api/clerk/availability - Availability for dates
  */
 
-import { json, dbError, createClient, validateUUID } from '../../../lib/supabase.js';
-import { withGuard, requireClerkReadOnly, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, createClient, validateUUID } from '../../lib/supabase.js';
+
+import { withGuard, requireClerkReadOnly, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 async function handleGetBookings({ request, env, userContext }) {
     const supabase = createClient(env);

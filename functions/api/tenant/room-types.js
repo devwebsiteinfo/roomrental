@@ -4,11 +4,12 @@
  * GET/PATCH/DELETE /api/tenant/room-types/:id
  */
 
-import { json, dbError, validateUUID, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { validateUrl, validateImageUrls, validatePositiveInt, validatePositiveNum, validateEnum, validateBedConfiguration, validateJsonObject, sanitizeString, dbError as dbErr } from '../../../lib/validation.js';
-import { checkNumericLimit, checkTenantCanWrite, getEffectiveMaxRooms } from '../../../lib/entitlements.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, validateUUID, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { validateUrl, validateImageUrls, validatePositiveInt, validatePositiveNum, validateEnum, validateBedConfiguration, validateJsonObject, sanitizeString } from '../../lib/validation.js';
+import { checkNumericLimit, checkTenantCanWrite, getEffectiveMaxRooms } from '../../lib/entitlements.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 const ALLOWED_BED_CONFIGS = ['1 King', '1 Queen', '2 Twin', '2 Double', '1 King + 1 Sofa Bed', '1 Queen + 1 Sofa Bed', '2 Single', 'Bunk Beds', 'Other'];
 

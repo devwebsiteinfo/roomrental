@@ -3,8 +3,10 @@
  * POST /api/public/pricing - Calculate pricing for a booking
  */
 
-import { json, dbError, createClient } from '../../../lib/supabase.js';
-import { validateDate, validatePositiveInt } from '../../../lib/validation.js';
+import { dbError, createClient } from '../../lib/supabase.js';
+
+import { validateDate, validatePositiveInt } from '../../lib/validation.js';
+import { json } from '../../lib/session.js';
 
 /**
  * POST /api/public/pricing

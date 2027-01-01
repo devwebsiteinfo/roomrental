@@ -4,10 +4,11 @@
  * GET/PATCH/DELETE /api/tenant/content/:key - Get/update/delete content block
  */
 
-import { json, dbError, validateUUID, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { sanitizeHtml } from '../../../lib/sanitize.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, validateUUID, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { sanitizeHtml } from '../../lib/sanitize.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 const CONTENT_TYPES = ['html', 'markdown', 'plain'];
 const LOCALES = ['en', 'hi', 'es', 'fr'];

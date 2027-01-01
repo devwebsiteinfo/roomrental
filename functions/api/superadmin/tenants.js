@@ -4,8 +4,11 @@
  * GET/PATCH/DELETE /api/superadmin/tenants/:id - Get/update/delete tenant
  */
 
-import { json, dbError, validateUUID } from '../../../lib/supabase.js';
-import { withGuard, requireSuperadmin, getUserContext, createClient } from '../../../lib/rbac.js';
+import { dbError, validateUUID } from '../../lib/supabase.js';
+
+import { withGuard, requireSuperadmin, getUserContext } from '../../lib/rbac.js';
+import { createClient } from '../../lib/supabase.js';
+import { json } from '../../lib/session.js';
 
 /**
  * GET /api/superadmin/tenants

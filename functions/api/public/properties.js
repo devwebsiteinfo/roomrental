@@ -6,8 +6,10 @@
  * No authentication required - tenant detected from subdomain/slug
  */
 
-import { json, dbError, createClient } from '../../../lib/supabase.js';
-import { sanitizeHtml } from '../../../lib/sanitize.js';
+import { dbError, createClient } from '../../lib/supabase.js';
+
+import { sanitizeHtml } from '../../lib/sanitize.js';
+import { json } from '../../lib/session.js';
 
 /**
  * Extract tenant slug from hostname

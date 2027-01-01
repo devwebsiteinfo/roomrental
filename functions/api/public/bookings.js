@@ -5,9 +5,11 @@
  * GET /api/public/bookings/:reference - Get booking by reference (with email verification)
  */
 
-import { json, dbError } from '../../../lib/session.js';
-import { createClient } from '../../../lib/supabase.js';
-import { validateDate, validatePositiveInt, validateEmail, validatePhone, sanitizeString, validateDate as validateDateVal } from '../../../lib/validation.js';
+import { json } from '../../lib/session.js';
+import { dbError } from '../../lib/supabase.js';
+import { createClient } from '../../lib/supabase.js';
+import { validateDate, validatePositiveInt, validateEmail, sanitizeString } from '../../lib/validation.js';
+import { validateDate as validateDateVal } from '../../lib/validation.js';
 
 /**
  * POST /api/public/bookings/holds

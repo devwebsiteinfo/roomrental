@@ -6,10 +6,11 @@
  * Requires feat_reporting entitlement
  */
 
-import { json, dbError, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { resolveEntitlement } from '../../../lib/entitlements.js';
-import { validateDate } from '../../../lib/validation.js';
+import { dbError, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { resolveEntitlement } from '../../lib/entitlements.js';
+import { validateDate } from '../../lib/validation.js';
 
 /**
  * Check if tenant has reporting feature enabled
@@ -502,4 +503,4 @@ export async function onRequest({ request, env, params }) {
 }
 
 // Import at the end to avoid circular dependency issues
-import { loadSessionRequest } from '../../../lib/session.js';
+import { loadSessionRequest, json } from '../../lib/session.js';

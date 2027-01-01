@@ -3,9 +3,10 @@
  * GET /api/clerk/dashboard - Aggregated stats for clerk read-only dashboard
  */
 
-import { json, dbError, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireClerkReadOnly, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireClerkReadOnly, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 async function handleGet({ request, env, userContext }) {
     const supabase = createClient(env);

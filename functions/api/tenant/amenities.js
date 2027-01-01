@@ -6,11 +6,12 @@
  * POST/DELETE /api/tenant/room-types/:roomTypeId/amenities
  */
 
-import { json, dbError, validateUUID, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { validateEnum, sanitizeString, dbError as dbErr } from '../../../lib/validation.js';
-import { checkTenantCanWrite } from '../../../lib/entitlements.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, validateUUID, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { validateEnum, sanitizeString } from '../../lib/validation.js';
+import { checkTenantCanWrite } from '../../lib/entitlements.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 const AMENITY_CATEGORY_STATUSES = ['active', 'inactive'];
 const AMENITY_STATUSES = ['active', 'inactive'];

@@ -8,11 +8,12 @@
  * POST /api/tenant/bookings/:id/cancel - Cancel booking
  */
 
-import { json, dbError, validateUUID, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { validateEnum, validateDate, sanitizeString, dbError as dbErr } from '../../../lib/validation.js';
-import { checkTenantCanWrite } from '../../../lib/entitlements.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, validateUUID, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { validateEnum, validateDate, sanitizeString } from '../../lib/validation.js';
+import { checkTenantCanWrite } from '../../lib/entitlements.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 const BOOKING_STATUSES = ['inquiry', 'hold', 'pending', 'confirmed', 'cancelled', 'no_show', 'checked_in', 'checked_out'];
 const VALID_TRANSITIONS = {

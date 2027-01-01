@@ -6,9 +6,11 @@
  * POST /api/superadmin/features/override - Set tenant feature override
  */
 
-import { json, dbError, validateUUID } from '../../../lib/supabase.js';
-import { withGuard, requireSuperadmin, createClient } from '../../../lib/rbac.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, validateUUID } from '../../lib/supabase.js';
+
+import { withGuard, requireSuperadmin } from '../../lib/rbac.js';
+import { createClient } from '../../lib/supabase.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 async function handleGet({ request, env }) {
     const supabase = createClient(env);

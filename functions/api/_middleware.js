@@ -9,6 +9,7 @@
 
 import { configured, loadSession, json } from '../lib/session.js';
 import { createClient } from '../lib/supabase.js';
+import { json } from '../../lib/session.js';
 
 // Cache for tenant lookups
 const tenantCache = new Map();

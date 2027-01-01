@@ -4,11 +4,12 @@
  * GET/PATCH/DELETE /api/tenant/rooms/:id
  */
 
-import { json, dbError, validateUUID, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { validateEnum, validatePositiveInt, sanitizeString, dbError as dbErr } from '../../../lib/validation.js';
-import { checkNumericLimit, checkTenantCanWrite, getEffectiveMaxRooms } from '../../../lib/entitlements.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, validateUUID, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { validateEnum, validatePositiveInt, sanitizeString } from '../../lib/validation.js';
+import { checkNumericLimit, checkTenantCanWrite, getEffectiveMaxRooms } from '../../lib/entitlements.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 const ROOM_STATUSES = ['available', 'maintenance', 'blocked', 'unavailable'];
 

@@ -4,9 +4,10 @@
  * GET /api/public/availability - Get availability for property
  */
 
-import { json, dbError } from '../../../lib/session.js';
-import { createClient } from '../../../lib/supabase.js';
-import { validateDate, validatePositiveInt } from '../../../lib/validation.js';
+import { json } from '../../lib/session.js';
+import { dbError } from '../../lib/supabase.js';
+import { createClient } from '../../lib/supabase.js';
+import { validateDate, validatePositiveInt } from '../../lib/validation.js';
 
 /**
  * POST /api/public/availability

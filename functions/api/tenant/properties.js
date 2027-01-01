@@ -4,11 +4,12 @@
  * GET/PATCH/DELETE /api/tenant/properties/:id
  */
 
-import { json, dbError, validateUUID, createClient } from '../../../lib/supabase.js';
-import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../../lib/rbac.js';
-import { validateSlug, validatePropertyType, validatePropertyStatus, validateUrl, validateJsonObject, validateImageUrls, validatePositiveInt, generateSlug, validatePrice, validateLatitude, validateLongitude, validateTime, validatePolicies, sanitizeString, dbError as dbErr } from '../../../lib/validation.js';
-import { checkNumericLimit, checkTenantCanWrite, getEffectiveMaxProperties } from '../../../lib/entitlements.js';
-import { loadSessionRequest } from '../../../lib/session.js';
+import { dbError, validateUUID, createClient } from '../../lib/supabase.js';
+
+import { withGuard, requireTenantAdmin, requireTenantActive, getUserContext, getTenantId } from '../../lib/rbac.js';
+import { validateSlug, validatePropertyType, validatePropertyStatus, validateUrl, validateJsonObject, validateImageUrls, validatePositiveInt, generateSlug, validatePrice, validateLatitude, validateLongitude, validateTime, validatePolicies, sanitizeString } from '../../lib/validation.js';
+import { checkNumericLimit, checkTenantCanWrite, getEffectiveMaxProperties } from '../../lib/entitlements.js';
+import { loadSessionRequest, json } from '../../lib/session.js';
 
 /**
  * GET /api/tenant/properties
