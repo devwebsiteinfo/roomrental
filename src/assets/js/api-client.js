@@ -135,7 +135,7 @@ export async function getSession() {
  * @returns {Promise<Object>} Login response
  */
 export async function login(email, password, remember = false) {
-    return apiRequest('/session', {
+    return apiRequest('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password, remember })
     });
