@@ -1,0 +1,1122 @@
+---
+layout: layouts/admin
+permalink: /admin/branding/index.html
+title: Branding Settings
+description: Configure brand identity
+---
+
+{% include 'components/admin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/admin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Branding Settings</h1>
+                    <p class="page-subtitle mb-0">Configure your brand identity</p>
+                </div>
+            </div>
+
+            <!-- Branding Scope Selector -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">Branding Scope</label>
+                            <select class="form-select" id="brandingScope">
+                                <option value="tenant">Tenant (Global)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property</label>
+                            <select class="form-select" id="propertySelector">
+                                <option value="">Select a property...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-eye me-2"></i>Live Preview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Primary Color</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="color-swatch" id="previewPrimary" style="width: 60px; height: 40px; border-radius: 4px; border: 1px solid #dee2e6;"></div>
+                                <code id="previewPrimaryCode">#2563eb</code>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Secondary Color</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="color-swatch" id="previewSecondary" style="width: 60px; height: 40px; border-radius: 4px; border: 1px solid #dee2e6;"></div>
+                                <code id="previewSecondaryCode">#1e40af</code>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Accent Color</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="color-swatch" id="previewAccent" style="width: 60px; height: 40px; border-radius: 4px; border: 1px solid #dee2e6;"></div>
+                                <code id="previewAccentCode">#f59e0b</code>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Font Family</label>
+                            <code id="previewFontFamily">Inter</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branding Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-palette me-2"></i>Brand Identity</h5>
+                </div>
+                <div class="card-body">
+                    <form id="brandingForm">
+                        <input type="hidden" name="scope" id="brandingScopeInput" value="tenant">
+                        <input type="hidden" name="property_id" id="brandingPropertyId" value="">
+
+                        <div class="row g-3">
+                            <!-- Logo & Favicon -->
+                            <div class="col-md-6">
+                                <label class="form-label">Logo URL</label>
+                                <input type="url" class="form-control" name="logo_url" id="logoUrl" placeholder="https://example.com/logo.svg">
+                                <div class="form-text">SVG or PNG. Recommended: 200x60px.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Favicon URL</label>
+                                <input type="url" class="form-control" name="favicon_url" id="faviconUrl" placeholder="https://example.com/favicon.ico">
+                                <div class="form-text">ICO or PNG. Recommended: 32x32px.</div>
+                            </div>
+
+                            <!-- Hero Image -->
+                            <div class="col-md-6">
+                                <label class="form-label">Hero Image URL</label>
+                                <input type="url" class="form-control" name="hero_image_url" id="heroImageUrl" placeholder="https://example.com/hero.jpg">
+                                <div class="form-text">Recommended: 1920x600px.</div>
+                            </div>
+
+                            <!-- Colors -->
+                            <div class="col-md-4">
+                                <label class="form-label">Primary Color <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="color" class="form-control form-control-color" name="primary_color" id="primaryColor" value="#2563eb" required>
+                                    <input type="text" class="form-control" id="primaryColorHex" value="#2563eb" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Secondary Color <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="color" class="form-control form-control-color" name="secondary_color" id="secondaryColor" value="#1e40af" required>
+                                    <input type="text" class="form-control" id="secondaryColorHex" value="#1e40af" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Accent Color <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="color" class="form-control form-control-color" name="accent_color" id="accentColor" value="#f59e0b" required>
+                                    <input type="text" class="form-control" id="accentColorHex" value="#f59e0b" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Font Family -->
+                            <div class="col-md-6">
+                                <label class="form-label">Font Family</label>
+                                <input type="text" class="form-control" name="font_family" id="fontFamily" value="Inter" placeholder="Inter, Roboto, Open Sans">
+                                <div class="form-text">Web-safe font or Google Font name.</div>
+                            </div>
+
+                            <!-- Hero Image -->
+                            <div class="col-md-6">
+                                <label class="form-label">Hero Image URL</label>
+                                <input type="url" class="form-control" name="hero_image_url" id="heroImageUrl" placeholder="https://example.com/hero.jpg">
+                                <div class="form-text">Recommended: 1920x600px.</div>
+                            </div>
+
+                            <!-- Footer Text -->
+                            <div class="col-12">
+                                <label class="form-label">Footer Text</label>
+                                <textarea class="form-control" name="footer_text" rows="2" placeholder="Copyright © 2024 Your Hotel. All rights reserved."></textarea>
+                            </div>
+
+                            <!-- Contact Info (JSON) -->
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Info (JSON)</label>
+                                <textarea class="form-control" name="contact_info" rows="4" id="contactInfo" placeholder='{"phone": "+91-9876543210", "email": "info@hotel.com", "address": "123 Main St, City"}'></textarea>
+                                <div class="form-text">Valid JSON object. Example: {"phone": "+91-9876543210", "email": "info@hotel.com", "address": "123 Main St, City"}</div>
+                            </div>
+
+                            <!-- Social Links (JSON) -->
+                            <div class="col-md-6">
+                                <label class="form-label">Social Links (JSON)</label>
+                                <textarea class="form-control" name="social_links" rows="4" id="socialLinks" placeholder='{"facebook": "https://facebook.com/hotel", "instagram": "https://instagram.com/hotel", "twitter": "https://twitter.com/hotel"}'></textarea>
+                                <div class="form-text">Valid JSON object. Example: {"facebook": "https://fb.com/hotel", "instagram": "https://ig.com/hotel"}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Branding
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary ms-2" id="btnResetBranding">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset to Defaults
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Property Branding Section (shown when property selected) -->
+    <div class="card mt-4" id="propertyBrandingSection" style="display: none;">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bi bi-building me-2"></i>Property Branding Override</h5>
+            <span class="badge bg-info" id="propertyBrandingBadge">Property-level branding overrides tenant defaults</span>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small mb-3">Property-level branding overrides tenant-level settings for this specific property.</            <form id="propertyBrandingForm">
+                <input type="hidden" name="scope" value="property">
+                <input type="hidden" name="property_id" id="propertyBrandingPropertyId" value="">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Logo URL</label>
+                        <input type="url" class="form-control" name="logo_url" id="propLogoUrl" placeholder="Override logo for this property">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Favicon URL</label>
+                        <input type="url" class="form-control" name="favicon_url" id="propFaviconUrl" placeholder="Override favicon for this property">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Primary Color</label>
+                        <div class="input-group">
+                            <input type="color" class="form-control form-control-color" name="primary_color" id="propPrimaryColor">
+                            <input type="text" class="form-control" id="propPrimaryColorHex" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Secondary Color</label>
+                        <div class="input-group">
+                            <input type="color" class="form-control form-control-color" name="secondary_color" id="propSecondaryColor">
+                            <input type="text" class="form-control" id="propSecondaryColorHex" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Accent Color</label>
+                        <div class="input-group">
+                            <input type="color" class="form-control form-control-color" name="accent_color" id="propAccentColor">
+                            <input type="text" class="form-control" id="propAccentColorHex" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Font Family</label>
+                        <input type="text" class="form-control" name="font_family" id="propFontFamily" placeholder="Override font">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Hero Image URL</label>
+                        <input type="url" class="form-control" name="hero_image_url" id="propHeroImageUrl" placeholder="Override hero image">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Footer Text</label>
+                        <textarea class="form-control" name="footer_text" rows="2" id="propFooterText"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Contact Info (JSON)</label>
+                        <textarea class="form-control" name="contact_info" rows="3" id="propContactInfo" placeholder='{"phone": "...", "email": "..."}'></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Social Links (JSON)</label>
+                        <textarea class="form-control" name="social_links" rows="3" id="propSocialLinks" placeholder='{"facebook": "...", "instagram": "..."}'></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Save Property Branding
+                </button>
+                <button type="button" class="btn btn-outline-danger ms-2" id="btnClearPropertyBranding">
+                    <i class="bi bi-trash me-1"></i> Clear Override (Use Tenant Defaults)
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let allProperties = [];
+
+// Default branding values
+const DEFAULT_BRANDING = {
+    logo_url: null,
+    favicon_url: null,
+    primary_color: '#2563eb',
+    secondary_color: '#1e40af',
+    accent_color: '#f59e0b',
+    font_family: 'Inter',
+    hero_image_url: null,
+    footer_text: null,
+    contact_info: {},
+    social_links: {}
+};
+
+// Load branding page
+async function loadBrandingPage() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        await Promise.all([
+            loadTenantBranding(),
+            loadProperties()
+        ]);
+    } catch (error) {
+        console.error('Load branding page error:', error);
+        showError('Error', 'Failed to load branding page');
+    }
+}
+
+async function loadTenantBranding() {
+    try {
+        const data = await api.tenant.getBranding();
+        const branding = data.branding || DEFAULT_BRANDING;
+        populateBrandingForm(branding);
+        updateColorPreviews(branding);
+    } catch (error) {
+        console.error('Load tenant branding error:', error);
+        showError('Error', 'Failed to load branding');
+    }
+}
+
+async function loadProperties() {
+    try {
+        const data = await api.tenant.getProperties({ limit: 100 });
+        const allProperties = data.properties || [];
+        const selector = document.getElementById('propertySelector');
+        selector.innerHTML = '<option value="">Select a property...</option>';
+        allProperties.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.slug})`;
+            selector.appendChild(opt);
+        });
+    } catch (error) {
+        console.error('Load properties error:', error);
+    }
+}
+
+function populateBrandingForm(branding) {
+    // Main form
+    document.getElementById('logoUrl').value = branding.logo_url || '';
+    document.getElementById('faviconUrl').value = branding.favicon_url || '';
+    document.getElementById('primaryColor').value = branding.primary_color || '#2563eb';
+    document.getElementById('primaryColorHex').value = branding.primary_color || '#2563eb';
+    document.getElementById('secondaryColor').value = branding.secondary_color || '#1e40af';
+    document.getElementById('secondaryColorHex').value = branding.secondary_color || '#1e40af';
+    document.getElementById('accentColor').value = branding.accent_color || '#f59e0b';
+    document.getElementById('accentColorHex').value = branding.accent_color || '#f59e0b';
+    document.getElementById('fontFamily').value = branding.font_family || 'Inter';
+    document.getElementById('heroImageUrl').value = branding.hero_image_url || '';
+    document.getElementById('footerText').value = branding.footer_text || '';
+    document.getElementById('contactInfo').value = JSON.stringify(branding.contact_info || {}, null, 2);
+    document.getElementById('socialLinks').value = JSON.stringify(branding.social_links || {}, null, 2);
+
+    // Update property branding form too (but don't show unless property selected)
+    document.getElementById('propLogoUrl').value = '';
+    document.getElementById('propFaviconUrl').value = '';
+    document.getElementById('propPrimaryColor').value = '#2563eb';
+    document.getElementById('propPrimaryColorHex').value = '#2563eb';
+    document.getElementById('propSecondaryColor').value = '#1e40af';
+    document.getElementById('propSecondaryColorHex').value = '#1e40af';
+    document.getElementById('propAccentColor').value = '#f59e0b';
+    document.getElementById('propAccentColorHex').value = '#f59e0b';
+    document.getElementById('propFontFamily').value = '';
+    document.getElementById('propHeroImageUrl').value = '';
+    document.getElementById('propFooterText').value = '';
+    document.getElementById('propContactInfo').value = '{}';
+    document.getElementById('propSocialLinks').value = '{}';
+
+    updateColorPreviews({
+        primary_color: branding.primary_color || '#2563eb',
+        secondary_color: branding.secondary_color || '#1e40af',
+        accent_color: branding.accent_color || '#f59e0b',
+        font_family: branding.font_family || 'Inter'
+    });
+}
+
+function updateColorPreviews(branding) {
+    const primary = branding.primary_color || '#2563eb';
+    const secondary = branding.secondary_color || '#1e40af';
+    const accent = branding.accent_color || '#f59e0b';
+    const font = branding.font_family || 'Inter';
+
+    document.getElementById('previewPrimary').style.backgroundColor = primary;
+    document.getElementById('previewPrimaryCode').textContent = primary;
+    document.getElementById('previewSecondary').style.backgroundColor = secondary;
+    document.getElementById('previewSecondaryCode').textContent = secondary;
+    document.getElementById('previewAccent').style.backgroundColor = accent;
+    document.getElementById('previewAccentCode').textContent = accent;
+    document.getElementById('previewFontFamily').textContent = font;
+}
+
+// Color picker sync
+function setupColorSync() {
+    ['primaryColor', 'secondaryColor', 'accentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+                updateLivePreview();
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                    updateLivePreview();
+                }
+            });
+        }
+    });
+
+    // Property color sync
+    ['propPrimaryColor', 'propSecondaryColor', 'propAccentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                }
+            });
+        }
+    });
+}
+
+function updateLivePreview() {
+    const primary = document.getElementById('primaryColor').value;
+    const secondary = document.getElementById('secondaryColor').value;
+    const accent = document.getElementById('accentColor').value;
+    const font = document.getElementById('fontFamily').value;
+
+    document.getElementById('previewPrimary').style.backgroundColor = primary;
+    document.getElementById('previewPrimaryCode').textContent = primary;
+    document.getElementById('previewSecondary').style.backgroundColor = secondary;
+    document.getElementById('previewSecondaryCode').textContent = secondary;
+    document.getElementById('previewAccent').style.backgroundColor = accent;
+    document.getElementById('previewAccentCode').textContent = accent;
+    document.getElementById('previewFontFamily').textContent = font || 'Inter';
+}
+
+function populateBrandingForm(branding) {
+    // Tenant form
+    document.getElementById('logoUrl').value = branding.logo_url || '';
+    document.getElementById('faviconUrl').value = branding.favicon_url || '';
+    document.getElementById('primaryColor').value = branding.primary_color || '#2563eb';
+    document.getElementById('primaryColorHex').value = branding.primary_color || '#2563eb';
+    document.getElementById('secondaryColor').value = branding.secondary_color || '#1e40af';
+    document.getElementById('secondaryColorHex').value = branding.secondary_color || '#1e40af';
+    document.getElementById('accentColor').value = branding.accent_color || '#f59e0b';
+    document.getElementById('accentColorHex').value = branding.accent_color || '#f59e0b';
+    document.getElementById('fontFamily').value = branding.font_family || 'Inter';
+    document.getElementById('heroImageUrl').value = branding.hero_image_url || '';
+    document.getElementById('footerText').value = branding.footer_text || '';
+    try {
+        document.getElementById('contactInfo').value = JSON.stringify(branding.contact_info || {}, null, 2);
+    } catch { document.getElementById('contactInfo').value = '{}'; }
+    try {
+        document.getElementById('socialLinks').value = JSON.stringify(branding.social_links || {}, null, 2);
+    } catch { document.getElementById('socialLinks').value = '{}'; }
+
+    // Property form (reset)
+    document.getElementById('propLogoUrl').value = '';
+    document.getElementById('propFaviconUrl').value = '';
+    document.getElementById('propPrimaryColor').value = '#2563eb';
+    document.getElementById('propPrimaryColorHex').value = '#2563eb';
+    document.getElementById('propSecondaryColor').value = '#1e40af';
+    document.getElementById('propSecondaryColorHex').value = '#1e40af';
+    document.getElementById('propAccentColor').value = '#f59e0b';
+    document.getElementById('propAccentColorHex').value = '#f59e0b';
+    document.getElementById('propFontFamily').value = '';
+    document.getElementById('propHeroImageUrl').value = '';
+    document.getElementById('propFooterText').value = '';
+    document.getElementById('propContactInfo').value = '{}';
+    document.getElementById('propSocialLinks').value = '{}';
+
+    updateColorPreviews({
+        primary_color: branding.primary_color || '#2563eb',
+        secondary_color: branding.secondary_color || '#1e40af',
+        accent_color: branding.accent_color || '#f59e0b',
+        font_family: branding.font_family || 'Inter'
+    });
+}
+
+// Branding form submit
+async function handleBrandingSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'scope' || key === 'property_id') continue;
+        if (key === 'contact_info' || key === 'social_links') {
+            try {
+                data[key] = value ? JSON.parse(value) : {};
+            } catch {
+                data[key] = {};
+            }
+        } else {
+            data[key] = value || null;
+        }
+    }
+
+    // Validate colors
+    const colorFields = ['primary_color', 'secondary_color', 'accent_color'];
+    for (const field of colorFields) {
+        if (data[field] && !/^#[0-9a-fA-F]{6}$/.test(data[field])) {
+            showError('Error', `${field} must be a valid hex color (e.g., #2563eb)`);
+            return;
+        }
+    }
+
+    // Validate URLs
+    const urlFields = ['logo_url', 'favicon_url', 'hero_image_url'];
+    for (const field of urlFields) {
+        if (data[field] && !/^https?:\/\/.+/.test(data[field])) {
+            showError('Error', `${field} must be a valid URL`);
+            return;
+        }
+    }
+
+    // Validate font family
+    if (data.font_family && !/^[a-zA-Z0-9\s,\-']+$/.test(data.font_family)) {
+        showError('Error', 'Invalid font family');
+        return;
+    }
+
+    // Validate JSON
+    try {
+        if (data.contact_info) JSON.parse(data.contact_info);
+        if (data.social_links) JSON.parse(data.social_links);
+    } catch {
+        showError('Error', 'Contact info and social links must be valid JSON');
+        return;
+    }
+
+    const submitBtn = document.querySelector('#brandingForm button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateBranding(data);
+        if (result.ok) {
+            showSuccess('Success', 'Branding updated successfully');
+            await loadTenantBranding();
+        } else {
+            throw new Error(result.error || 'Failed to update branding');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        const submitBtn = document.querySelector('#brandingForm button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-save me-1"></i> Save Branding';
+    }
+}
+
+// Reset to defaults
+async function handleResetBranding() {
+    if (!confirm('Are you sure you want to reset all branding to defaults? This cannot be undone.')) return;
+
+    try {
+        const result = await api.tenant.updateBranding(DEFAULT_BRANDING);
+        if (result.ok) {
+            showSuccess('Success', 'Branding reset to defaults');
+            await loadTenantBranding();
+        } else {
+            throw new Error(result.error || 'Failed to reset branding');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Property branding
+let currentPropertyId = null;
+
+function setupPropertySelector() {
+    const selector = document.getElementById('propertySelector');
+    selector?.addEventListener('change', async (e) => {
+        currentPropertyId = e.target.value || null;
+        const propertyBrandingSection = document.getElementById('propertyBrandingSection');
+        const brandingScopeInput = document.getElementById('brandingScopeInput');
+        const brandingPropertyIdInput = document.getElementById('brandingPropertyId');
+
+        if (currentPropertyId) {
+            document.getElementById('propertyBrandingSection').style.display = 'block';
+            document.getElementById('brandingPropertyId').value = currentPropertyId;
+            document.getElementById('brandingScopeInput').value = 'property';
+            document.getElementById('propertyBrandingPropertyId').value = currentPropertyId;
+
+            // Load property branding
+            await loadPropertyBranding(currentPropertyId);
+        } else {
+            document.getElementById('propertyBrandingSection').style.display = 'none';
+            document.getElementById('brandingScopeInput').value = 'tenant';
+            document.getElementById('brandingPropertyId').value = '';
+        }
+    });
+}
+
+async function loadPropertyBranding(propertyId) {
+    try {
+        const data = await api.tenant.getPropertyBranding(propertyId);
+        const branding = data.branding || DEFAULT_BRANDING;
+
+        document.getElementById('propLogoUrl').value = branding.logo_url || '';
+        document.getElementById('propFaviconUrl').value = branding.favicon_url || '';
+        document.getElementById('propPrimaryColor').value = branding.primary_color || '#2563eb';
+        document.getElementById('propPrimaryColorHex').value = branding.primary_color || '#2563eb';
+        document.getElementById('propSecondaryColor').value = branding.secondary_color || '#1e40af';
+        document.getElementById('propSecondaryColorHex').value = branding.secondary_color || '#1e40af';
+        document.getElementById('propAccentColor').value = branding.accent_color || '#f59e0b';
+        document.getElementById('propAccentColorHex').value = branding.accent_color || '#f59e0b';
+        document.getElementById('propFontFamily').value = branding.font_family || 'Inter';
+        document.getElementById('propHeroImageUrl').value = branding.hero_image_url || '';
+        document.getElementById('propFooterText').value = branding.footer_text || '';
+        try {
+            document.getElementById('propContactInfo').value = JSON.stringify(branding.contact_info || {}, null, 2);
+        } catch { document.getElementById('propContactInfo').value = '{}'; }
+        try {
+            document.getElementById('propSocialLinks').value = JSON.stringify(branding.social_links || {}, null, 2);
+        } catch { document.getElementById('propSocialLinks').value = '{}'; }
+    } catch (error) {
+        console.error('Load property branding error:', error);
+    }
+}
+
+// Property branding form submit
+async function handlePropertyBrandingSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of new FormData(form).entries()) {
+        if (key === 'scope' || key === 'property_id') continue;
+        if (key === 'contact_info' || key === 'social_links') {
+            try {
+                data[key] = value ? JSON.parse(value) : {};
+            } catch {
+                data[key] = {};
+            }
+        } else {
+            data[key] = value || null;
+        }
+    }
+
+    // Validate colors
+    const colorFields = ['primary_color', 'secondary_color', 'accent_color'];
+    for (const field of colorFields) {
+        if (data[field] && !/^#[0-9a-fA-F]{6}$/.test(data[field])) {
+            showError('Error', `${field} must be a valid hex color (e.g., #2563eb)`);
+            return;
+        }
+    }
+
+    // Validate URLs
+    const urlFields = ['logo_url', 'favicon_url', 'hero_image_url'];
+    for (const field of urlFields) {
+        if (data[field] && !/^https?:\/\/.+/.test(data[field])) {
+            showError('Error', `${field} must be a valid URL`);
+            return;
+        }
+    }
+
+    // Validate font family
+    if (data.font_family && !/^[a-zA-Z0-9\s,\-']+$/.test(data.font_family)) {
+        showError('Error', 'Invalid font family');
+        return;
+    }
+
+    // Validate JSON
+    try {
+        if (data.contact_info) JSON.parse(data.contact_info);
+        if (data.social_links) JSON.parse(data.social_links);
+    } catch {
+        showError('Error', 'Contact info and social links must be valid JSON');
+        return;
+    }
+
+    const submitBtn = document.querySelector('#propertyBrandingForm button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updatePropertyBranding(currentPropertyId, data);
+        if (result.ok) {
+            showSuccess('Success', 'Property branding updated successfully');
+            await loadPropertyBranding(currentPropertyId);
+        } else {
+            throw new Error(result.error || 'Failed to update property branding');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        const submitBtn = document.querySelector('#propertyBrandingForm button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-save me-1"></i> Save Property Branding';
+    }
+}
+
+// Clear property branding override
+async function handleClearPropertyBranding() {
+    if (!confirm('Are you sure you want to clear property branding override? This will revert to tenant-level branding.')) return;
+
+    try {
+        const result = await api.tenant.clearPropertyBranding(currentPropertyId);
+        if (result.ok) {
+            showSuccess('Success', 'Property branding override cleared');
+            document.getElementById('propertyBrandingForm').reset();
+        } else {
+            throw new Error(result.error || 'Failed to clear property branding');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    setupColorSync();
+    setupPropertySelector();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadBrandingPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadBrandingPage();
+    }
+
+    // Form submissions
+    document.getElementById('brandingForm')?.addEventListener('submit', handleBrandingSubmit);
+    document.getElementById('propertyBrandingForm')?.addEventListener('submit', handlePropertyBrandingSubmit);
+    document.getElementById('btnResetBranding')?.addEventListener('click', handleResetBranding);
+    document.getElementById('btnClearPropertyBranding')?.addEventListener('click', handleClearPropertyBranding);
+
+    // Color picker sync
+    ['primaryColor', 'secondaryColor', 'accentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+                updateLivePreview();
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                    updateLivePreview();
+                }
+            });
+        }
+    });
+
+    // Live preview
+    ['primaryColor', 'secondaryColor', 'accentColor', 'fontFamily'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateLivePreview);
+    });
+
+    // Property selector
+    const propertySelector = document.getElementById('propertySelector');
+    propertySelector?.addEventListener('change', async (e) => {
+        currentPropertyId = e.target.value || null;
+        const propertyBrandingSection = document.getElementById('propertyBrandingSection');
+        const brandingScopeInput = document.getElementById('brandingScopeInput');
+        const brandingPropertyIdInput = document.getElementById('brandingPropertyId');
+
+        if (currentPropertyId) {
+            document.getElementById('propertyBrandingSection').style.display = 'block';
+            document.getElementById('brandingScopeInput').value = 'property';
+            document.getElementById('brandingPropertyId').value = currentPropertyId;
+            document.getElementById('propertyBrandingPropertyId').value = currentPropertyId;
+
+            // Load property branding
+            await loadPropertyBranding(currentPropertyId);
+        } else {
+            document.getElementById('propertyBrandingSection').style.display = 'none';
+            document.getElementById('brandingScopeInput').value = 'tenant';
+            document.getElementById('brandingPropertyId').value = '';
+        }
+    });
+
+    // Property branding form
+    document.getElementById('propertyBrandingForm')?.addEventListener('submit', handlePropertyBrandingSubmit);
+    document.getElementById('btnClearPropertyBranding')?.addEventListener('click', handleClearPropertyBranding);
+
+    // Reset button
+    document.getElementById('btnResetBranding')?.addEventListener('click', handleResetBranding);
+
+    // Color picker sync
+    ['primaryColor', 'secondaryColor', 'accentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+                updateLivePreview();
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                    updateLivePreview();
+                }
+            });
+        }
+    });
+
+    // Live preview
+    ['primaryColor', 'secondaryColor', 'accentColor', 'fontFamily'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateLivePreview);
+    });
+
+    // Property branding form
+    document.getElementById('propertyBrandingForm')?.addEventListener('submit', handlePropertyBrandingSubmit);
+    document.getElementById('btnClearPropertyBranding')?.addEventListener('click', handleClearPropertyBranding);
+
+    // Reset button
+    document.getElementById('btnResetBranding')?.addEventListener('click', handleResetBranding);
+});
+
+async function loadTenantBranding() {
+    try {
+        const data = await api.tenant.getBranding();
+        const branding = data.branding || DEFAULT_BRANDING;
+        populateBrandingForm(branding);
+        updateColorPreviews(branding);
+    } catch (error) {
+        console.error('Load tenant branding error:', error);
+        showError('Error', 'Failed to load branding');
+    }
+}
+
+async function loadPropertyBranding(propertyId) {
+    try {
+        const data = await api.tenant.getPropertyBranding(propertyId);
+        const branding = data.branding || DEFAULT_BRANDING;
+
+        document.getElementById('propLogoUrl').value = branding.logo_url || '';
+        document.getElementById('propFaviconUrl').value = branding.favicon_url || '';
+        document.getElementById('propPrimaryColor').value = branding.primary_color || '#2563eb';
+        document.getElementById('propPrimaryColorHex').value = branding.primary_color || '#2563eb';
+        document.getElementById('propSecondaryColor').value = branding.secondary_color || '#1e40af';
+        document.getElementById('propSecondaryColorHex').value = branding.secondary_color || '#1e40af';
+        document.getElementById('propAccentColor').value = branding.accent_color || '#f59e0b';
+        document.getElementById('propAccentColorHex').value = branding.accent_color || '#f59e0b';
+        document.getElementById('propFontFamily').value = branding.font_family || 'Inter';
+        document.getElementById('propHeroImageUrl').value = branding.hero_image_url || '';
+        document.getElementById('propFooterText').value = branding.footer_text || '';
+        try {
+            document.getElementById('propContactInfo').value = JSON.stringify(branding.contact_info || {}, null, 2);
+        } catch { document.getElementById('propContactInfo').value = '{}'; }
+        try {
+            document.getElementById('propSocialLinks').value = JSON.stringify(branding.social_links || {}, null, 2);
+        } catch { document.getElementById('propSocialLinks').value = '{}'; }
+    } catch (error) {
+        console.error('Load property branding error:', error);
+    }
+}
+
+function populateBrandingForm(branding) {
+    // Tenant form
+    document.getElementById('logoUrl').value = branding.logo_url || '';
+    document.getElementById('faviconUrl').value = branding.favicon_url || '';
+    document.getElementById('primaryColor').value = branding.primary_color || '#2563eb';
+    document.getElementById('primaryColorHex').value = branding.primary_color || '#2563eb';
+    document.getElementById('secondaryColor').value = branding.secondary_color || '#1e40af';
+    document.getElementById('secondaryColorHex').value = branding.secondary_color || '#1e40af';
+    document.getElementById('accentColor').value = branding.accent_color || '#f59e0b';
+    document.getElementById('accentColorHex').value = branding.accent_color || '#f59e0b';
+    document.getElementById('fontFamily').value = branding.font_family || 'Inter';
+    document.getElementById('heroImageUrl').value = branding.hero_image_url || '';
+    document.getElementById('footerText').value = branding.footer_text || '';
+    try {
+        document.getElementById('contactInfo').value = JSON.stringify(branding.contact_info || {}, null, 2);
+    } catch { document.getElementById('contactInfo').value = '{}'; }
+    try {
+        document.getElementById('socialLinks').value = JSON.stringify(branding.social_links || {}, null, 2);
+    } catch { document.getElementById('socialLinks').value = '{}'; }
+
+    // Property form (reset)
+    document.getElementById('propLogoUrl').value = '';
+    document.getElementById('propFaviconUrl').value = '';
+    document.getElementById('propPrimaryColor').value = '#2563eb';
+    document.getElementById('propPrimaryColorHex').value = '#2563eb';
+    document.getElementById('propSecondaryColor').value = '#1e40af';
+    document.getElementById('propSecondaryColorHex').value = '#1e40af';
+    document.getElementById('propAccentColor').value = '#f59e0b';
+    document.getElementById('propAccentColorHex').value = '#f59e0b';
+    document.getElementById('propFontFamily').value = '';
+    document.getElementById('propHeroImageUrl').value = '';
+    document.getElementById('propFooterText').value = '';
+    document.getElementById('propContactInfo').value = '{}';
+    document.getElementById('propSocialLinks').value = '{}';
+
+    updateColorPreviews({
+        primary_color: branding.primary_color || '#2563eb',
+        secondary_color: branding.secondary_color || '#1e40af',
+        accent_color: branding.accent_color || '#f59e0b',
+        font_family: branding.font_family || 'Inter'
+    });
+}
+
+function updateColorPreviews(branding) {
+    const primary = branding.primary_color || '#2563eb';
+    const secondary = branding.secondary_color || '#1e40af';
+    const accent = branding.accent_color || '#f59e0b';
+    const font = branding.font_family || 'Inter';
+
+    document.getElementById('previewPrimary').style.backgroundColor = primary;
+    document.getElementById('previewPrimaryCode').textContent = primary;
+    document.getElementById('previewSecondary').style.backgroundColor = secondary;
+    document.getElementById('previewSecondaryCode').textContent = secondary;
+    document.getElementById('previewAccent').style.backgroundColor = accent;
+    document.getElementById('previewAccentCode').textContent = accent;
+    document.getElementById('previewFontFamily').textContent = font;
+}
+
+function setupColorSync() {
+    ['primaryColor', 'secondaryColor', 'accentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+                updateLivePreview();
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                    updateLivePreview();
+                }
+            });
+        }
+    });
+
+    // Property color sync
+    ['propPrimaryColor', 'propSecondaryColor', 'propAccentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                }
+            });
+        }
+    });
+}
+
+function updateLivePreview() {
+    const primary = document.getElementById('primaryColor').value;
+    const secondary = document.getElementById('secondaryColor').value;
+    const accent = document.getElementById('accentColor').value;
+    const font = document.getElementById('fontFamily').value;
+
+    document.getElementById('previewPrimary').style.backgroundColor = primary;
+    document.getElementById('previewPrimaryCode').textContent = primary;
+    document.getElementById('previewSecondary').style.backgroundColor = secondary;
+    document.getElementById('previewSecondaryCode').textContent = secondary;
+    document.getElementById('previewAccent').style.backgroundColor = accent;
+    document.getElementById('previewAccentCode').textContent = accent;
+    document.getElementById('previewFontFamily').textContent = font || 'Inter';
+}
+
+function setupPropertySelector() {
+    const selector = document.getElementById('propertySelector');
+    selector?.addEventListener('change', async (e) => {
+        currentPropertyId = e.target.value || null;
+        const propertyBrandingSection = document.getElementById('propertyBrandingSection');
+        const brandingScopeInput = document.getElementById('brandingScopeInput');
+        const brandingPropertyIdInput = document.getElementById('brandingPropertyId');
+
+        if (currentPropertyId) {
+            document.getElementById('propertyBrandingSection').style.display = 'block';
+            document.getElementById('brandingScopeInput').value = 'property';
+            document.getElementById('brandingPropertyId').value = currentPropertyId;
+            document.getElementById('propertyBrandingPropertyId').value = currentPropertyId;
+
+            // Load property branding
+            await loadPropertyBranding(currentPropertyId);
+        } else {
+            document.getElementById('propertyBrandingSection').style.display = 'none';
+            document.getElementById('brandingScopeInput').value = 'tenant';
+            document.getElementById('brandingPropertyId').value = '';
+        }
+    });
+}
+
+function populateBrandingForm(branding) {
+    // Tenant form
+    document.getElementById('logoUrl').value = branding.logo_url || '';
+    document.getElementById('faviconUrl').value = branding.favicon_url || '';
+    document.getElementById('primaryColor').value = branding.primary_color || '#2563eb';
+    document.getElementById('primaryColorHex').value = branding.primary_color || '#2563eb';
+    document.getElementById('secondaryColor').value = branding.secondary_color || '#1e40af';
+    document.getElementById('secondaryColorHex').value = branding.secondary_color || '#1e40af';
+    document.getElementById('accentColor').value = branding.accent_color || '#f59e0b';
+    document.getElementById('accentColorHex').value = branding.accent_color || '#f59e0b';
+    document.getElementById('fontFamily').value = branding.font_family || 'Inter';
+    document.getElementById('heroImageUrl').value = branding.hero_image_url || '';
+    document.getElementById('footerText').value = branding.footer_text || '';
+    try {
+        document.getElementById('contactInfo').value = JSON.stringify(branding.contact_info || {}, null, 2);
+    } catch { document.getElementById('contactInfo').value = '{}'; }
+    try {
+        document.getElementById('socialLinks').value = JSON.stringify(branding.social_links || {}, null, 2);
+    } catch { document.getElementById('socialLinks').value = '{}'; }
+
+    // Property form (reset)
+    document.getElementById('propLogoUrl').value = '';
+    document.getElementById('propFaviconUrl').value = '';
+    document.getElementById('propPrimaryColor').value = '#2563eb';
+    document.getElementById('propPrimaryColorHex').value = '#2563eb';
+    document.getElementById('propSecondaryColor').value = '#1e40af';
+    document.getElementById('propSecondaryColorHex').value = '#1e40af';
+    document.getElementById('propAccentColor').value = '#f59e0b';
+    document.getElementById('propAccentColorHex').value = '#f59e0b';
+    document.getElementById('propFontFamily').value = '';
+    document.getElementById('propHeroImageUrl').value = '';
+    document.getElementById('propFooterText').value = '';
+    document.getElementById('propContactInfo').value = '{}';
+    document.getElementById('propSocialLinks').value = '{}';
+
+    updateColorPreviews({
+        primary_color: branding.primary_color || '#2563eb',
+        secondary_color: branding.secondary_color || '#1e40af',
+        accent_color: branding.accent_color || '#f59e0b',
+        font_family: branding.font_family || 'Inter'
+    });
+}
+
+function updateColorPreviews(branding) {
+    const primary = branding.primary_color || '#2563eb';
+    const secondary = branding.secondary_color || '#1e40af';
+    const accent = branding.accent_color || '#f59e0b';
+    const font = branding.font_family || 'Inter';
+
+    document.getElementById('previewPrimary').style.backgroundColor = primary;
+    document.getElementById('previewPrimaryCode').textContent = primary;
+    document.getElementById('previewSecondary').style.backgroundColor = secondary;
+    document.getElementById('previewSecondaryCode').textContent = secondary;
+    document.getElementById('previewAccent').style.backgroundColor = accent;
+    document.getElementById('previewAccentCode').textContent = accent;
+    document.getElementById('previewFontFamily').textContent = font;
+}
+
+function setupColorSync() {
+    ['primaryColor', 'secondaryColor', 'accentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+                updateLivePreview();
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                    updateLivePreview();
+                }
+            });
+        }
+    });
+
+    // Property color sync
+    ['propPrimaryColor', 'propSecondaryColor', 'propAccentColor'].forEach(id => {
+        const colorInput = document.getElementById(id);
+        const hexInput = document.getElementById(id + 'Hex');
+        if (colorInput && hexInput) {
+            colorInput.addEventListener('input', () => {
+                hexInput.value = colorInput.value;
+            });
+            hexInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                }
+            });
+        }
+    });
+}
+
+function updateLivePreview() {
+    const primary = document.getElementById('primaryColor').value;
+    const secondary = document.getElementById('secondaryColor').value;
+    const accent = document.getElementById('accentColor').value;
+    const font = document.getElementById('fontFamily').value;
+
+    document.getElementById('previewPrimary').style.backgroundColor = primary;
+    document.getElementById('previewPrimaryCode').textContent = primary;
+    document.getElementById('previewSecondary').style.backgroundColor = secondary;
+    document.getElementById('previewSecondaryCode').textContent = secondary;
+    document.getElementById('previewAccent').style.backgroundColor = accent;
+    document.getElementById('previewAccentCode').textContent = accent;
+    document.getElementById('previewFontFamily').textContent = font || 'Inter';
+}
+
+function setupPropertySelector() {
+    const selector = document.getElementById('propertySelector');
+    selector?.addEventListener('change', async (e) => {
+        currentPropertyId = e.target.value || null;
+        const propertyBrandingSection = document.getElementById('propertyBrandingSection');
+        const brandingScopeInput = document.getElementById('brandingScopeInput');
+        const brandingPropertyIdInput = document.getElementById('brandingPropertyId');
+
+        if (currentPropertyId) {
+            document.getElementById('propertyBrandingSection').style.display = 'block';
+            document.getElementById('brandingScopeInput').value = 'property';
+            document.getElementById('brandingPropertyId').value = currentPropertyId;
+            document.getElementById('propertyBrandingPropertyId').value = currentPropertyId;
+
+            // Load property branding
+            await loadPropertyBranding(currentPropertyId);
+        } else {
+            document.getElementById('propertyBrandingSection').style.display = 'none';
+            document.getElementById('brandingScopeInput').value = 'tenant';
+            document.getElementById('brandingPropertyId').value = '';
+        }
+    });
+}
+</script>
