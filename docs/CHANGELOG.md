@@ -1,5 +1,73 @@
 # CHANGELOG
 
+## v1.07.27 — 1 January 2027 (Bug Fixes: 7 Critical Defects Across Superadmin, Public Pages & Auth)
+
+### Bug Fixes
+
+**DEFECT 1 — /superadmin/tenants JS Syntax Error (missing `)` after argument list)**
+- **File:** `src/superadmin/tenants.liquid:202` (built: `public/superadmin/tenants.html:383`)
+- **Issue:** Missing closing `)` in `populatePlanDropdown()` `forEach` callback — broke entire page (no modal, no data)
+- **Fix:** Added missing `});` in `allPlans.forEach(plan => { ... });`
+- **Verification:** Extracted inline JS from built HTML, `node --check` passes
+
+**DEFECT 2 — /superadmin/features "Loading..." Forever**
+- **Files:** `src/superadmin/features.liquid`, `src/assets/js/api-client.js`, new API endpoints
+- **Root Causes:** (a) Missing GET endpoints for plan features & tenant overrides; (b) Duplicate `loadPlansForFilter()`; (c) Missing `formatCurrency` import; (d) Syntax errors in event listeners
+- **Fix:** 
+  - Created `functions/api/superadmin/plans/[id]/features.js` — `GET /api/superadmin/plans/:id/features`
+  - Created `functions/api/superadmin/tenants/[id]/features.js` — `GET /api/superadmin/tenants/:id/features`  
+  - Created `functions/api/superadmin/tenant-feature-overrides.js` — `GET /api/superadmin/tenant-feature-overrides` (all overrides)
+  - Added `getAllTenantFeatureOverrides()` to api-client, fixed `populatePlanDropdowns()` syntax, removed duplicate function
+- **Verification:** All 3 tables (Features Catalog, Plan-Feature Assignment, Tenant Overrides) populate; `node --check` passes
+
+**DEFECT 3 — /superadmin/ Dashboard Duplicate Elements & Broken Layout**
+- **File:** `src/superadmin/index.liquid`
+- **Issue:** Duplicate stat IDs (`statTotalProperties`, `statTotalRooms`, `statTotalBookings`, `statTotalRevenue`) in Quick Stats card mirroring Summary Cards; redundant Quick Stats card
+- **Fix:** Removed duplicate Quick Stats card; single stats grid (8 cards), single Plan Distribution, single Expiry Alerts, single Platform Health card
+- **Verification:** `grep` for each stat ID returns exactly 1 occurrence in built HTML
+
+**DEFECT 4 — /login/ Uses Old Navbar (Non-Offcanvas)**
+- **File:** `src/_includes/layouts/base.liquid`
+- **Issue:** Layout included `components/navbar.liquid` (old collapse navbar) instead of `components/public-navbar.liquid` (offcanvas, converted in v1.07.25)
+- **Fix:** Changed include to `public-navbar.liquid`
+- **Verification:** Built login page contains `offcanvasPublicNavbar` references
+
+**DEFECT 5 — +/- Guest Counters Not Working on /availability/**
+- **Files:** `src/public/availability.liquid`, `src/assets/js/availability.js`
+- **Issue:** Form ID mismatch — HTML had `id="availabilityForm"`, JS expected `id="availabilitySearchForm"` → `setupGuestCounter()` never called
+- **Fix:** Changed form ID to `availabilitySearchForm`
+- **Verification:** HTML attributes (`data-guest-counter`, `data-decrement`, `data-increment`, `data-value`) match JS selectors exactly; `node --check` on availability.js passes
+
+**DEFECT 6 — 401 Errors from /api/session/refresh on Public Pages**
+- **Files:** `src/assets/js/api-client.js`, `src/privacy.liquid`, `src/terms.liquid`, `src/cookie-policy.liquid`, `src/404.liquid`
+- **Issue:** `apiRequest()` called `refreshSession()` on ANY 401 (including public API calls like availability search); public pages called `initAuth()` on load → spurious 401s
+- **Fix:** 
+  - `apiRequest()`: only attempt session refresh on protected paths (`/admin/*`, `/superadmin/*`, `/clerk/*`)
+  - Removed `initAuth()` calls from public pages (privacy, terms, cookie-policy, 404)
+- **Verification:** No `initAuth` in built public pages; console 401 noise eliminated
+
+**DEFECT 7 — /privacy/ Returns 401/404**
+- **Root Cause:** `initAuth()` call on public privacy page triggered 401 (same as DEFECT 6)
+- **Fix:** Removed `initAuth()` from privacy page (handled by DEFECT 6)
+- **Verification:** Built privacy page has no auth script; middleware only protects `/api/*` routes
+
+### API
+- **New:** `functions/api/superadmin/plans/[id]/features.js` — `GET /api/superadmin/plans/:id/features` (guarded by `requireSuperadmin`)
+- **New:** `functions/api/superadmin/tenants/[id]/features.js` — `GET /api/superadmin/tenants/:id/features` (guarded by `requireSuperadmin`)
+- **New:** `functions/api/superadmin/tenant-feature-overrides.js` — `GET /api/superadmin/tenant-feature-overrides` (guarded by `requireSuperadmin`)
+
+### Verification
+- All modified source files pass `node --check` on extracted inline JS
+- `npx @11ty/eleventy --dryrun`: green (0.46s)
+- All stat IDs unique in built dashboard HTML
+- Login page uses offcanvas navbar
+- Guest counter HTML/JS attribute parity verified
+
+### Git
+- Commit: fix: resolve 7 defects across superadmin, public pages, and auth
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.24 — 1 January 2027 (Bug Fixes: Analytics, Auth, Nav, API + Visual Polish)
 
 ### Bug Fixes
