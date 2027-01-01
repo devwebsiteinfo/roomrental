@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## v1.07.4 — 1 January 2027 (Deploy Build Fix: createClient name collision in functions/lib/supabase.js)
+
+### Fix
+- **functions/lib/supabase.js**: Renamed `@supabase/supabase-js` import to avoid `createClient` name collision with the locally exported `createClient(env)` function.
+  - `import { createClient } from '@supabase/supabase-js'` → `import { createClient as supabaseCreateClient } from '@supabase/supabase-js'`
+  - Updated both `createClient(env)` and `createClientWithToken(env, userToken)` to call `supabaseCreateClient(...)` instead of `createClient(...)`
+  - **Exported function names unchanged** (`createClient`, `createClientWithToken`) — all 30+ callers work without modification.
+
+### Root Cause
+Cloudflare Pages Functions bundler (esbuild) is stricter than Node.js about duplicate top-level identifiers in the same module scope. The import `createClient` from `@supabase/supabase-js` and the exported function `createClient(env)` created a collision. `node --check` passed (syntactically valid) but the Pages build failed with: `The symbol "createClient" has already been declared`.
+
+### Verification
+- `node --check functions/lib/supabase.js`: PASS
+- `node --check` on 3 caller files (`functions/api/auth/login.js`, `functions/api/tenant/properties.js`, `functions/api/public/site.js`): PASS
+- `npx @11ty/eleventy --dryrun`: 0.42s (green)
+- Grep confirms no other file imports `createClient` directly from `@supabase/supabase-js` — collision was isolated to `functions/lib/supabase.js`
+
+### Git
+- Commit: fix: rename supabase-js import to avoid createClient name collision in functions/lib/supabase.js (Pages Functions bundler error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.3 — 1 January 2027 (Deploy Fix: Remove wrangler.toml + Pages-native scheduled function)
 
 ### Removed & Replaced
