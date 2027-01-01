@@ -11,6 +11,7 @@ import { withGuard, requireSuperadmin } from '../../lib/rbac.js';
  * Get platform analytics overview stats
  */
 async function handleGetAnalytics({ request, env }) {
+    console.log('[Analytics] handleGetAnalytics called');
     const supabase = createClient(env);
 
     // Execute each query separately with error handling to identify which one fails
