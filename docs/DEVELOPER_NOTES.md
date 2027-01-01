@@ -102,7 +102,6 @@ roomrental/
 ├── package.json
 ├── .gitignore
 ├── .env.example
-├── wrangler.toml
 └── README.md
 ```
 

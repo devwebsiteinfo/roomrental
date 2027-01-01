@@ -13,7 +13,7 @@
 | **Output directory** | `public` |
 | **Functions directory** | `functions` (repository root) |
 | **Root directory** | Repository root |
-| **Node.js version** | 18+ (Node.js compatibility enabled in `wrangler.toml`) |
+| **Node.js version** | 18+ (Node.js compatibility set in Pages Dashboard > Functions > Compatibility flags) |
 | **Package manager** | npm (package-lock.json committed for reproducible installs) |
 
 ---
@@ -52,55 +52,35 @@ If implementing rate limiting (Step 4 chose option a):
    Workers & Pages → KV → Create namespace → "roomrental-rate-limit"
    ```
 2. Get the binding ID (e.g., `abc123def456`)
-3. Add to `wrangler.toml`:
-   ```toml
-   [[kv_namespaces]]
-   binding = "RATE_LIMIT"
-   id = "abc123def456"
-   preview_id = "preview-namespace-id"  # optional
-   ```
-4. Redeploy.
+3. Add KV namespace binding in Cloudflare Pages Dashboard:
+   - Go to Pages project → Settings → Functions → KV Namespace Bindings
+   - Add binding: `RATE_LIMIT` → namespace ID
+3. Redeploy (push to main).
 
 **Current status (v1.07):** Not implemented — documented as Post-Launch Backlog item.
 
 ---
 
-## 4. wrangler.toml Production Changes Needed
+## 4. Cloudflare Pages Configuration (No wrangler.toml needed)
 
-### Current (v1.07) — Ready for Deploy
-```toml
-name = "roomrental"
-compatibility_date = "2024-12-01"
-pages_build_output_dir = "public"
+**Cloudflare Pages does not use `wrangler.toml`** for configuration. Pages auto-discovers:
+- `functions/` directory at repository root (Pages Functions)
+- `public/` directory (build output, configured in Pages Dashboard)
+- Scheduled functions in `functions/_scheduled.js`
+- Routing is automatic based on `public/` file structure
 
-[build]
-command = "npm run build"
-cwd = "."
-
-[vars]
-# All vars set in Pages Dashboard (not in wrangler.toml)
-
-[functions]
-node_compat = true
-
-[functions.cron]
-cleanup-holds = "*/5 * * * *"
-
-[[routes]]
-pattern = "/admin/*"
-destination = "/admin/index.html"
-# ... all SPA routes ...
-
-[headers]
-# Security headers, cache rules already configured
-```
-
-### Required Changes for Production
-- [ ] Remove commented example vars from `[vars]` section (or keep as documentation)
-- [ ] Verify all SPA routes cover actual pages
-- [ ] Add custom domain routes if using `roomrental.com` apex
+All configuration is done in **Cloudflare Pages Dashboard**:
+- **Build command**: `npx @11ty/eleventy`
+- **Build output directory**: `public`
+- **Root directory**: Repository root
+- **Node.js compatibility**: Enable in Pages Dashboard → Settings → Functions → Compatibility flags
+- **Environment variables**: Set in Pages Dashboard → Settings → Environment Variables
+- **Cron triggers**: Configure in Pages Dashboard → Functions → Cron Triggers (e.g., `*/5 * * * *` for cleanup-holds)
+- **Custom domains**: Add in Pages Dashboard → Custom domains
 
 ---
+
+## 5. Custom Domain / Subdomain DNS Setup
 
 ## 5. Custom Domain / Subdomain DNS Setup
 
@@ -114,7 +94,7 @@ destination = "/admin/index.html"
 1. Enable "Cloudflare for SaaS" in dashboard
 2. Configure fallback origin: `roomrental.pages.dev`
 3. Add custom hostnames via API per tenant
-4. Update `wrangler.toml` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PAGES_PROJECT_NAME`
+4. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PAGES_PROJECT_NAME` as environment variables in Pages Dashboard
 
 ---
 
@@ -133,6 +113,7 @@ node --check functions/api/tenant/reports.js
 node --check functions/api/clerk/dashboard.js
 node --check functions/api/clerk/bookings.js
 node --check functions/api/public/pricing.js
+node --check functions/_scheduled.js
 
 # 3. Eleventy dryrun
 npx @11ty/eleventy --dryrun
@@ -231,7 +212,7 @@ If smoke tests fail:
 
 - **Pages Functions Logs:** Dashboard → Functions → Logs (filter by status >= 400)
 - **Supabase Logs:** Dashboard → Logs → API Gateway (check for 5xx)
-- **Cron Job:** Verify `cleanup-holds` runs every 5 min (check logs)
+- **Cron Job:** Verify scheduled function runs every 5 min (check Pages Dashboard → Functions → Logs)
 - **Uptime:** Configure external monitoring (UptimeRobot, Better Uptime) on `/api/health` or public homepage
 
 ---
@@ -255,6 +236,6 @@ If smoke tests fail:
 
 ---
 
-**Document Version:** v1.07
+**Document Version:** v1.07.3
 **Last Updated:** 1 January 2027
 **Next Review:** Post-deploy + 1 week

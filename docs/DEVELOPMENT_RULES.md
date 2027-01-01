@@ -217,7 +217,7 @@ Include negative tests. Do not claim security or testing complete without eviden
 - Holds only: `room_holds.hold_expires_at` uses `timestamptz` for precise expiry
 - All date math uses `date` type; no timezone shifts in night calculations
 - Availability queries ignore expired holds (`hold_expires_at <= now()`) even before cleanup runs
-- Cron cleanup runs every 5 minutes via Cloudflare Cron Trigger (see `wrangler.toml`)
+- Cron cleanup runs every 5 minutes via Cloudflare Pages Cron Trigger (configured in Pages Dashboard → Functions → Cron Triggers)
 
 ## 14. Capacity Rules (Phase 5 Booking)
 
@@ -284,7 +284,7 @@ Tenant admin can also create directly (`status='confirmed'`). Auto-confirm on su
 - Deletes expired `room_holds` (`hold_expires_at <= now()`)
 - Auto-cancels bookings in `hold`/`pending` whose hold expired
 - Availability queries ignore expired holds even before cleanup runs
-- Schedule in `wrangler.toml`: `"* * * * *"` (every minute) or `*/5 * * * *` (every 5 min)
+- Schedule in Cloudflare Pages Dashboard → Functions → Cron Triggers: `*/5 * * * *` (every 5 min)
 
 ## 21. Overlap Constraint (Phase 5)
 

@@ -22,7 +22,7 @@
 | Eleventy Configuration | ✅ Complete | `.eleventy.js` with Liquid, passthrough copies, filters, collections |
 | Package Management | ✅ Complete | `package.json` with Eleventy, dev/build scripts |
 | Git Configuration | ✅ Complete | `.gitignore`, remote `github-devwebsiteinfo`, branch `main` |
-| Environment Config | ✅ Complete | `.env.example`, `wrangler.toml` for Cloudflare Pages |
+| Environment Config | ✅ Complete | `.env.example` (Cloudflare Pages env vars set in Dashboard) |
 | Base Layouts | ✅ Complete | `base.liquid` (public), `admin.liquid` (tenant), `superadmin.liquid` (platform) |
 | UI Components | ✅ Complete | navbar, sidebar, card, table, modal, toast, form (Liquid partials) |
 | Asset Structure | ✅ Complete | CSS (main, admin, public), JS placeholders (api-client, auth, utils) |
@@ -212,7 +212,7 @@
 ```
 Branch: main
 Remote: github-devwebsiteinfo (git@github-devwebsiteinfo:devwebsiteinfo/roomrental.git)
-Last Commit: (v1.07.1 fix pending) — will update after commit
-Previous: 39cb8ec docs: update CHANGELOG.md for v1.07
+Last Commit: (v1.07.3 fix pending) — will update after commit
+Previous: 680cf1c docs: update CHANGELOG.md for v1.07.2
 Working Tree: Clean (untracked: .phase6-wip/, .phase7-broken/, compute_hashes.ps1)
 ```

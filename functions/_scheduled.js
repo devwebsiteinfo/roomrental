@@ -1,16 +1,23 @@
 /**
- * RoomRental - Hold Cleanup Cron
+ * RoomRental - Hold Cleanup Scheduled Function
  * Runs every 5 minutes to clean up expired room holds
- * Triggered by Cloudflare Cron Trigger
+ * Triggered by Cloudflare Pages Cron Trigger
+ *
+ * Cron schedule is configured in Cloudflare Pages Dashboard > Functions > Cron Triggers
+ * or via wrangler.toml in Workers (not needed for Pages - configure in Dashboard)
  */
 
 import { json, createClient } from '../lib/supabase.js';
 
 /**
  * Scheduled function to clean up expired holds
- * Triggered by Cloudflare Cron: "every 5 minutes"
+ * Triggered by Cloudflare Pages Cron Trigger (configured in Dashboard)
+ * @param {Object} args - Scheduled handler arguments
+ * @param {Object} args.env - Environment bindings
+ * @param {Date} args.scheduledTime - When the cron was scheduled to run
+ * @param {Object} args.cronTrigger - Cron trigger metadata
  */
-export default async function cleanupHolds({ env }) {
+export async function scheduled({ env, scheduledTime, cronTrigger }) {
     const supabase = createClient(env);
     const startTime = Date.now();
 
@@ -123,15 +130,4 @@ export default async function cleanupHolds({ env }) {
             duration_ms: Date.now() - startTime
         }, 500);
     }
-}
-
-/**
- * HTTP handler for manual triggering (for testing)
- */
-export async function onRequestPost({ env }) {
-    return cleanupHolds({ env });
-}
-
-export async function onRequestGet({ env }) {
-    return cleanupHolds({ env });
 }
