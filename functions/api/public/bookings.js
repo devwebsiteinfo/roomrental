@@ -13,7 +13,7 @@ import { validateDate, validatePositiveInt, validateEmail, validatePhone, saniti
  * POST /api/public/bookings/holds
  * Create a temporary room hold
  */
-export async function onRequestPost({ request, env, params }) {
+async function handleCreateHold({ request, env, params }) {
     try {
         const body = await request.json();
         const supabase = createClient(env);
@@ -147,7 +147,7 @@ export async function onRequestPost({ request, env, params }) {
  * POST /api/public/bookings
  * Create booking from hold (or direct booking)
  */
-export async function onRequestPost({ request, env, params }) {
+async function handleCreateBooking({ request, env, params }) {
     try {
         const body = await request.json();
         const supabase = createClient(env);
@@ -331,6 +331,23 @@ export async function onRequestPost({ request, env, params }) {
 }
 
 /**
+ * POST /api/public/bookings/holds - Create a room hold
+ * POST /api/public/bookings - Create booking from hold or direct booking
+ */
+export async function onRequestPost({ request, env, params }) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace('/api/public/bookings', '');
+
+    if (path === '/holds') {
+        return handleCreateHold({ request, env, params });
+    }
+    if (path === '/' || path === '') {
+        return handleCreateBooking({ request, env, params });
+    }
+    return json({ error: 'Not found' }, 404);
+}
+
+/**
  * GET /api/public/bookings/:reference
  * Get booking by reference with email verification
  */
@@ -400,25 +417,3 @@ export async function onRequestGet({ request, env, params }) {
     } catch (e) {
         return json({ error: e.message }, e.status || 500);
     }
-}
-
-export async function onRequest({ request, env, params }) {
-    const method = request.method;
-    const url = new URL(request.url);
-    const path = url.pathname.replace('/api/public/bookings', '');
-
-    try {
-        if (method === 'POST' && path === '/holds') {
-            return onRequestPost({ request, env, params: {} });
-        }
-        if (method === 'POST' && path === '/') {
-            return onRequestPost({ request, env, params: {} });
-        }
-        if (method === 'GET' && params.reference) {
-            return onRequestGet({ request, env, params });
-        }
-        return json({ error: 'Not found' }, 404);
-    } catch (e) {
-        return json({ error: e.message }, e.status || 500);
-    }
-}

@@ -29,7 +29,7 @@ function extractTenantSlug(hostname) {
  * GET /api/public/properties
  * Returns properties for the current tenant (detected from subdomain)
  */
-export async function onRequestGet({ request, env }) {
+async function handleListProperties({ request, env }) {
     try {
         const supabase = createClient(env);
         const url = new URL(request.url);
@@ -78,7 +78,7 @@ export async function onRequestGet({ request, env }) {
  * GET /api/public/properties/:slug
  * Get single property details with room types
  */
-export async function onRequestGet({ request, env, params }) {
+async function handleGetProperty({ request, env, params }) {
     try {
         const supabase = createClient(env);
         const slug = params.slug;
@@ -152,7 +152,7 @@ export async function onRequestGet({ request, env, params }) {
  * GET /api/public/properties/:propertyId/room-types
  * Get available room types for a property
  */
-export async function onRequestGet({ request, env, params }) {
+async function handleGetRoomTypes({ request, env, params }) {
     try {
         const supabase = createClient(env);
         const propertyId = params.propertyId;
@@ -207,6 +207,27 @@ export async function onRequestGet({ request, env, params }) {
     }
 }
 
+/**
+ * GET /api/public/properties - List properties
+ * GET /api/public/properties/:slug - Get property details
+ * GET /api/public/properties/:propertyId/room-types - Get room types
+ */
+export async function onRequestGet({ request, env, params }) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace('/api/public/properties', '');
+
+    if (!params.slug && !params.propertyId) {
+        return handleListProperties({ request, env });
+    }
+    if (params.slug) {
+        return handleGetProperty({ request, env, params });
+    }
+    if (params.propertyId && path === '/room-types') {
+        return handleGetRoomTypes({ request, env, params });
+    }
+    return json({ error: 'Not found' }, 404);
+}
+
 function getDefaultBranding() {
     return {
         logo_url: null,
@@ -220,27 +241,6 @@ function getDefaultBranding() {
         contact_info: {},
         social_links: {}
     };
-}
-
-export async function onRequest({ request, env, params }) {
-    const method = request.method;
-    const url = new URL(request.url);
-    const path = url.pathname.replace('/api/public/properties', '');
-
-    try {
-        if (method === 'GET' && !params.id && !params.propertyId) {
-            return onRequestGet({ request, env });
-        }
-        if (method === 'GET' && params.id) {
-            return onRequestGet({ request, env, params });
-        }
-        if (path === '/room-types' && method === 'GET') {
-            return onRequestGet({ request, env, params });
-        }
-        return json({ error: 'Not found' }, 404);
-    } catch (e) {
-        return json({ error: e.message }, e.status || 500);
-    }
 }
 
 import { createClient } from '../../../lib/supabase.js';

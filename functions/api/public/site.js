@@ -33,7 +33,7 @@ function extractTenantSlug(hostname) {
  * GET /api/public/site
  * Get public site profile for current tenant
  */
-export async function onRequestGet({ request, env }) {
+async function handleGetSiteProfile({ request, env }) {
     try {
         const supabase = createClient(env);
         const url = new URL(request.url);
@@ -134,7 +134,7 @@ export async function onRequestGet({ request, env }) {
  * GET /api/public/site/properties
  * List active properties for current tenant
  */
-export async function onRequestGet({ request, env, params }) {
+async function handleGetSiteProperties({ request, env, params }) {
     try {
         const supabase = createClient(env);
         const url = new URL(request.url);
@@ -179,6 +179,23 @@ export async function onRequestGet({ request, env, params }) {
     }
 }
 
+/**
+ * GET /api/public/site - Get site profile
+ * GET /api/public/site/properties - List properties
+ */
+export async function onRequestGet({ request, env, params }) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace('/api/public/site', '');
+
+    if (path === '' || path === '/') {
+        return handleGetSiteProfile({ request, env });
+    }
+    if (path === '/properties') {
+        return handleGetSiteProperties({ request, env, params });
+    }
+    return json({ error: 'Not found' }, 404);
+}
+
 function getDefaultBranding() {
     return {
         logo_url: null,
@@ -192,24 +209,6 @@ function getDefaultBranding() {
         contact_info: {},
         social_links: {}
     };
-}
-
-export async function onRequest({ request, env, params }) {
-    const method = request.method;
-    const url = new URL(request.url);
-    const path = url.pathname.replace('/api/public/site', '');
-
-    try {
-        if (path === '' && method === 'GET') {
-            return await onRequestGet({ request, env });
-        }
-        if (path === '/properties' && method === 'GET') {
-            return await onRequestGet({ request, env, params });
-        }
-        return json({ error: 'Not found' }, 404);
-    } catch (e) {
-        return json({ error: e.message }, e.status || 500);
-    }
 }
 
 import { createClient } from '../../../lib/supabase.js';
