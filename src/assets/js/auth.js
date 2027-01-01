@@ -198,16 +198,16 @@ export function getFeatureLimit(featureKey) {
 export async function doLogin(email, password, remember = false) {
     try {
         const result = await api.login(email, password, remember);
-        if (result?.session) {
+        if (result?.success && result?.user) {
             setAuthState({
-                user: result.session.user,
-                tenant: result.session.tenant,
-                role: result.session.role,
-                permissions: result.session.permissions || [],
+                user: result.user,
+                tenant: result.tenant,
+                role: result.role,
+                permissions: result.permissions || [],
                 isAuthenticated: true,
                 isLoading: false
             });
-            showSuccess('Welcome back!', `Logged in as ${result.session.user?.name || email}`);
+            showSuccess('Welcome back!', `Logged in as ${result.user?.name || email}`);
             return { success: true };
         }
         throw new Error(result?.message || 'Login failed');
