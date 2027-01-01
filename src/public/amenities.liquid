@@ -17,10 +17,10 @@ description: "Discover our world-class amenities and facilities"
 
         <div class="content-body">
             {% if amenities and amenities.size > 0 %}
-            <div class="row g-4">
+            <div class="row g-4 align-items-start">
                 {% for amenity in amenities %}
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <div class="amenity-icon mb-3">
                                 <i class="bi bi-{{ amenity.icon | default: 'check-circle' }} text-primary" style="font-size: 2.5rem;"></i>
@@ -35,9 +35,9 @@ description: "Discover our world-class amenities and facilities"
                 {% endfor %}
             </div>
             {% else %}
-            <div class="row g-4">
+            <div class="row g-4 align-items-start">
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <div class="amenity-icon mb-3">
                                 <i class="bi bi-wifi text-primary" style="font-size: 2.5rem;"></i>
@@ -47,7 +47,7 @@ description: "Discover our world-class amenities and facilities"
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <div class="amenity-icon mb-3">
                                 <i class="bi bi-cup-hot text-primary" style="font-size: 2.5rem;"></i>
@@ -59,7 +59,7 @@ description: "Discover our world-class amenities and facilities"
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <div class="amenity-icon mb-3">
                                 <i class="bi bi-car-front text-primary" style="font-size: 2.5rem;"></i>
@@ -70,7 +70,7 @@ description: "Discover our world-class amenities and facilities"
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <div class="amenity-icon mb-3">
                                 <i class="bi bi-shield-check text-primary" style="font-size: 2.5rem;"></i>
@@ -81,7 +81,7 @@ description: "Discover our world-class amenities and facilities"
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <div class="amenity-icon mb-3">
                                 <i class="bi bi-concierge-bell text-primary" style="font-size: 2.5rem;"></i>
@@ -92,7 +92,7 @@ description: "Discover our world-class amenities and facilities"
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <div class="amenity-icon mb-3">
                                 <i class="bi bi-droplet-half text-primary" style="font-size: 2.5rem;"></i>

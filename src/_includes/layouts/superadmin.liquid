@@ -46,11 +46,19 @@
     <script type="module">
 import { doLogout } from '/assets/js/auth.js';
 document.addEventListener('click', async (e) => {
-    const btn = e.target.closest('#saLogoutBtn, #saLogoutBtnOffcanvas');
-    if (!btn) return;
-    e.preventDefault();
-    try { await doLogout(); } catch (err) { console.error('Logout error:', err); }
-    window.location.href = '/login';
+    const logoutBtn = e.target.closest('#saLogoutBtn, #saLogoutBtnOffcanvas');
+    const signOutAllBtn = e.target.closest('#btnSignOutAll');
+    if (logoutBtn) {
+        e.preventDefault();
+        try { await doLogout(); } catch (err) { console.error('Logout error:', err); }
+        window.location.href = '/login';
+    }
+    if (signOutAllBtn) {
+        e.preventDefault();
+        if (!confirm('Are you sure you want to sign out of all sessions?')) return;
+        try { await doLogout(); } catch (err) { console.error('Sign out all sessions error:', err); }
+        window.location.href = '/login';
+    }
 });
 </script>
     {% if page.js %}<script type="module" src="{{ page.js }}"></script>{% endif %}

@@ -10,8 +10,9 @@ import { json } from '../../lib/session.js';
 async function handleGet({ request, env }) {
     const supabase = createClient(env);
 
-    // Query with auto-detected foreign key relationships
-    // tenant_feature_overrides has FKs: feature_id -> features, tenant_id -> tenants, overridden_by -> profiles
+    // Query with explicit foreign key relationships
+    // tenant_feature_overrides has FKs: feature_id -> features, tenant_id -> tenants, overridden_by -> auth.users
+    // profiles joins via overridden_by -> profiles.id (which references auth.users)
     const { data, error } = await supabase
         .from('tenant_feature_overrides')
         .select(`
@@ -24,7 +25,7 @@ async function handleGet({ request, env }) {
             overridden_at,
             features(id, key, name, description, category),
             tenants(business_name, slug),
-            profiles(full_name)
+            profiles!overridden_by(full_name)
         `)
         .order('overridden_at', { ascending: false });
 

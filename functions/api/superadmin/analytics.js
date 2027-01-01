@@ -14,6 +14,7 @@ async function handleGetAnalytics({ request, env }) {
     const supabase = createClient(env);
 
     // Parallel queries for stats - reuse single client
+    // NOTE: plan_id is nullable, so we fetch tenants with plan_id first, then join plans separately
     const [
         { count: totalTenants },
         { count: activeTenants },
@@ -28,19 +29,26 @@ async function handleGetAnalytics({ request, env }) {
         supabase.from('tenants').select('*', { count: 'exact', head: true }),
         supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
-        supabase.from('tenants').select('plan_id, plan_status, subscription_plans!inner(name, price, currency, billing_period)').eq('status', 'active'),
+        supabase.from('tenants').select('plan_id, plan_status').eq('status', 'active'),
         supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('rooms').select('*', { count: 'exact', head: true }).eq('status', 'available'),
         supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('booking_status', 'confirmed'),
-        supabase.from('tenants').select('payment_status, payment_received_date, plan_status, subscription_plans!inner(price, currency, billing_period)').eq('status', 'active'),
+        supabase.from('tenants').select('payment_status, payment_received_date, plan_status, plan_id').eq('status', 'active'),
         supabase.from('tenants').select('business_name, plan_end_date, plan_status').eq('plan_status', 'expired').not('plan_end_date', 'is', null)
     ]);
+
+    // Fetch subscription plans for plan distribution and revenue calculation
+    const { data: plansData } = await supabase
+        .from('subscription_plans')
+        .select('id, name, price, currency, billing_period');
+    const plansMap = new Map((plansData || []).map(p => [p.id, p]));
 
     // Compute plan distribution
     const planDist = {};
     if (planCounts) {
         for (const t of planCounts) {
-            const name = t.subscription_plans?.name || 'Unknown';
+            const plan = t.plan_id ? plansMap.get(t.plan_id) : null;
+            const name = plan?.name || 'No Plan';
             planDist[name] = (planDist[name] || 0) + 1;
         }
     }
@@ -64,13 +72,14 @@ async function handleGetAnalytics({ request, env }) {
     // Calculate revenue
     let totalRevenue = 0;
     let monthlyRevenue = 0;
+    const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
     if (revenueData) {
-        const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
         for (const t of revenueData) {
-            const price = t.subscription_plans?.price || 0;
+            const plan = t.plan_id ? plansMap.get(t.plan_id) : null;
+            const price = plan?.price || 0;
             if (t.payment_status === 'paid') {
                 totalRevenue += price;
-                if (t.payment_received_date && t.payment_received_date.startsWith(new Date().toISOString().slice(0, 7))) {
+                if (t.payment_received_date && t.payment_received_date.startsWith(currentMonth)) {
                     monthlyRevenue += price;
                 }
             }
@@ -84,7 +93,7 @@ async function handleGetAnalytics({ request, env }) {
 
     if (rooms > 0 && bookings > 0) {
         // Simplified occupancy calculation
-        avgOccupancy = Math.min(100, Math.round((totalBookings / totalRooms) * 100));
+        avgOccupancy = Math.min(100, Math.round((bookings / rooms) * 100));
     }
 
     return json({

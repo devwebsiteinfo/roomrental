@@ -5,11 +5,7 @@ title: Platform Analytics
 description: Platform analytics and insights
 ---
 
-{% include 'components/superadmin-navbar.liquid' %}
-
 <div class="admin-wrapper">
-    {% include 'components/superadmin-sidebar.liquid' %}
-
     <main class="admin-main" role="main">
         <div class="admin-content">
             <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
@@ -19,73 +15,81 @@ description: Platform analytics and insights
                 </div>
             </div>
 
-            <!-- Summary Cards -->
-            <div class="row g-3 mb-4" id="summaryCards" style="display: none;">
+            <!-- Platform Stats Summary Cards -->
+            <div class="row g-3 mb-4" id="platformStatsCards">
                 <div class="col-md-3">
                     <div class="card bg-primary text-white">
                         <div class="card-body">
                             <h6 class="card-title">Total Tenants</h6>
-                            <h3 class="card-text" id="statTotalTenants">—</h3>
+                            <h3 class="card-text" id="statTotalTenants">0</h3>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="card bg-success text-white">
-                            <div class="card-body">
-                                <h6 class="card-title">Active Tenants</h6>
-                                <h3 class="card-text" id="statActiveTenants">—</h3>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card bg-warning text-dark">
-                                <div class="card-body">
-                                    <h6 class="card-title">Suspended Tenants</h6>
-                                    <h3 class="card-text" id="statSuspendedTenants">—</h3>
-                                </div>
-                            </div>
-                        <div class="col-md-3">
-                            <div class="card bg-danger text-white">
-                                <div class="card-body">
-                                    <h6 class="card-title">Expired Subscriptions</h6>
-                                    <h3 class="card-text" id="statExpiredTenants">—</h3>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card bg-info text-white">
-                                <div class="card-body">
-                                    <h6 class="card-title">Total Properties</h6>
-                                    <h3 class="card-text" id="statTotalProperties">—</h3>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card bg-primary text-white">
-                                <div class="card-body">
-                                    <h6 class="card-title">Total Rooms</h6>
-                                    <h3 class="card-text" id="statTotalRooms">—</h3>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card bg-success text-white">
-                                <div class="card-body">
-                                    <h6 class="card-title">Active Bookings</h6>
-                                    <h3 class="card-text" id="statActiveBookings">—</h3>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card bg-secondary text-white">
-                                <div class="card-body">
-                                    <h6 class="card-title">Monthly Revenue</h6>
-                                    <h3 class="card-text" id="statMonthlyRevenue">—</h3>
-                                </div>
-                            </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Active Tenants</h6>
+                            <h3 class="card-text" id="statActiveTenants">0</h3>
                         </div>
                     </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body">
+                            <h6 class="card-title">Suspended Tenants</h6>
+                            <h3 class="card-text" id="statSuspendedTenants">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Expired Subscriptions</h6>
+                            <h3 class="card-text" id="statExpiredTenants">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Properties</h6>
+                            <h3 class="card-text" id="statTotalProperties">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Rooms</h6>
+                            <h3 class="card-text" id="statTotalRooms">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Active Bookings</h6>
+                            <h3 class="card-text" id="statActiveBookings">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Monthly Revenue</h6>
+                            <h3 class="card-text" id="statMonthlyRevenue">₹0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert for no data -->
+            <div class="alert alert-info d-none" id="noDataAlert">
+                <i class="bi bi-info-circle me-2"></i>No tenants yet. Create your first tenant to see analytics.
+            </div>
 
             <!-- Filters -->
-            <div class="card mb-4" id="filtersCard" style="display: none;">
+            <div class="card mb-4" id="filtersCard">
                 <div class="card-body">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-3">
@@ -114,38 +118,45 @@ description: Platform analytics and insights
             </div>
 
             <!-- Report Summary Cards -->
-            <div class="row g-3 mb-4" id="summaryCards" style="display: none;">
+            <div class="row g-3 mb-4" id="reportSummaryCards" style="display: none;">
                 <div class="col-md-3">
                     <div class="card bg-primary text-white">
                         <div class="card-body">
                             <h6 class="card-title">Total Rooms</h6>
-                            <h3 class="card-text" id="statTotalRooms">0</h3>
+                            <h3 class="card-text" id="summaryTotalRooms">0</h3>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="card bg-success text-white">
-                            <div class="card-body">
-                                <h6 class="card-title">Avg Occupancy</h6>
-                                <h3 class="card-text" id="summaryAvgOccupancy">0%</h3>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card bg-info text-white">
-                                <div class="card-body">
-                                    <h6 class="card-title">Total Revenue</h6>
-                                    <h3 class="card-text" id="summaryTotalRevenue">₹0</h3>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card bg-warning text-dark">
-                                <div class="card-body">
-                                    <h6 class="card-title">Total Bookings</h6>
-                                    <h3 class="card-text" id="summaryTotalBookings">0</h3>
-                                </div>
-                            </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Avg Occupancy</h6>
+                            <h3 class="card-text" id="summaryAvgOccupancy">0%</h3>
                         </div>
                     </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Revenue</h6>
+                            <h3 class="card-text" id="summaryTotalRevenue">₹0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Bookings</h6>
+                            <h3 class="card-text" id="summaryTotalBookings">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Not Available Alert -->
+            <div class="alert alert-warning d-none" id="featureNotAvailableAlert">
+                <i class="bi bi-exclamation-triangle me-2"></i>This reporting feature is not available in your current plan.
+            </div>
 
             <!-- Report Table -->
             <div class="card" id="reportTableCard" style="display: none;">
@@ -157,6 +168,9 @@ description: Platform analytics and insights
                             <option value="50">50 per page</option>
                             <option value="100">100 per page</option>
                         </select>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnExportCSV" disabled>
+                            <i class="bi bi-download me-1"></i> Export CSV
+                        </button>
                     </div>
                 </div>
                 <div class="card-body p-0">
@@ -197,8 +211,9 @@ import { initAuth, hasRole, onAuthChange } from '/assets/js/auth.js';
 await initAuth();
 
 let currentReportData = null;
+let currentReportType = 'occupancy';
 let currentPage = 1;
-const tablePageSize = 20;
+let tablePageSize = 20;
 
 // Load reports page
 async function loadReportsPage() {
@@ -206,6 +221,7 @@ async function loadReportsPage() {
 
     try {
         await loadProperties();
+        await loadPlatformStats();
         // Set default dates (last 30 days)
         const today = new Date();
         const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
@@ -222,15 +238,45 @@ async function loadProperties() {
         const data = await api.tenant.getProperties({ limit: 100 });
         const allProperties = data.properties || [];
         const selector = document.getElementById('reportPropertySelector');
-        selector.innerHTML = '<option value="">All Properties</option>';
-        allProperties.forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p.id;
-            opt.textContent = `${p.name} (${p.slug})`;
-            selector.appendChild(opt);
-        });
+        if (selector) {
+            selector.innerHTML = '<option value="">All Properties</option>';
+            allProperties.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.slug})`;
+                selector.appendChild(opt);
+            });
+        }
     } catch (error) {
         console.error('Load properties error:', error);
+    }
+}
+
+async function loadPlatformStats() {
+    try {
+        const data = await api.superadmin.getAnalytics();
+        const stats = data;
+
+        // Update platform stats cards
+        document.getElementById('statTotalTenants').textContent = formatNumber(stats.total_tenants || 0);
+        document.getElementById('statActiveTenants').textContent = formatNumber(stats.active_tenants || 0);
+        document.getElementById('statSuspendedTenants').textContent = formatNumber(stats.suspended_tenants || 0);
+        document.getElementById('statExpiredTenants').textContent = formatNumber(stats.expired_subscriptions || 0);
+        document.getElementById('statTotalProperties').textContent = formatNumber(stats.total_properties || 0);
+        document.getElementById('statTotalRooms').textContent = formatNumber(stats.total_rooms || 0);
+        document.getElementById('statActiveBookings').textContent = formatNumber(stats.active_bookings || 0);
+        document.getElementById('statMonthlyRevenue').textContent = formatCurrency(stats.monthly_revenue || 0);
+
+        // Show/hide no data alert
+        if (stats.total_tenants === 0) {
+            document.getElementById('noDataAlert').classList.remove('d-none');
+        } else {
+            document.getElementById('noDataAlert').classList.add('d-none');
+        }
+
+    } catch (error) {
+        console.error('Load platform stats error:', error);
+        showError('Error', 'Failed to load platform stats');
     }
 }
 
@@ -256,7 +302,7 @@ async function generateReport() {
 
     // Hide previous results
     document.getElementById('featureNotAvailableAlert').classList.add('d-none');
-    document.getElementById('summaryCards').style.display = 'none';
+    document.getElementById('reportSummaryCards').style.display = 'none';
     document.getElementById('reportTableCard').style.display = 'none';
 
     try {
@@ -295,7 +341,7 @@ function renderReport(data) {
     document.getElementById('featureNotAvailableAlert').classList.add('d-none');
 
     // Show summary cards
-    document.getElementById('summaryCards').style.display = 'flex';
+    document.getElementById('reportSummaryCards').style.display = 'flex';
 
     // Update summary cards
     if (currentReportType === 'occupancy') {
@@ -314,8 +360,6 @@ function renderReport(data) {
         document.getElementById('summaryTotalRevenue').textContent = formatCurrency(data.summary?.total_revenue || 0);
         document.getElementById('summaryTotalBookings').textContent = formatNumber(data.summary?.total_bookings || 0);
     }
-
-    document.getElementById('summaryCards').style.display = 'flex';
 
     // Render table
     renderReportTable(data);

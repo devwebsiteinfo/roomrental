@@ -5,11 +5,7 @@ title: Profile
 description: Superadmin Profile
 ---
 
-{% include 'components/superadmin-navbar.liquid' %}
-
 <div class="admin-wrapper">
-    {% include 'components/superadmin-sidebar.liquid' %}
-
     <main class="admin-main" role="main">
         <div class="admin-content">
             <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -63,8 +59,6 @@ description: Superadmin Profile
                 </div>
             </div>
         </div>
-    </main>
-</div>
 
 <!-- Change Password Modal -->
 <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
@@ -186,16 +180,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // Sign out all sessions
-    document.getElementById('btnSignOutAll')?.addEventListener('click', async () => {
-        if (!confirm('Are you sure you want to sign out of all sessions?')) return;
-
-        try {
-            // TODO: Implement sign out all sessions
-            showSuccess('Success', 'All sessions signed out');
-        } catch (error) {
-            showError('Error', error.message);
-        }
-    });
 });
 </script>

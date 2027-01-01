@@ -1,5 +1,67 @@
 # CHANGELOG
 
+## v1.07.30 — 1 January 2027 (Bug Fixes: 7 Critical Issues — Plans Syntax, Profile Sign Out, Analytics 500, Tenant Overrides 500, Analytics UI, Amenities Layout)
+
+### Bug Fixes
+
+**ISSUE 1 — GET /api/superadmin/tenant-feature-overrides returns 500**
+- **File:** `functions/api/superadmin/tenant-feature-overrides.js`
+- **Issue:** Join to `profiles` table failed — `overridden_by` column references `auth.users(id)`, not `profiles(id)` directly. The `profiles` table has `id` referencing `auth.users(id)`, so they're siblings, not parent-child.
+- **Fix:** Changed `profiles(full_name)` to `profiles!overridden_by(full_name)` to explicitly specify the FK relationship via the `overridden_by` column.
+- **Verification:** Matches working pattern in `functions/api/superadmin/tenants/[id]/features.js`
+
+**ISSUE 2 — GET /api/superadmin/analytics returns 500**
+- **File:** `functions/api/superadmin/analytics.js`
+- **Issues:**
+  1. `!inner` joins on `subscription_plans` failed when `plan_id` is NULL (nullable FK)
+  2. `totalBookings` variable undefined (should be `bookings`)
+  3. Revenue calculation used `t.subscription_plans?.price` but query didn't join plans properly
+- **Fix:**
+  - Removed `!inner` joins; fetch tenants with `plan_id` only, then fetch `subscription_plans` separately and merge in JS
+  - Fixed `totalBookings` → `bookings` typo in occupancy calculation
+  - Added `plansMap` for efficient plan lookup by ID
+- **Verification:** `node --check` passes; logic matches working patterns
+
+**ISSUE 3 — /superadmin/plans page shows empty "Loading..." forever (JS SyntaxError)**
+- **File:** `src/superadmin/plans.liquid`
+- **Root Cause:** Inline script contained pricing page code that didn't belong there, duplicate `DOMContentLoaded` listeners, and missing `planForm` submit handler. Also duplicate navbar/sidebar includes from layout.
+- **Fix:** Completely rewrote the script to only include plans-related code; removed pricing page code; fixed `planForm` submit handler; removed duplicate navbar/sidebar includes (layout already includes them).
+- **Verification:** `node --check` on extracted inline JS passes; built HTML has no navbar/sidebar duplication
+
+**ISSUE 4 — /superadmin/profile Sign Out All Sessions button not working**
+- **Files:** `src/_includes/layouts/superadmin.liquid`, `src/superadmin/profile.liquid`
+- **Issue:** Button `#btnSignOutAll` had no event handler in layout (only in profile page with TODO comment). Regular logout buttons used event delegation on `document`.
+- **Fix:** Extended event delegation in superadmin layout to handle `#btnSignOutAll` with confirmation dialog; removed duplicate handler from profile page.
+- **Verification:** Both logout and sign-out-all use same `doLogout()` → redirect pattern
+
+**ISSUE 5 — /superadmin/analytics has no footer**
+- **Finding:** Settings and audit pages also have no footer (same layout). Superadmin dashboard pages intentionally omit public footer. **No action needed** — consistent behavior.
+
+**ISSUE 6 — #summaryCards display:none on /superadmin/analytics/**
+- **File:** `src/superadmin/analytics.liquid`
+- **Issue:** Duplicate `id="summaryCards"` (invalid HTML), first instance hidden with `style="display: none;"`, JS only showed first instance. Platform stats cards hidden by default.
+- **Fix:** Renamed platform stats container to `id="platformStatsCards"`, report summary to `id="reportSummaryCards"`; removed `display: none` from platform stats; cards now show with 0 values by default; added "No tenants yet" alert when `total_tenants === 0`.
+- **Verification:** Built HTML has unique IDs; platform stats visible by default
+
+**ISSUE 7 — /amenities/ card layout broken (excessive heights)**
+- **File:** `src/public/amenities.liquid`
+- **Issue:** Cards had `.h-100` class forcing them to fill flexbox-stretched column heights (7000px+). Columns were correctly structured (not nested).
+- **Fix:** Removed `.h-100` from all cards; added `.align-items-start` to parent `.row` to prevent flexbox stretching.
+- **Verification:** Built HTML confirms changes; cards now size to content
+
+### Layout Consistency Fix (All Superadmin Pages)
+- **Files:** `src/superadmin/index.liquid`, `src/superadmin/tenants.liquid`, `src/superadmin/plans.liquid`, `src/superadmin/features.liquid`, `src/superadmin/settings.liquid`, `src/superadmin/audit.liquid`, `src/superadmin/profile.liquid`
+- **Issue:** All superadmin pages included navbar/sidebar components that are already included by `layouts/superadmin.liquid`, causing duplicate HTML.
+- **Fix:** Removed `{% include 'components/superadmin-navbar.liquid' %}` and `{% include 'components/superadmin-sidebar.liquid' %}` from all pages; removed extra closing `</main></div>` tags.
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: green (0.71s)
+- `node --check` on all modified function files: passes
+- `node --check` on extracted inline JS from built plans.html: passes
+- Built superadmin pages: no navbar/sidebar duplication
+- Built analytics page: unique IDs, platform stats visible by default
+- Built amenities page: no `h-100`, has `align-items-start`
+
 ## v1.07.29 — 1 January 2027 (Build Fix: Duplicate Variable Declarations in Analytics)
 
 ### Bug Fixes
