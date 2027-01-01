@@ -5,6 +5,7 @@
 
 import { dbError, createClient } from '../../lib/supabase.js';
 import { withGuard, requireSuperadmin } from '../../lib/rbac.js';
+import { json } from '../../lib/session.js';
 
 /**
  * GET /api/superadmin/analytics
