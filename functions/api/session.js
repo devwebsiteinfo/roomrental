@@ -8,7 +8,6 @@
 import { configured, loadSession, makeCookie, clearCookie, authCall, json } from '../lib/session.js';
 import { createClient } from '../lib/supabase.js';
 import { validateUUID, dbError } from '../lib/supabase.js';
-import { json } from '../../lib/session.js';
 
 /**
  * POST /api/session - Login with email and password
