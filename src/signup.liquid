@@ -1,0 +1,170 @@
+---
+layout: layouts/public
+permalink: /signup/index.html
+title: "Sign Up | RoomRental"
+description: "Sign up for RoomRental - Multi-tenant Hotel Booking SaaS"
+---
+
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100 py-5">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold">Create Your Account</h2>
+                        <p class="text-muted">Sign up to manage your hotel with RoomRental</p>
+                    </div>
+
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Invitation Only</strong> - RoomRental is currently in private beta.
+                        Sign up is available by invitation only. If you have an invitation code,
+                        please enter it below. Otherwise, please contact our sales team.
+                    </div>
+
+                    <form id="signupForm" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="inviteCode">Invitation Code <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="inviteCode" name="invite_code" required placeholder="Enter your invitation code">
+                            <div class="form-text">Enter the invitation code you received via email</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="email">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required autocomplete="email" placeholder="your@email.com">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="fullName">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fullName" name="full_name" required placeholder="John Doe">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="password">Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password" required minlength="8" placeholder="••••••••">
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">At least 8 characters</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="confirmPassword">Confirm Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" required minlength="8">
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="/terms" class="text-decoration-none">Terms of Service</a> and <a href="/privacy" class="text-decoration-none">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <div id="signupError" class="alert alert-danger d-none mb-3" role="alert"></div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2" id="signupBtn">
+                            <span class="spinner-border spinner-border-sm d-none me-2" id="signupSpinner" role="status" aria-hidden="true"></span>
+                            <span id="signupBtnText">Create Account</span>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted mb-0">Already have an account? <a href="/login" class="text-decoration-none">Sign In</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { showError, showSuccess, esc } from '/assets/js/utils.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('signupForm');
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+    const toggleBtn = document.getElementById('togglePassword');
+    const signupBtn = document.getElementById('signupBtn');
+    const signupBtnText = document.getElementById('signupBtnText');
+    const signupSpinner = document.getElementById('signupSpinner');
+    const errorAlert = document.getElementById('signupError');
+    const errorMessage = errorAlert?.querySelector('.error-message') || errorAlert;
+
+    // Toggle password visibility
+    toggleBtn?.addEventListener('click', () => {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+        confirmInput.type = type;
+        toggleBtn.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+    });
+
+    // Password confirmation validation
+    confirmInput?.addEventListener('input', () => {
+        if (confirmInput.value && confirmInput.value !== passwordInput.value) {
+            confirmInput.setCustomValidity('Passwords do not match');
+        } else {
+            confirmInput.setCustomValidity('');
+        }
+    });
+
+    // Form submission
+    document.getElementById('signupForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Clear previous errors
+        errorAlert.classList.add('d-none');
+        errorMessage.textContent = '';
+
+        // Validate
+        const form = document.getElementById('signupForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const formData = new FormData(document.getElementById('signupForm'));
+        const data = Object.fromEntries(formData);
+
+        // Validate passwords match
+        if (data.password !== data.confirm_password) {
+            showError('Passwords do not match');
+            return;
+        }
+
+        // Disable button
+        signupBtn.disabled = true;
+        signupBtnText.textContent = 'Creating Account...';
+        signupSpinner.classList.remove('d-none');
+
+        try {
+            // TODO: Implement actual signup API call
+            // const result = await api.signup(data);
+
+            // For now, simulate success
+            showSuccess('Account Created', 'Your account has been created. Please check your email to verify your account.');
+
+            // Redirect to login after delay
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 3000);
+        } catch (error) {
+            showError('Signup Failed', error.message);
+        } finally {
+            signupBtn.disabled = false;
+            signupBtnText.textContent = 'Create Account';
+            signupSpinner.classList.add('d-none');
+        }
+    });
+
+    // Password visibility toggle
+    toggleBtn?.addEventListener('click', () => {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+        confirmPasswordInput.type = type;
+        toggleBtn.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+    });
+});
+</script>

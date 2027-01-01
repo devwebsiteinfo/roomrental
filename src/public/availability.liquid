@@ -21,11 +21,11 @@ js: /assets/js/availability.js
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label" for="checkIn">Check-in <span class="text-danger">*</span></label>
-                                    <input type="date" class="form-control" id="checkIn" name="check_in" required>
+                                    <input type="date" class="form-control" id="checkIn" name="check_in" required min="">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="checkOut">Check-out <span class="text-danger">*</span></label>
-                                    <input type="date" class="form-control" id="checkOut" name="check_out" required>
+                                    <input type="date" class="form-control" id="checkOut" name="check_out" required min="">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="guests">Guests</label>
@@ -99,6 +99,11 @@ js: /assets/js/availability.js
 import api from '/assets/js/api-client.js';
 import { formatCurrency, esc, showError, showWarning } from '/assets/js/utils.js';
 import { initAvailabilitySearch } from '/assets/js/availability.js';
+
+// Set minimum date for check-in/check-out to today
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('checkIn').min = today;
+document.getElementById('checkOut').min = today;
 
 // Initialize availability search
 document.addEventListener('DOMContentLoaded', () => {

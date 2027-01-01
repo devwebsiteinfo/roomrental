@@ -1,0 +1,172 @@
+---
+layout: layouts/public
+permalink: /demo/index.html
+title: "Request a Demo | RoomRental"
+description: "Request a personalized demo of RoomRental - Multi-tenant Hotel Booking SaaS"
+---
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-calendar-check" style="font-size: 2rem;"></i>
+                        </div>
+                        <h1 class="display-5 fw-bold">Request a Demo</h1>
+                        <p class="lead text-muted">See how RoomRental can transform your hotel management</p>
+                    </div>
+
+                    <form id="demoForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="fullName">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="fullName" name="full_name" required placeholder="John Doe">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">Business Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email" required placeholder="john@hotel.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="phone">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" placeholder="+91 98765 43210">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="company">Hotel/Business Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="company" name="company" required placeholder="Grand Palace Hotel">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="propertyCount">Number of Properties</label>
+                                <select class="form-select" id="propertyCount" name="property_count">
+                                    <option value="">Select...</option>
+                                    <option value="1">1 Property</option>
+                                    <option value="2-5">2-5 Properties</option>
+                                    <option value="6-10">6-10 Properties</option>
+                                    <option value="10+">10+ Properties</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="roomCount">Total Rooms (Approx.)</label>
+                                <select class="form-select" id="roomCount" name="room_count">
+                                    <option value="">Select...</option>
+                                    <option value="1-20">1-20 Rooms</option>
+                                    <option value="21-50">21-50 Rooms</option>
+                                    <option value="51-100">51-100 Rooms</option>
+                                    <option value="101-200">101-200 Rooms</option>
+                                    <option value="200+">200+ Rooms</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="currentPms">Current PMS/Software</label>
+                                <input type="text" class="form-control" id="currentPms" name="current_pms" placeholder="e.g., Opera, Cloudbeds, Hotelogix, Custom">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="timeline">Decision Timeline</label>
+                                <select class="form-select" id="timeline" name="timeline">
+                                    <option value="">Select...</option>
+                                    <option value="immediate">Immediate (Within 1 month)</option>
+                                    <option value="1-3">1-3 Months</option>
+                                    <option value="3-6">3-6 Months</option>
+                                    <option value="6-12">6-12 Months</option>
+                                    <option value="exploring">Just Exploring</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="message">Message / Requirements</label>
+                                <textarea class="form-control" id="message" name="message" rows="4" placeholder="Tell us about your specific needs, challenges, or questions..."></textarea>
+                            </div>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="/terms" class="text-decoration-none">Terms of Service</a> and <a href="/privacy" class="text-decoration-none">Privacy Policy</a>
+                            </label>
+                        </div>
+                        <div id="demoError" class="alert alert-danger d-none mb-3" role="alert"></div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="demoBtn">
+                            <span class="spinner-border spinner-border-sm d-none me-2" id="demoSpinner" role="status" aria-hidden="true"></span>
+                            <span id="demoBtnText">Request Demo</span>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted mb-0">Questions? <a href="/contact" class="text-decoration-none">Contact Sales</a> or email <a href="mailto:sales@roomrental.com" class="text-decoration-none">sales@roomrental.com</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { showError, showSuccess } from '/assets/js/utils.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('demoForm');
+    const submitBtn = document.getElementById('demoBtn');
+    const btnText = document.getElementById('demoBtnText');
+    const spinner = document.getElementById('demoSpinner');
+    const errorDiv = document.getElementById('demoError');
+
+    form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Clear previous errors
+        errorDiv.classList.add('d-none');
+        errorDiv.textContent = '';
+
+        // Validate required fields
+        const requiredFields = ['fullName', 'email', 'company'];
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            const input = document.getElementById(field);
+            if (!input.value.trim()) {
+                input.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                input.classList.remove('is-invalid');
+            }
+        });
+
+        // Email validation
+        const email = document.getElementById('email').value;
+        if (email && !email.includes('@')) {
+            document.getElementById('email').classList.add('is-invalid');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            return;
+        }
+
+        // Collect form data
+        const formData = new FormData(document.getElementById('demoForm'));
+        const data = Object.fromEntries(formData);
+
+        // Disable button
+        submitBtn.disabled = true;
+        btnText.textContent = 'Submitting...';
+        spinner.classList.remove('d-none');
+
+        try {
+            // TODO: Implement actual demo request API call
+            // const result = await api.requestDemo(data);
+
+            // Simulate success for now
+            showSuccess('Demo Requested!', 'Our sales team will contact you within 24 hours to schedule your personalized demo.');
+
+            // Reset form
+            form.reset();
+
+        } catch (error) {
+            showError('Submission Failed', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            btnText.textContent = 'Request Demo';
+            spinner.classList.add('d-none');
+        }
+    });
+});
+</script>

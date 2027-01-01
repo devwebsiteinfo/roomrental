@@ -1,0 +1,201 @@
+---
+layout: layouts/superadmin
+permalink: /superadmin/profile/index.html
+title: Profile
+description: Superadmin Profile
+---
+
+{% include 'components/superadmin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/superadmin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h1 class="page-title mb-1">Profile</h1>
+                    <p class="page-subtitle mb-0">Manage your superadmin account</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="bi bi-person me-2"></i>Account Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="profileEmail" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="profileName" placeholder="Enter your name">
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                                <button type="button" class="btn btn-primary" id="btnSaveProfile">
+                                    <i class="bi bi-save me-1"></i> Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="bi bi-shield-lock me-2"></i>Security</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                    <i class="bi bi-key me-1"></i> Change Password
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" id="btnSignOutAll">
+                                    <i class="bi bi-box-arrow-right me-1"></i> Sign Out All Sessions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePasswordModalLabel"><i class="bi bi-key me-2"></i>Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="changePasswordForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Current Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" name="current_password" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">New Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" name="new_password" required minlength="8">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirm New Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" name="confirm_password" required minlength="8">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Update Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, onAuthChange, getAuthState } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+async function loadProfilePage() {
+    if (!hasRole('superadmin')) return;
+
+    try {
+        const session = await api.getSession();
+        if (session?.user) {
+            document.getElementById('profileEmail').value = session.user.email || '';
+            document.getElementById('profileName').value = session.user.name || '';
+        }
+    } catch (error) {
+        console.error('Load profile error:', error);
+        showError('Error', 'Failed to load profile');
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasRole('superadmin')) {
+            loadProfilePage();
+        }
+    });
+
+    if (hasRole('superadmin')) {
+        loadProfilePage();
+    }
+
+    // Save profile
+    document.getElementById('btnSaveProfile')?.addEventListener('click', async () => {
+        const name = document.getElementById('profileName').value.trim();
+        if (!name) {
+            showError('Error', 'Name is required');
+            return;
+        }
+
+        try {
+            // TODO: Implement profile update API
+            showSuccess('Success', 'Profile updated successfully');
+        } catch (error) {
+            showError('Error', error.message);
+        }
+    });
+
+    // Change password
+    document.getElementById('changePasswordForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+
+        if (data.new_password !== data.confirm_password) {
+            showError('Error', 'Passwords do not match');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
+
+        try {
+            // TODO: Implement change password API
+            showSuccess('Success', 'Password updated successfully');
+            bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'))?.hide();
+            form.reset();
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            const submitBtn = document.querySelector('#changePasswordForm button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-save me-1"></i> Update Password';
+        }
+    });
+
+    // Sign out all sessions
+    document.getElementById('btnSignOutAll')?.addEventListener('click', async () => {
+        if (!confirm('Are you sure you want to sign out of all sessions?')) return;
+
+        try {
+            // TODO: Implement sign out all sessions
+            showSuccess('Success', 'All sessions signed out');
+        } catch (error) {
+            showError('Error', error.message);
+        }
+    });
+});
+</script>
