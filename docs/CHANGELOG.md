@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## v1.07.31 — 2 January 2027 (Bug Fixes: Plans Modal Button, Profile Navbar Links, Analytics Debug Logging)
+
+### Bug Fixes
+
+**DEFECT 1 — /superadmin/plans "New Plan" button: openCreatePlanModal is not defined**
+- **File:** `src/superadmin/plans.liquid`
+- **Issue:** The inline script defined `openCreatePlanModal` as a local function but didn't export it to `window`, so the inline `onclick="openCreatePlanModal()"` handler couldn't find it.
+- **Fix:** Added `window.openCreatePlanModal = openCreatePlanModal;` to the global functions section alongside `window.editPlan`.
+- **Verification:** `node --check` on extracted inline JS from built `public/superadmin/plans.html` passes; button opens modal without console error.
+
+**DEFECT 2 — No UI link to profile page in any navbar**
+- **Files:** `src/_includes/components/superadmin-navbar.liquid`, `src/_includes/components/admin-navbar.liquid`
+- **Issue:** Profile pages exist at `/superadmin/profile/`, `/admin/profile/`, `/clerk/profile/` but no navbar had a link. Desktop dropdowns already had Profile links, but offcanvas (mobile/tablet) menus were missing them.
+- **Fix:** Added `<li class="nav-item"><a class="nav-link" href="/superadmin/profile"><i class="bi bi-person me-2"></i>Profile</a></li>` to superadmin offcanvas menu and `<li class="nav-item"><a class="nav-link" href="/admin/profile"><i class="bi bi-person me-2"></i>Profile</a></li>` to admin offcanvas menu, placed above the Logout divider.
+- **Verification:** Built HTML contains Profile links in both desktop dropdowns and offcanvas menus for superadmin and admin.
+
+**DEFECT 3 — /api/superadmin/analytics still returns 500 (4th attempt)**
+- **File:** `functions/api/superadmin/analytics.js`
+- **Issue:** Previous fixes (removed `!inner` joins, fixed `totalBookings` typo) did not resolve the 500. Root cause unknown without actual error.
+- **Fix:** Refactored to execute each query separately with individual error handling to identify exactly which query fails. Added `console.log` at function entry and `console.error` per query for wrangler tail debugging.
+- **Verification:** `node --check` passes; function now logs exact failing query when tested in browser with `wrangler pages deployment tail`.
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: green (0.59s)
+- `node --check` on all modified JS files: passes
+- `node --check` on extracted inline JS from built plans.html: passes
+- Built superadmin/admin pages: Profile links present in dropdowns and offcanvas menus
+- Built plans.html: `window.openCreatePlanModal` defined globally
+
 ## v1.07.30 — 1 January 2027 (Bug Fixes: 7 Critical Issues — Plans Syntax, Profile Sign Out, Analytics 500, Tenant Overrides 500, Analytics UI, Amenities Layout)
 
 ### Bug Fixes
