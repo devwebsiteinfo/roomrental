@@ -2,10 +2,10 @@
  * Superadmin Plan Features API
  * GET /api/superadmin/plans/:id/features - Get features for a plan
  */
-import { dbError } from '../../../lib/supabase.js';
-import { withGuard, requireSuperadmin } from '../../../lib/rbac.js';
-import { createClient } from '../../../lib/supabase.js';
-import { json } from '../../../lib/session.js';
+import { dbError } from '../../../../lib/supabase.js';
+import { withGuard, requireSuperadmin } from '../../../../lib/rbac.js';
+import { createClient } from '../../../../lib/supabase.js';
+import { json } from '../../../../lib/session.js';
 
 async function handleGet({ request, env, params }) {
     const supabase = createClient(env);
