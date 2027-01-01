@@ -1,0 +1,1986 @@
+---
+layout: layouts/admin
+permalink: /admin/pricing/index.html
+title: Pricing Management
+description: Manage pricing rules and additional charges
+---
+
+{% include 'components/admin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/admin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Pricing Management</h1>
+                    <p class="page-subtitle mb-0">Manage pricing rules and additional charges</p>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <ul class="nav nav-tabs mb-4" id="pricingTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pricingRulesTab" data-bs-toggle="tab" data-bs-target="#pricingRules" type="button" role="tab">
+                        <i class="bi bi-tag me-1"></i> Pricing Rules
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="additionalChargesTab" data-bs-toggle="tab" data-bs-target="#additionalCharges" type="button" role="tab">
+                        <i class="bi bi-plus-circle me-1"></i> Additional Charges
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="pricingTabsContent">
+                <!-- Pricing Rules Tab -->
+                <div class="tab-pane fade show active" id="pricingRules" role="tabpanel">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <h5 class="card-title mb-0"><i class="bi bi-tag me-2"></i>Pricing Rules</h5>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPricingRuleModal">
+                                <i class="bi bi-plus-circle me-1"></i> New Pricing Rule
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Property</label>
+                                    <select class="form-select" id="prPropertySelector">
+                                        <option value="">All Properties</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Rule Type</label>
+                                    <select class="form-select" id="prRuleTypeFilter">
+                                        <option value="">All Types</option>
+                                        <option value="seasonal">Seasonal</option>
+                                        <option value="weekend">Weekend</option>
+                                        <option value="date_specific">Date Specific</option>
+                                        <option value="special_date">Special Date</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-select" id="prStatusFilter">
+                                        <option value="">All Status</option>
+                                        <option value="true">Active</option>
+                                        <option value="false">Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0" id="pricingRulesTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Property</th>
+                                            <th>Type</th>
+                                            <th>Adjustment</th>
+                                            <th>Dates / Days</th>
+                                            <th>Priority</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4 text-muted">
+                                                <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                                Loading...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="card-footer">
+                                <nav aria-label="Pagination">
+                                    <ul class="pagination justify-content-center mb-0" id="prPricingRulesPagination"></ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Charges Tab -->
+                <div class="tab-pane fade" id="additionalCharges" role="tabpanel">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <h5 class="card-title mb-0"><i class="bi bi-plus-circle me-2"></i>Additional Charges</h5>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAdditionalChargeModal">
+                                <i class="bi bi-plus-circle me-1"></i> New Additional Charge
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Property</label>
+                                    <select class="form-select" id="acPropertySelector">
+                                        <option value="">All Properties</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Charge Type</label>
+                                    <select class="form-select" id="acChargeTypeFilter">
+                                        <option value="">All Types</option>
+                                        <option value="extra_bed">Extra Bed</option>
+                                        <option value="breakfast">Breakfast</option>
+                                        <option value="early_checkin">Early Check-in</option>
+                                        <option value="late_checkout">Late Checkout</option>
+                                        <option value="cot">Cot</option>
+                                        <option value="airport_transfer">Airport Transfer</option>
+                                        <option value="spa">Spa</option>
+                                        <option value="laundry">Laundry</option>
+                                        <option value="parking">Parking</option>
+                                        <option value="wifi">WiFi</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-select" id="acStatusFilter">
+                                        <option value="">All Status</option>
+                                        <option value="true">Active</option>
+                                        <option value="false">Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0" id="additionalChargesTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Property</th>
+                                            <th>Type</th>
+                                            <th>Amount</th>
+                                            <th>Taxable</th>
+                                            <th>Per Night</th>
+                                            <th>Per Room</th>
+                                            <th>Per Guest</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="11" class="text-center py-4 text-muted">
+                                                <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                                Loading...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="card-footer">
+                                <nav aria-label="Pagination">
+                                    <ul class="pagination justify-content-center mb-0" id="acPagination"></ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Create Pricing Rule Modal -->
+<div class="modal fade" id="createPricingRuleModal" tabindex="-1" aria-labelledby="createPricingRuleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createPricingRuleModalLabel"><i class="bi bi-plus-circle me-2"></i>Create New Pricing Rule</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createPricingRuleForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Property <span class="text-danger">*</span></label>
+                            <select class="form-select" name="property_id" required id="crPropertyId">
+                                <option value="">Select Property</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rule Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required placeholder="Summer Peak Season">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Rule Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="rule_type" required id="crRuleType">
+                                <option value="seasonal">Seasonal</option>
+                                <option value="weekend">Weekend</option>
+                                <option value="date_specific">Date Specific</option>
+                                <option value="special_date">Special Date</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Adjustment Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="adjustment_type" required id="crAdjustmentType">
+                                <option value="fixed">Fixed Amount</option>
+                                <option value="percentage">Percentage</option>
+                                <option value="multiplier">Multiplier</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Adjustment Value <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text" id="adjTypePrefix">₹</span>
+                                <input type="number" class="form-control" name="adjustment_value" required step="0.01" min="0" id="crAdjustmentValue">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Priority</label>
+                            <input type="number" class="form-control" name="priority" value="0" min="0" id="crPriority">
+                        </div>
+                        <div class="col-md-4 d-none" id="crDateFields">
+                            <label class="form-label">Start Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="start_date" required id="crStartDate">
+                        </div>
+                        <div class="col-md-4 d-none" id="crEndDateField">
+                            <label class="form-label">End Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="end_date" required id="crEndDate">
+                        </div>
+                        <div class="col-md-4 d-none" id="crDaysOfWeekField">
+                            <label class="form-label">Days of Week <span class="text-danger">*</span></label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="0" id="dow0">
+                                <label class="form-check-label" for="dow0">Sun</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="1" id="dow1">
+                                <label class="form-check-label" for="dow1">Mon</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="2" id="dow2">
+                                <label class="form-check-label" for="dow2">Tue</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="3" id="dow3">
+                                <label class="form-check-label" for="dow3">Wed</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="4" id="dow4">
+                                <label class="form-check-label" for="dow4">Thu</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="5" id="dow5">
+                                <label class="form-check-label" for="dow5">Fri</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="6" id="dow6">
+                                <label class="form-check-label" for="dow6">Sat</label>
+                            </div>
+                            <div class="form-text">Select days (0=Sun, 6=Sat). Required for weekend rules.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Adjustment Value <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text" id="adjTypePrefixCreate">₹</span>
+                                <input type="number" class="form-control" name="adjustment_value" required step="0.01" min="0" id="crAdjustmentValue2">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="crIsActive" checked>
+                                <label class="form-check-label" for="crIsActive">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Create Pricing Rule
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Pricing Rule Modal -->
+<div class="modal fade" id="editPricingRuleModal" tabindex="-1" aria-labelledby="editPricingRuleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPricingRuleModalLabel"><i class="bi bi-pencil me-2"></i>Edit Pricing Rule</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editPricingRuleForm">
+                <input type="hidden" name="id" id="editPricingRuleId">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Rule Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required id="erName">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Rule Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="rule_type" required id="erRuleType">
+                                <option value="seasonal">Seasonal</option>
+                                <option value="weekend">Weekend</option>
+                                <option value="date_specific">Date Specific</option>
+                                <option value="special_date">Special Date</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Adjustment Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="adjustment_type" required id="erAdjustmentType">
+                                <option value="fixed">Fixed Amount</option>
+                                <option value="percentage">Percentage</option>
+                                <option value="multiplier">Multiplier</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Adjustment Value <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text" id="adjTypePrefixEdit">₹</span>
+                                <input type="number" class="form-control" name="adjustment_value" required step="0.01" min="0" id="erAdjustmentValue">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Priority</label>
+                            <input type="number" class="form-control" name="priority" min="0" id="erPriority">
+                        </div>
+                        <div class="col-md-4" id="erDateFields">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-control" name="start_date" id="erStartDate">
+                        </div>
+                        <div class="col-md-4" id="erEndDateField">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-control" name="end_date" id="erEndDate">
+                        </div>
+                        <div class="col-md-4" id="erDaysOfWeekField">
+                            <label class="form-label">Days of Week</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="0" id="erDow0">
+                                <label class="form-check-label" for="erDow0">Sun</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="1" id="erDow1">
+                                <label class="form-check-label" for="erDow1">Mon</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="2" id="erDow2">
+                                <label class="form-check-label" for="erDow2">Tue</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="3" id="erDow3">
+                                <label class="form-check-label" for="erDow3">Wed</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="4" id="erDow4">
+                                <label class="form-check-label" for="erDow4">Thu</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="5" id="erDow5">
+                                <label class="form-check-label" for="erDow5">Fri</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="days_of_week" value="6" id="erDow6">
+                                <label class="form-check-label" for="erDow6">Sat</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Adjustment Value</label>
+                            <div class="input-group">
+                                <span class="input-group-text" id="adjTypePrefixEdit">₹</span>
+                                <input type="number" class="form-control" name="adjustment_value" step="0.01" min="0" id="erAdjustmentValue">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="erIsActive">
+                                <label class="form-check-label" for="erIsActive">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Create Additional Charge Modal -->
+<div class="modal fade" id="createAdditionalChargeModal" tabindex="-1" aria-labelledby="createAdditionalChargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createAdditionalChargeModalLabel"><i class="bi bi-plus-circle me-2"></i>Create New Additional Charge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createAdditionalChargeForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Property <span class="text-danger">*</span></label>
+                            <select class="form-select" name="property_id" required id="caPropertyId">
+                                <option value="">Select Property</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Charge Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required placeholder="Extra Bed, Breakfast, etc.">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Charge Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="charge_type" required id="caChargeType">
+                                <option value="">Select Type</option>
+                                <option value="extra_bed">Extra Bed</option>
+                                <option value="breakfast">Breakfast</option>
+                                <option value="early_checkin">Early Check-in</option>
+                                <option value="late_checkout">Late Checkout</option>
+                                <option value="cot">Cot</option>
+                                <option value="airport_transfer">Airport Transfer</option>
+                                <option value="spa">Spa</option>
+                                <option value="laundry">Laundry</option>
+                                <option value="parking">Parking</option>
+                                <option value="wifi">WiFi</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Amount <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="amount" required step="0.01" min="0" id="caAmount">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Taxable</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_taxable" id="caIsTaxable">
+                                <label class="form-check-label" for="caIsTaxable">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Per Night</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_per_night" id="caIsPerNight">
+                                <label class="form-check-label" for="caIsPerNight">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Per Room</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_per_room" id="caIsPerRoom">
+                                <label class="form-check-label" for="caIsPerRoom">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Per Guest</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_per_guest" id="caIsPerGuest">
+                                <label class="form-check-label" for="caIsPerGuest">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="caIsActive" checked>
+                                <label class="form-check-label" for="caIsActive">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Create Additional Charge
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Additional Charge Modal -->
+<div class="modal fade" id="editAdditionalChargeModal" tabindex="-1" aria-labelledby="editAdditionalChargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editAdditionalChargeModalLabel"><i class="bi bi-pencil me-2"></i>Edit Additional Charge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editAdditionalChargeForm">
+                <input type="hidden" name="id" id="editAdditionalChargeId">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Charge Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required id="eaName">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Charge Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="charge_type" required id="eaChargeType">
+                                <option value="extra_bed">Extra Bed</option>
+                                <option value="breakfast">Breakfast</option>
+                                <option value="early_checkin">Early Check-in</option>
+                                <option value="late_checkout">Late Checkout</option>
+                                <option value="cot">Cot</option>
+                                <option value="airport_transfer">Airport Transfer</option>
+                                <option value="spa">Spa</option>
+                                <option value="laundry">Laundry</option>
+                                <option value="parking">Parking</option>
+                                <option value="wifi">WiFi</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Amount <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" name="amount" required step="0.01" min="0" id="eaAmount">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Taxable</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_taxable" id="eaIsTaxable">
+                                <label class="form-check-label" for="eaIsTaxable">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Per Night</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_per_night" id="eaIsPerNight">
+                                <label class="form-check-label" for="eaIsPerNight">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Per Room</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_per_room" id="eaIsPerRoom">
+                                <label class="form-check-label" for="eaIsPerRoom">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Per Guest</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_per_guest" id="eaIsPerGuest">
+                                <label class="form-check-label" for="eaIsPerGuest">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="eaIsActive">
+                                <label class="form-check-label" for="eaIsActive">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, formatNumber, formatCurrency, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let allProperties = [];
+let allPricingRules = [];
+let allAdditionalCharges = [];
+
+let currentPagePR = 1;
+const pageSizePR = 20;
+let currentPageAC = 1;
+const pageSizeAC = 20;
+
+// Load pricing page
+async function loadPricingPage() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        await Promise.all([
+            loadProperties(),
+            loadPricingRules(),
+            loadAdditionalCharges()
+        ]);
+    } catch (error) {
+        console.error('Load pricing page error:', error);
+        showError('Error', 'Failed to load pricing page');
+    }
+}
+
+async function loadProperties() {
+    try {
+        const data = await api.tenant.getProperties({ limit: 100 });
+        allProperties = data.properties || [];
+        const selectors = ['crPropertyId', 'erPropertyId', 'caPropertyId', 'eaPropertyId'];
+        selectors.forEach(id => {
+            const selector = document.getElementById(id);
+            if (selector) {
+                selector.innerHTML = '<option value="">Select Property</option>';
+                allProperties.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = `${p.name} (${p.slug})`;
+                    selector.appendChild(opt);
+                });
+            });
+    } catch (error) {
+        console.error('Load properties error:', error);
+    }
+}
+
+async function loadPricingRules(page = 1) {
+    try {
+        const propertyId = document.getElementById('prPropertySelector')?.value || '';
+        const ruleType = document.getElementById('prRuleTypeFilter')?.value || '';
+        const status = document.getElementById('prStatusFilter')?.value || '';
+
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: pageSizePR.toString()
+        });
+        if (propertyId) params.append('property_id', propertyId);
+        if (ruleType) params.append('rule_type', ruleType);
+        if (status) params.append('is_active', status);
+
+        const data = await api.tenant.getPricingRules(params);
+        allPricingRules = data.pricing_rules || [];
+        renderPricingRulesTable(data.pricing_rules || []);
+        renderPricingRulesPagination(data.pagination);
+    } catch (error) {
+        console.error('Load pricing rules error:', error);
+        showError('Error', 'Failed to load pricing rules');
+    }
+}
+
+function renderPricingRulesTable(rules) {
+    const tbody = document.querySelector('#pricingRulesTable tbody');
+    if (!tbody) return;
+
+    if (!rules || rules.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No pricing rules found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = rules.map(r => `
+        <tr data-id="${esc(r.id)}">
+            <td>${esc(r.name)}</td>
+            <td>${esc(r.property?.name || '—')}</td>
+            <td><span class="badge bg-secondary">${esc(r.rule_type)}</span></td>
+            <td>
+                <span class="badge bg-info">${esc(r.adjustment_type)}</span>
+                ${r.adjustment_type === 'fixed' ? formatCurrency(r.adjustment_value) : r.adjustment_type === 'percentage' ? r.adjustment_value + '%' : '×' + r.adjustment_value}
+            </td>
+            <td>
+                ${r.rule_type === 'seasonal' || r.rule_type === 'date_specific' ? formatDate(r.start_date) + ' - ' + formatDate(r.end_date) :
+                  r.rule_type === 'weekend' ? (r.days_of_week || []).map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ') :
+                  r.rule_type === 'special_date' ? formatDate(r.start_date) : '—'}
+            </td>
+            <td>${formatNumber(r.priority || 0)}</td>
+            <td>
+                <span class="badge ${r.is_active ? 'bg-success' : 'bg-secondary'}">
+                    ${r.is_active ? 'Active' : 'Inactive'}
+                </span>
+            </td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-action="view" data-id="${esc(r.id)}" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" data-action="edit" data-id="${esc(r.id)}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" data-action="delete" data-id="${esc(r.id)}" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderPricingRulesPagination(pagination) {
+    const container = document.getElementById('prPricingRulesPagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    container.innerHTML = html;
+}
+
+async function loadAdditionalCharges(page = 1) {
+    try {
+        const propertyId = document.getElementById('acPropertySelector')?.value || '';
+        const chargeType = document.getElementById('acChargeTypeFilter')?.value || '';
+        const status = document.getElementById('acStatusFilter')?.value || '';
+
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: pageSizeAC.toString()
+        });
+        if (propertyId) params.append('property_id', propertyId);
+        if (chargeType) params.append('charge_type', chargeType);
+        if (status) params.append('is_active', status);
+
+        const data = await api.tenant.getAdditionalCharges(params);
+        allAdditionalCharges = data.additional_charges || [];
+        renderAdditionalChargesTable(data.additional_charges || []);
+        renderAdditionalChargesPagination(data.pagination);
+    } catch (error) {
+        console.error('Load additional charges error:', error);
+        showError('Error', 'Failed to load additional charges');
+    }
+}
+
+function renderAdditionalChargesTable(charges) {
+    const tbody = document.querySelector('#additionalChargesTable tbody');
+    if (!tbody) return;
+
+    if (!charges || charges.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">No additional charges found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = charges.map(c => `
+        <tr data-id="${esc(c.id)}">
+            <td>${esc(c.name)}</td>
+            <td>${esc(c.property?.name || '—')}</td>
+            <td><span class="badge bg-secondary">${esc(c.charge_type)}</span></td>
+            <td>${formatCurrency(c.amount)}</td>
+            <td>${c.is_taxable ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'}</td>
+            <td>${c.is_per_night ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'}</td>
+            <td>${c.is_per_room ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'}</td>
+            <td>${c.is_per_guest ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'}</td>
+            <td>
+                <span class="badge ${c.is_active ? 'bg-success' : 'bg-secondary'}">
+                    ${c.is_active ? 'Active' : 'Inactive'}
+                </span>
+            </td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-action="view" data-id="${esc(c.id)}" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" data-action="edit" data-id="${esc(c.id)}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" data-action="delete" data-id="${esc(c.id)}" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderAdditionalChargesPagination(pagination) {
+    const container = document.getElementById('acPagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    container.innerHTML = html;
+}
+
+// Modals
+let createPricingRuleModal = null;
+let editPricingRuleModal = null;
+let createAdditionalChargeModal = null;
+let editAdditionalChargeModal = null;
+
+function openCreatePricingRuleModal() {
+    if (!createPricingRuleModal) createPricingRuleModal = new bootstrap.Modal(document.getElementById('createPricingRuleModal'));
+    document.getElementById('createPricingRuleForm').reset();
+    document.getElementById('crPropertyId').value = '';
+    updateCreatePricingRuleFields();
+    createPricingRuleModal.show();
+}
+
+function updateCreatePricingRuleFields() {
+    const ruleType = document.getElementById('crRuleType').value;
+    const adjType = document.getElementById('crAdjustmentType').value;
+
+    // Show/hide date fields based on rule type
+    const dateFields = document.getElementById('crDateFields');
+    const endDateField = document.getElementById('crEndDateField');
+    const daysOfWeekField = document.getElementById('crDaysOfWeekField');
+
+    if (ruleType === 'seasonal' || ruleType === 'date_specific') {
+        dateFields.classList.remove('d-none');
+        endDateField.classList.remove('d-none');
+    } else if (ruleType === 'special_date') {
+        dateFields.classList.remove('d-none');
+        endDateField.classList.add('d-none');
+    } else {
+        dateFields.classList.add('d-none');
+        endDateField.classList.add('d-none');
+    }
+
+    if (ruleType === 'weekend') {
+        daysOfWeekField.classList.remove('d-none');
+    } else {
+        daysOfWeekField.classList.add('d-none');
+    }
+
+    // Update adjustment prefix
+    const adjType = document.getElementById('crAdjustmentType').value;
+    const prefix = document.getElementById('adjTypePrefix');
+    if (adjType === 'fixed') prefix.textContent = '₹';
+    else if (adjType === 'percentage') prefix.textContent = '%';
+    else prefix.textContent = '×';
+}
+
+function openCreatePricingRuleModal() {
+    if (!createPricingRuleModal) createPricingRuleModal = new bootstrap.Modal(document.getElementById('createPricingRuleModal'));
+    document.getElementById('createPricingRuleForm').reset();
+    document.getElementById('crPropertyId').value = '';
+    updateCreatePricingRuleFields();
+    createPricingRuleModal.show();
+}
+
+async function openEditPricingRuleModal(ruleId) {
+    if (!editPricingRuleModal) editPricingRuleModal = new bootstrap.Modal(document.getElementById('editPricingRuleModal'));
+
+    try {
+        const data = await api.tenant.getPricingRule(ruleId);
+        const rule = data.pricing_rule;
+
+        if (!rule) throw new Error('Pricing rule not found');
+
+        document.getElementById('editPricingRuleId').value = rule.id;
+        document.getElementById('erName').value = rule.name || '';
+        document.getElementById('erRuleType').value = rule.rule_type;
+        document.getElementById('erAdjustmentType').value = rule.adjustment_type;
+        document.getElementById('erAdjustmentValue').value = rule.adjustment_value || 0;
+        document.getElementById('erPriority').value = rule.priority || 0;
+        document.getElementById('erStartDate').value = rule.start_date || '';
+        document.getElementById('erEndDate').value = rule.end_date || '';
+        document.getElementById('erIsActive').checked = rule.is_active || false;
+
+        // Handle days of week
+        document.querySelectorAll('[id^="erDow"]').forEach(cb => {
+            cb.checked = (rule.days_of_week || []).includes(parseInt(cb.value));
+        });
+
+        // Update adjustment prefix
+        const adjType = document.getElementById('erAdjustmentType').value;
+        const prefix = document.getElementById('adjTypePrefixEdit');
+        if (adjType === 'fixed') prefix.textContent = '₹';
+        else if (adjType === 'percentage') prefix.textContent = '%';
+        else prefix.textContent = '×';
+
+        editPricingRuleModal.show();
+    } catch (error) {
+        console.error('Load pricing rule error:', error);
+        showError('Error', 'Failed to load pricing rule');
+    }
+}
+
+function openCreateAdditionalChargeModal() {
+    if (!createAdditionalChargeModal) createAdditionalChargeModal = new bootstrap.Modal(document.getElementById('createAdditionalChargeModal'));
+    document.getElementById('createAdditionalChargeForm').reset();
+    document.getElementById('caPropertyId').value = '';
+    createAdditionalChargeModal.show();
+}
+
+async function openEditAdditionalChargeModal(chargeId) {
+    if (!editAdditionalChargeModal) editAdditionalChargeModal = new bootstrap.Modal(document.getElementById('editAdditionalChargeModal'));
+
+    try {
+        const data = await api.tenant.getAdditionalCharge(chargeId);
+        const charge = data.additional_charge;
+
+        if (!charge) throw new Error('Additional charge not found');
+
+        document.getElementById('editAdditionalChargeId').value = charge.id;
+        document.getElementById('eaName').value = charge.name || '';
+        document.getElementById('eaChargeType').value = charge.charge_type;
+        document.getElementById('eaAmount').value = charge.amount || 0;
+        document.getElementById('eaIsTaxable').checked = charge.is_taxable || false;
+        document.getElementById('eaIsPerNight').checked = charge.is_per_night || false;
+        document.getElementById('eaIsPerRoom').checked = charge.is_per_room || false;
+        document.getElementById('eaIsPerGuest').checked = charge.is_per_guest || false;
+        document.getElementById('eaIsActive').checked = charge.is_active || false;
+
+        editAdditionalChargeModal.show();
+    } catch (error) {
+        console.error('Load additional charge error:', error);
+        showError('Error', 'Failed to load additional charge');
+    }
+}
+
+// Pricing Rule CRUD
+async function handleCreatePricingRule(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'days_of_week') {
+            if (!data[key]) data[key] = [];
+            data[key].push(parseInt(value));
+        } else if (key === 'priority' || key === 'adjustment_value') {
+            data[key] = value ? parseFloat(value) : 0;
+        } else if (key === 'is_active') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    // Validate required fields based on rule type
+    const ruleType = data.rule_type;
+    if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+        showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+        return;
+    }
+    if (ruleType === 'special_date' && !data.start_date) {
+        showError('Error', 'Start date is required for special_date rules');
+        return;
+    }
+    if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+        showError('Error', 'At least one day of week must be selected for weekend rules');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+    try {
+        const result = await api.tenant.createPricingRule(data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createPricingRuleModal'))?.hide();
+            showSuccess('Success', 'Pricing rule created successfully');
+            await loadPricingRules(currentPagePR);
+        } else {
+            throw new Error(result.error || 'Failed to create pricing rule');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleEditPricingRule(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+    const id = document.getElementById('editPricingRuleId').value;
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'days_of_week') {
+            if (!data[key]) data[key] = [];
+            data[key].push(parseInt(value));
+        } else if (key === 'priority' || key === 'adjustment_value') {
+            data[key] = value ? parseFloat(value) : 0;
+        } else if (key === 'is_active') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    // Validate required fields based on rule type
+    const ruleType = data.rule_type;
+    if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+        showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+        return;
+    }
+    if (ruleType === 'special_date' && !data.start_date) {
+        showError('Error', 'Start date is required for special_date rules');
+        return;
+    }
+    if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+        showError('Error', 'At least one day of week must be selected for weekend rules');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updatePricingRule(document.getElementById('editPricingRuleId').value, data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editPricingRuleModal'))?.hide();
+            showSuccess('Success', 'Pricing rule updated successfully');
+            await loadPricingRules(currentPagePR);
+        } else {
+            throw new Error(result.error || 'Failed to update pricing rule');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleDeletePricingRule(ruleId) {
+    if (!confirm('Are you sure you want to delete this pricing rule? This action cannot be undone.')) return;
+
+    try {
+        const result = await api.tenant.deletePricingRule(ruleId);
+        if (result.ok) {
+            showSuccess('Success', 'Pricing rule deleted successfully');
+            await loadPricingRules(currentPagePR);
+        } else {
+            throw new Error(result.error || 'Failed to delete pricing rule');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Additional Charge CRUD
+async function handleCreateAdditionalCharge(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'amount') {
+            data[key] = parseFloat(value) || 0;
+        } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+    try {
+        const result = await api.tenant.createAdditionalCharge(data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createAdditionalChargeModal'))?.hide();
+            showSuccess('Success', 'Additional charge created successfully');
+            await loadAdditionalCharges(currentPageAC);
+        } else {
+            throw new Error(result.error || 'Failed to create additional charge');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleEditAdditionalCharge(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+    const id = document.getElementById('editAdditionalChargeId').value;
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'amount') {
+            data[key] = parseFloat(value) || 0;
+        } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+            data[key] = value === 'on';
+        } else {
+            data[key] = value;
+        }
+    }
+
+    if (Object.keys(data).length === 0) {
+        showError('Error', 'No valid fields to update');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateAdditionalCharge(document.getElementById('editAdditionalChargeId').value, data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editAdditionalChargeModal'))?.hide();
+            showSuccess('Success', 'Additional charge updated successfully');
+            await loadAdditionalCharges(currentPageAC);
+        } else {
+            throw new Error(result.error || 'Failed to update additional charge');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleDeleteAdditionalCharge(chargeId) {
+    if (!confirm('Are you sure you want to delete this additional charge? This action cannot be undone.')) return;
+
+    try {
+        const result = await api.tenant.deleteAdditionalCharge(chargeId);
+        if (result.ok) {
+            showSuccess('Success', 'Additional charge deleted successfully');
+            await loadAdditionalCharges(currentPageAC);
+        } else {
+            throw new Error(result.error || 'Failed to delete additional charge');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadPricingPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadPricingPage();
+    }
+
+    // Tab change
+    document.getElementById('pricingRulesTab')?.addEventListener('shown.bs.tab', () => {
+        loadPricingRules(currentPagePR);
+    });
+    document.getElementById('additionalChargesTab')?.addEventListener('shown.bs.tab', () => {
+        loadAdditionalCharges(currentPageAC);
+    });
+
+    // Property selector for pricing rules
+    document.getElementById('prPropertySelector')?.addEventListener('change', () => loadPricingRules(1));
+    document.getElementById('prRuleTypeFilter')?.addEventListener('change', () => loadPricingRules(1));
+    document.getElementById('prStatusFilter')?.addEventListener('change', () => loadPricingRules(1));
+
+    // Property selector for additional charges
+    document.getElementById('acPropertySelector')?.addEventListener('change', () => loadAdditionalCharges(1));
+    document.getElementById('acChargeTypeFilter')?.addEventListener('change', () => loadAdditionalCharges(1));
+    document.getElementById('acStatusFilter')?.addEventListener('change', () => loadAdditionalCharges(1));
+
+    // Pagination for pricing rules
+    document.getElementById('prPricingRulesPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPagePR = page;
+                loadPricingRules(currentPagePR);
+            }
+        }
+    });
+
+    // Pagination for additional charges
+    document.getElementById('acPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPageAC = page;
+                loadAdditionalCharges(currentPageAC);
+            }
+        }
+    });
+
+    // Rule type change - show/hide fields
+    document.getElementById('crRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+    document.getElementById('crAdjustmentType')?.addEventListener('change', updateCreatePricingRuleFields);
+    document.getElementById('erRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+    document.getElementById('erAdjustmentType')?.addEventListener('change', updateCreatePricingRuleFields);
+
+    // Adjustment type prefix update
+    ['crAdjustmentType', 'erAdjustmentType'].forEach(id => {
+        const select = document.getElementById(id);
+        if (select) {
+            select.addEventListener('change', () => {
+                const prefixId = id.replace('AdjustmentType', 'AdjTypePrefix');
+                const prefix = document.getElementById(prefixId) || document.getElementById(prefixId + 'Edit');
+                const val = select.value;
+                if (prefix) {
+                    if (val === 'fixed') prefix.textContent = '₹';
+                    else if (val === 'percentage') prefix.textContent = '%';
+                    else prefix.textContent = '×';
+                }
+            });
+        });
+
+    // Pricing Rule forms
+    document.getElementById('createPricingRuleForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'days_of_week') {
+                if (!data[key]) data[key] = [];
+                data[key].push(parseInt(value));
+            } else if (key === 'priority' || key === 'adjustment_value') {
+                data[key] = value ? parseFloat(value) : 0;
+            } else if (key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        // Validate required fields based on rule type
+        const ruleType = data.rule_type;
+        if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+            showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+            return;
+        }
+        if (ruleType === 'special_date' && !data.start_date) {
+            showError('Error', 'Start date is required for special_date rules');
+            return;
+        }
+        if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+            showError('Error', 'At least one day of week must be selected for weekend rules');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+        try {
+            const result = await api.tenant.createPricingRule(data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('createPricingRuleModal'))?.hide();
+                showSuccess('Success', 'Pricing rule created successfully');
+                await loadPricingRules(currentPagePR);
+            } else {
+                throw new Error(result.error || 'Failed to create pricing rule');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+
+    async function handleEditPricingRule(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+        const id = document.getElementById('editPricingRuleId').value;
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'days_of_week') {
+                if (!data[key]) data[key] = [];
+                data[key].push(parseInt(value));
+            } else if (key === 'priority' || key === 'adjustment_value') {
+                data[key] = value ? parseFloat(value) : 0;
+            } else if (key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        // Validate required fields based on rule type
+        const ruleType = data.rule_type;
+        if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+            showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+            return;
+        }
+        if (ruleType === 'special_date' && !data.start_date) {
+            showError('Error', 'Start date is required for special_date rules');
+            return;
+        }
+        if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+            showError('Error', 'At least one day of week must be selected for weekend rules');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        try {
+            const result = await api.tenant.updatePricingRule(document.getElementById('editPricingRuleId').value, data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('editPricingRuleModal'))?.hide();
+                showSuccess('Success', 'Pricing rule updated successfully');
+                await loadPricingRules(currentPagePR);
+            } else {
+                throw new Error(result.error || 'Failed to update pricing rule');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    async function handleDeletePricingRule(ruleId) {
+        if (!confirm('Are you sure you want to delete this pricing rule? This action cannot be undone.')) return;
+
+        try {
+            const result = await api.tenant.deletePricingRule(ruleId);
+            if (result.ok) {
+                showSuccess('Success', 'Pricing rule deleted successfully');
+                await loadPricingRules(currentPagePR);
+            } else {
+                throw new Error(result.error || 'Failed to delete pricing rule');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        }
+    }
+
+    // Additional Charge CRUD
+    async function handleCreateAdditionalCharge(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'amount') {
+                data[key] = parseFloat(value) || 0;
+            } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+        try {
+            const result = await api.tenant.createAdditionalCharge(data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('createAdditionalChargeModal'))?.hide();
+                showSuccess('Success', 'Additional charge created successfully');
+                await loadAdditionalCharges(currentPageAC);
+            } else {
+                throw new Error(result.error || 'Failed to create additional charge');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    async function handleEditAdditionalCharge(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+        const id = document.getElementById('editAdditionalChargeId').value;
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'amount') {
+                data[key] = parseFloat(value) || 0;
+            } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        if (Object.keys(data).length === 0) {
+            showError('Error', 'No valid fields to update');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        try {
+            const result = await api.tenant.updateAdditionalCharge(document.getElementById('editAdditionalChargeId').value, data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('editAdditionalChargeModal'))?.hide();
+                showSuccess('Success', 'Additional charge updated successfully');
+                await loadAdditionalCharges(currentPageAC);
+            } else {
+                throw new Error(result.error || 'Failed to update additional charge');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    async function handleDeleteAdditionalCharge(chargeId) {
+        if (!confirm('Are you sure you want to delete this additional charge? This action cannot be undone.')) return;
+
+        try {
+            const result = await api.tenant.deleteAdditionalCharge(chargeId);
+            if (result.ok) {
+                showSuccess('Success', 'Additional charge deleted successfully');
+                await loadAdditionalCharges(currentPageAC);
+            } else {
+                throw new Error(result.error || 'Failed to delete additional charge');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        }
+    }
+
+    // Table actions
+    document.getElementById('pricingRulesTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const ruleId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'edit') openEditPricingRuleModal(ruleId);
+        else if (action === 'delete') handleDeletePricingRule(ruleId);
+    });
+
+    document.getElementById('additionalChargesTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const chargeId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'edit') openEditAdditionalChargeModal(chargeId);
+        else if (action === 'delete') handleDeleteAdditionalCharge(chargeId);
+    });
+
+    // Pagination
+    document.getElementById('prPricingRulesPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPagePR = page;
+                loadPricingRules(currentPagePR);
+            }
+        }
+    });
+
+    document.getElementById('acPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPageAC = page;
+                loadAdditionalCharges(currentPageAC);
+            }
+        }
+    });
+
+    // Rule type change - show/hide fields
+    document.getElementById('crRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+    document.getElementById('erRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+
+    // Adjustment type prefix update
+    ['crAdjustmentType', 'erAdjustmentType'].forEach(id => {
+        const select = document.getElementById(id);
+        if (select) {
+            select.addEventListener('change', () => {
+                const prefixId = id.replace('AdjustmentType', 'AdjTypePrefix');
+                const prefix = document.getElementById(prefixId) || document.getElementById(prefixId + 'Edit');
+                const val = select.value;
+                if (prefix) {
+                    if (val === 'fixed') prefix.textContent = '₹';
+                    else if (val === 'percentage') prefix.textContent = '%';
+                    else prefix.textContent = '×';
+                }
+            });
+        });
+
+    // Pricing Rule forms
+    document.getElementById('createPricingRuleForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'days_of_week') {
+                if (!data[key]) data[key] = [];
+                data[key].push(parseInt(value));
+            } else if (key === 'priority' || key === 'adjustment_value') {
+                data[key] = value ? parseFloat(value) : 0;
+            } else if (key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        // Validate required fields based on rule type
+        const ruleType = data.rule_type;
+        if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+            showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+            return;
+        }
+        if (ruleType === 'special_date' && !data.start_date) {
+            showError('Error', 'Start date is required for special_date rules');
+            return;
+        }
+        if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+            showError('Error', 'At least one day of week must be selected for weekend rules');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+        try {
+            const result = await api.tenant.createPricingRule(data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('createPricingRuleModal'))?.hide();
+                showSuccess('Success', 'Pricing rule created successfully');
+                await loadPricingRules(currentPagePR);
+            } else {
+                throw new Error(result.error || 'Failed to create pricing rule');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+
+    async function handleEditPricingRule(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+        const id = document.getElementById('editPricingRuleId').value;
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'days_of_week') {
+                if (!data[key]) data[key] = [];
+                data[key].push(parseInt(value));
+            } else if (key === 'priority' || key === 'adjustment_value') {
+                data[key] = value ? parseFloat(value) : 0;
+            } else if (key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        // Validate required fields based on rule type
+        const ruleType = data.rule_type;
+        if ((ruleType === 'seasonal' || ruleType === 'date_specific') && (!data.start_date || !data.end_date)) {
+            showError('Error', 'Start date and end date are required for seasonal/date_specific rules');
+            return;
+        }
+        if (ruleType === 'special_date' && !data.start_date) {
+            showError('Error', 'Start date is required for special_date rules');
+            return;
+        }
+        if (ruleType === 'weekend' && (!data.days_of_week || data.days_of_week.length === 0)) {
+            showError('Error', 'At least one day of week must be selected for weekend rules');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        try {
+            const result = await api.tenant.updatePricingRule(document.getElementById('editPricingRuleId').value, data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('editPricingRuleModal'))?.hide();
+                showSuccess('Success', 'Pricing rule updated successfully');
+                await loadPricingRules(currentPagePR);
+            } else {
+                throw new Error(result.error || 'Failed to update pricing rule');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    async function handleDeletePricingRule(ruleId) {
+        if (!confirm('Are you sure you want to delete this pricing rule? This action cannot be undone.')) return;
+
+        try {
+            const result = await api.tenant.deletePricingRule(ruleId);
+            if (result.ok) {
+                showSuccess('Success', 'Pricing rule deleted successfully');
+                await loadPricingRules(currentPagePR);
+            } else {
+                throw new Error(result.error || 'Failed to delete pricing rule');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        }
+    }
+
+    // Additional Charge CRUD
+    async function handleCreateAdditionalCharge(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'amount') {
+                data[key] = parseFloat(value) || 0;
+            } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+        try {
+            const result = await api.tenant.createAdditionalCharge(data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('createAdditionalChargeModal'))?.hide();
+                showSuccess('Success', 'Additional charge created successfully');
+                await loadAdditionalCharges(currentPageAC);
+            } else {
+                throw new Error(result.error || 'Failed to create additional charge');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    async function handleEditAdditionalCharge(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+        const id = document.getElementById('editAdditionalChargeId').value;
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'amount') {
+                data[key] = parseFloat(value) || 0;
+            } else if (key === 'is_taxable' || key === 'is_per_night' || key === 'is_per_room' || key === 'is_per_guest' || key === 'is_active') {
+                data[key] = value === 'on';
+            } else {
+                data[key] = value;
+            }
+        }
+
+        if (Object.keys(data).length === 0) {
+            showError('Error', 'No valid fields to update');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        try {
+            const result = await api.tenant.updateAdditionalCharge(document.getElementById('editAdditionalChargeId').value, data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('editAdditionalChargeModal'))?.hide();
+                showSuccess('Success', 'Additional charge updated successfully');
+                await loadAdditionalCharges(currentPageAC);
+            } else {
+                throw new Error(result.error || 'Failed to update additional charge');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    async function handleDeleteAdditionalCharge(chargeId) {
+        if (!confirm('Are you sure you want to delete this additional charge? This action cannot be undone.')) return.
+
+        try {
+            const result = await api.tenant.deleteAdditionalCharge(chargeId);
+            if (result.ok) {
+                showSuccess('Success', 'Additional charge deleted successfully');
+                await loadAdditionalCharges(currentPageAC);
+            } else {
+                throw new Error(result.error || 'Failed to delete additional charge');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        }
+    }
+
+    // Table actions
+    document.getElementById('pricingRulesTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const ruleId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'edit') openEditPricingRuleModal(ruleId);
+        else if (action === 'delete') handleDeletePricingRule(ruleId);
+    });
+
+    document.getElementById('additionalChargesTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const chargeId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'edit') openEditAdditionalChargeModal(chargeId);
+        else if (action === 'delete') handleDeleteAdditionalCharge(chargeId);
+    }
+
+    // Pagination
+    document.getElementById('prPricingRulesPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPagePR = page;
+                loadPricingRules(currentPagePR);
+            }
+        }
+    });
+
+    document.getElementById('acPagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) {
+                currentPageAC = page;
+                loadAdditionalCharges(currentPageAC);
+            }
+        }
+    });
+
+    // Rule type change - show/hide fields
+    document.getElementById('crRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+    document.getElementById('erRuleType')?.addEventListener('change', updateCreatePricingRuleFields);
+
+    // Adjustment type prefix update
+    ['crAdjustmentType', 'erAdjustmentType'].forEach(id => {
+        const select = document.getElementById(id);
+        if (select) {
+            select.addEventListener('change', () => {
+                const prefixId = id.replace('AdjustmentType', 'AdjTypePrefix');
+                const prefix = document.getElementById(prefixId) || document.getElementById(prefixId + 'Edit');
+                const val = select.value;
+                if (prefix) {
+                    if (val === 'fixed') prefix.textContent = '₹';
+                    else if (val === 'percentage') prefix.textContent = '%';
+                    else prefix.textContent = '×';
+                }
+            });
+        });
+
+    function updateCreatePricingRuleFields() {
+        const ruleType = document.getElementById('crRuleType')?.value || '';
+        const adjType = document.getElementById('crAdjustmentType')?.value || '';
+
+        // Show/hide date fields based on rule type
+        const dateFields = document.getElementById('crDateFields');
+        const endDateField = document.getElementById('crEndDateField');
+        const daysOfWeekField = document.getElementById('crDaysOfWeekField');
+
+        if (ruleType === 'seasonal' || ruleType === 'date_specific') {
+            dateFields.classList.remove('d-none');
+            endDateField.classList.remove('d-none');
+        } else if (ruleType === 'special_date') {
+            dateFields.classList.remove('d-none');
+            endDateField.classList.add('d-none');
+        } else {
+            dateFields.classList.add('d-none');
+            endDateField.classList.add('d-none');
+        }
+
+        if (ruleType === 'weekend') {
+            daysOfWeekField.classList.remove('d-none');
+        } else {
+            daysOfWeekField.classList.add('d-none');
+        }
+
+        // Update adjustment prefix
+        const prefix = document.getElementById('adjTypePrefix');
+        if (adjType === 'fixed') prefix.textContent = '₹';
+        else if (adjType === 'percentage') prefix.textContent = '%';
+        else prefix.textContent = '×';
+    }
+
+    async function openEditPricingRuleModal(ruleId) {
+        if (!editPricingRuleModal) editPricingRuleModal = new bootstrap.Modal(document.getElementById('editPricingRuleModal'));
+
+        try {
+            const data = await api.tenant.getPricingRule(ruleId);
+            const rule = data.pricing_rule;
+
+            if (!rule) throw new Error('Pricing rule not found');
+
+            document.getElementById('editPricingRuleId').value = rule.id;
+            document.getElementById('erName').value = rule.name || '';
+            document.getElementById('erRuleType').value = rule.rule_type;
+            document.getElementById('erAdjustmentType').value = rule.adjustment_type;
+            document.getElementById('erAdjustmentValue').value = rule.adjustment_value || 0;
+            document.getElementById('erPriority').value = rule.priority || 0;
+            document.getElementById('erStartDate').value = rule.start_date || '';
+            document.getElementById('erEndDate').value = rule.end_date || '';
+            document.getElementById('erIsActive').checked = rule.is_active || false;
+
+            // Handle days of week
+            document.querySelectorAll('[id^="erDow"]').forEach(cb => {
+                cb.checked = (rule.days_of_week || []).includes(parseInt(cb.value));
+            });
+
+            // Update adjustment prefix
+            const adjType = document.getElementById('erAdjustmentType').value;
+            const prefix = document.getElementById('adjTypePrefixEdit');
+            if (adjType === 'fixed') prefix.textContent = '₹';
+            else if (adjType === 'percentage') prefix.textContent = '%';
+            else prefix.textContent = '×';
+
+            editPricingRuleModal.show();
+        } catch (error) {
+            console.error('Load pricing rule error:', error);
+            showError('Error', 'Failed to load pricing rule');
+        }
+    }
+
+    async function openEditAdditionalChargeModal(chargeId) {
+        if (!editAdditionalChargeModal) editAdditionalChargeModal = new bootstrap.Modal(document.getElementById('editAdditionalChargeModal'));
+
+        try {
+            const data = await api.tenant.getAdditionalCharge(chargeId);
+            const charge = data.additional_charge;
+
+            if (!charge) throw new Error('Additional charge not found');
+
+            document.getElementById('editAdditionalChargeId').value = charge.id;
+            document.getElementById('eaName').value = charge.name || '';
+            document.getElementById('eaChargeType').value = charge.charge_type;
+            document.getElementById('eaAmount').value = charge.amount || 0;
+            document.getElementById('eaIsTaxable').checked = charge.is_taxable || false;
+            document.getElementById('eaIsPerNight').checked = charge.is_per_night || false;
+            document.getElementById('eaIsPerRoom').checked = charge.is_per_room || false;
+            document.getElementById('eaIsPerGuest').checked = charge.is_per_guest || false;
+            document.getElementById('eaIsActive').checked = charge.is_active || false;
+
+            editAdditionalChargeModal.show();
+        } catch (error) {
+            console.error('Load additional charge error:', error);
+            showError('Error', 'Failed to load additional charge');
+        }
+    }
+
+    function openCreatePricingRuleModal() {
+        if (!createPricingRuleModal) createPricingRuleModal = new bootstrap.Modal(document.getElementById('createPricingRuleModal'));
+        document.getElementById('createPricingRuleForm').reset();
+        updateCreatePricingRuleFields();
+        createPricingRuleModal.show();
+    }
+
+    function openCreateAdditionalChargeModal() {
+        if (!createAdditionalChargeModal) createAdditionalChargeModal = new bootstrap.Modal(document.getElementById('createAdditionalChargeModal'));
+        document.getElementById('createAdditionalChargeForm').reset();
+        document.getElementById('caPropertyId').value = '';
+        createAdditionalChargeModal.show();
+    }
+</script>
