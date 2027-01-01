@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## v1.07.7 — 1 January 2027 (Deploy Build Fix: Duplicate onRequest exports in public API files)
+
+### Fix
+- **functions/api/public/bookings.js**: Merged two duplicate `onRequestPost` exports into a single exported handler with internal routing
+  - `handleCreateHold` (internal): POST /api/public/bookings/holds - creates room hold
+  - `handleCreateBooking` (internal): POST /api/public/bookings - creates booking from hold or direct
+  - Single `export async function onRequestPost` routes based on path
+  - Removed redundant `export async function onRequest` router
+
+- **functions/api/public/properties.js**: Merged three duplicate `onRequestGet` exports into a single exported handler with internal routing
+  - `handleListProperties` (internal): GET /api/public/properties - list tenant properties
+  - `handleGetProperty` (internal): GET /api/public/properties/:slug - get property details
+  - `handleGetRoomTypes` (internal): GET /api/public/properties/:propertyId/room-types - get room types
+  - Single `export async function onRequestGet` routes based on params
+  - Removed redundant `export async function onRequest` router
+
+- **functions/api/public/site.js**: Merged two duplicate `onRequestGet` exports into a single exported handler with internal routing
+  - `handleGetSiteProfile` (internal): GET /api/public/site - get site profile
+  - `handleGetSiteProperties` (internal): GET /api/public/site/properties - list properties
+  - Single `export async function onRequestGet` routes based on path
+  - Removed redundant `export async function onRequest` router
+
+### Root Cause
+Cloudflare Pages Functions bundler (esbuild) treats duplicate top-level export declarations with the same name as errors, even if they have different parameter signatures. The files had multiple `export async function onRequestGet` or `onRequestPost` declarations which is invalid ESM.
+
+### Pattern Applied
+Followed the pattern in `functions/api/public/availability.js` which correctly uses one `onRequestPost` and one `onRequestGet` export.
+
+### Verification
+- All modified files pass `node --check`
+- `npx @11ty/eleventy --dryrun`: 0.36s (green)
+- All 8 tracked API files + `functions/_scheduled.js` pass `node --check`
+- No duplicate export names remain in codebase
+
+### Git
+- Commit: fix: merge duplicate onRequest exports in public API files (Pages Functions bundler error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.6 — 1 January 2027 (Deploy Build Fix: Duplicate const declarations in public API files)
 
 ### Fix
