@@ -13,19 +13,8 @@ import { withGuard, requireSuperadmin } from '../../lib/rbac.js';
 async function handleGetAnalytics({ request, env }) {
     const supabase = createClient(env);
 
-    // Parallel queries for stats - reuse single client
-    // NOTE: plan_id is nullable, so we fetch tenants with plan_id first, then join plans separately
-    const [
-        { count: totalTenants },
-        { count: activeTenants },
-        { count: suspendedTenants },
-        { data: planCounts },
-        { count: totalProperties },
-        { count: totalRooms },
-        { count: activeBookings },
-        { data: revenueData },
-        { data: expiryData }
-    ] = await Promise.all([
+    // Execute each query separately with error handling to identify which one fails
+    const [totalTenantsRes, activeTenantsRes, suspendedTenantsRes, planCountsRes, totalPropertiesRes, totalRoomsRes, activeBookingsRes, revenueDataRes, expiryDataRes] = await Promise.all([
         supabase.from('tenants').select('*', { count: 'exact', head: true }),
         supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
@@ -36,6 +25,36 @@ async function handleGetAnalytics({ request, env }) {
         supabase.from('tenants').select('payment_status, payment_received_date, plan_status, plan_id').eq('status', 'active'),
         supabase.from('tenants').select('business_name, plan_end_date, plan_status').eq('plan_status', 'expired').not('plan_end_date', 'is', null)
     ]);
+
+    // Check for errors in each query
+    const queries = [
+        { name: 'totalTenants', res: totalTenantsRes },
+        { name: 'activeTenants', res: activeTenantsRes },
+        { name: 'suspendedTenants', res: suspendedTenantsRes },
+        { name: 'planCounts', res: planCountsRes },
+        { name: 'totalProperties', res: totalPropertiesRes },
+        { name: 'totalRooms', res: totalRoomsRes },
+        { name: 'activeBookings', res: activeBookingsRes },
+        { name: 'revenueData', res: revenueDataRes },
+        { name: 'expiryData', res: expiryDataRes }
+    ];
+
+    for (const q of queries) {
+        if (q.res.error) {
+            console.error(`Analytics query error [${q.name}]:`, q.res.error);
+            throw new Error(`Query ${q.name} failed: ${q.res.error.message}`);
+        }
+    }
+
+    const totalTenants = totalTenantsRes.count || 0;
+    const activeTenants = activeTenantsRes.count || 0;
+    const suspendedTenants = suspendedTenantsRes.count || 0;
+    const planCounts = planCountsRes.data || [];
+    const totalProperties = totalPropertiesRes.count || 0;
+    const totalRooms = totalRoomsRes.count || 0;
+    const activeBookings = activeBookingsRes.count || 0;
+    const revenueData = revenueDataRes.data || [];
+    const expiryData = expiryDataRes.data || [];
 
     // Fetch subscription plans for plan distribution and revenue calculation
     const { data: plansData } = await supabase

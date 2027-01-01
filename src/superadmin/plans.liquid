@@ -425,6 +425,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // Global functions for inline onclick handlers
+window.openCreatePlanModal = openCreatePlanModal;
 window.editPlan = openEditPlanModal;
 
 window.togglePlanStatus = async function(planId, isActive) {
