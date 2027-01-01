@@ -210,7 +210,3 @@ function getDefaultBranding() {
         social_links: {}
     };
 }
-
-import { createClient } from '../../../lib/supabase.js';
-import { json, dbError } from '../../../lib/supabase.js';
-import { sanitizeHtml } from '../../../lib/sanitize.js';

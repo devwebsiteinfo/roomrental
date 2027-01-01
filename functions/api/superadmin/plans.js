@@ -196,7 +196,3 @@ export async function onRequest({ request, env, params }) {
         return json({ error: e.message }, e.status || 500);
     }
 }
-
-import { loadSessionRequest } from '../../../lib/session.js';
-import { withGuard, requireSuperadmin, createClient } from '../../../lib/rbac.js';
-import { json, dbError } from '../../../lib/supabase.js';

@@ -319,7 +319,3 @@ export async function onRequest({ request, env, params }) {
         return json({ error: e.message }, e.status || 500);
     }
 }
-
-// Import helpers at top level
-import { loadSession } from '../../../lib/session.js';
-import { loadSessionRequest } from '../../../lib/session.js';
