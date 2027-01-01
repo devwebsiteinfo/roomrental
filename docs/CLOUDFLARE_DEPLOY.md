@@ -1,7 +1,7 @@
 # Cloudflare Pages Deploy Checklist — RoomRental
 
 **Purpose:** Pre-deployment verification checklist for Cloudflare Pages production deployment.
-**Version:** v1.07 | **Project:** `devwebsiteinfo/roomrental` | **Branch:** `main`
+**Version:** v1.07.33 | **Project:** `devwebsiteinfo/roomrental` | **Branch:** `main`
 
 ---
 
@@ -236,6 +236,6 @@ If smoke tests fail:
 
 ---
 
-**Document Version:** v1.07.3
-**Last Updated:** 1 January 2027
+**Document Version:** v1.07.33
+**Last Updated:** 2 January 2027
 **Next Review:** Post-deploy + 1 week

@@ -1,6 +1,6 @@
 # PROJECT_ARCHITECTURE.md — RoomRental
 
-Permanent technical reference. Last updated **1 January 2027** (version line v1.07.3).
+Permanent technical reference. Last updated **2 January 2027** (version line v1.07.33).
 
 ## 1. Purpose and Stack
 

@@ -213,7 +213,7 @@
 ```
 Branch: main
 Remote: github-devwebsiteinfo (git@github-devwebsiteinfo:devwebsiteinfo/roomrental.git)
-Last Commit: (v1.07.3 fix pending) — will update after commit
+Last Commit: 569b5f8be8f8b320262c8e4bdfe1add213446b11 fix: manual amenities HTML fix and add exact backup and env files to gitignore
 Previous: 680cf1c docs: update CHANGELOG.md for v1.07.2
-Working Tree: Clean (untracked: .phase6-wip/, .phase7-broken/, compute_hashes.ps1)
+Working Tree: Clean (untracked: .phase6-wip/, .phase7-broken/, compute_hashes.ps1, .wrangler/, cookies.txt, temp_*.js)
 ```

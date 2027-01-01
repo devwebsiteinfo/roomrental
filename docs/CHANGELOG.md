@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## v1.07.33 — 2 January 2027 (Bug Fix: Manual Amenities HTML Fix + Gitignore Update)
+
+### Bug Fixes
+
+**FIX — src/public/amenities.liquid: Missing closing tags and duplicate footer**
+- **File:** `src/public/amenities.liquid`
+- **Issue:** Manual HTML fix for amenities section — missing `</p>` and `</div>` closing tags on amenity cards; duplicate footer include at end of file.
+- **Fix:** Added missing closing tags for all 6 amenity cards; ensured card grid stays flat with each card inside its own column; removed duplicate `{% include 'components/public-footer.liquid' %}` at end of file. Added comment markers for each amenity (WiFi, Breakfast, Parking, Security, Concierge, Pool & Spa).
+- **Verification:** Visual inspection of rendered HTML; Eleventy build passes.
+
+### Maintenance
+
+**Gitignore update — Exact backup and env file exclusions**
+- **File:** `.gitignore`
+- **Change:** Added three exact file exclusions (no broad patterns):
+  - `.env.demo`
+  - `supabase/full_backup_ljzkfhsoszueqvldsynn_02_01_2027.sql`
+  - `supabase/full_backup_ljzkfhsoszueqvldsynn_02_01_2027.dump`
+- **Rationale:** Only these specific backup/demo files should be ignored; other SQL/dump files in `supabase/` remain eligible for normal Git tracking.
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: green (0.42s)
+- `node --check` on all modified JS files: passes
+- Git status clean after commit
+- Commit: `569b5f8be8f8b320262c8e4bdfe1add213446b11`
+
 ## v1.07.32 — 2 January 2027 (Bug Fixes: Analytics 500 — Missing json Import; Tenant Feature Overrides 500 — Invalid profiles FK Join)
 
 ### Bug Fixes
