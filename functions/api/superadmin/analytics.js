@@ -79,10 +79,10 @@ async function handleGetAnalytics({ request, env }) {
 
     // Calculate average occupancy
     let avgOccupancy = 0;
-    let totalRooms = totalRooms || 0;
-    let totalBookings = activeBookings || 0;
+    const rooms = totalRooms || 0;
+    const bookings = activeBookings || 0;
 
-    if (totalRooms > 0 && totalBookings > 0) {
+    if (rooms > 0 && bookings > 0) {
         // Simplified occupancy calculation
         avgOccupancy = Math.min(100, Math.round((totalBookings / totalRooms) * 100));
     }
@@ -94,8 +94,8 @@ async function handleGetAnalytics({ request, env }) {
         expired_subscriptions: planCounts?.filter(t => t.plan_status === 'expired').length || 0,
         plan_distribution: planDist,
         total_properties: totalProperties || 0,
-        total_rooms: totalRooms,
-        active_bookings: totalBookings,
+        total_rooms: rooms,
+        active_bookings: bookings,
         monthly_revenue: monthlyRevenue,
         total_revenue: totalRevenue,
         avg_occupancy_rate: avgOccupancy,
