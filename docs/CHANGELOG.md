@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## v1.07.29 — 1 January 2027 (Build Fix: Duplicate Variable Declarations in Analytics)
+
+### Bug Fixes
+
+**BUILD ERROR — Cloudflare Pages bundler fails on `functions/api/superadmin/analytics.js`**
+- **File:** `functions/api/superadmin/analytics.js`
+- **Issue:** Duplicate variable declarations — `totalRooms` and `totalBookings` declared twice in same scope:
+  - Line 23-24: Destructured from `Promise.all` as `{ count: totalRooms }` and `{ count: activeBookings }`
+  - Line 82-83: Redeclared with `let totalRooms = totalRooms || 0;` and `let totalBookings = activeBookings || 0;`
+  - Bundler error: `ERROR: The symbol "totalRooms" has already been declared`
+- **Fix:** Removed redundant `let` declarations; normalized values using `const rooms = totalRooms || 0` and `const bookings = activeBookings || 0` with new variable names; updated response fields and occupancy calculation to use `rooms`/`bookings`.
+- **Verification:** `node --check functions/api/superadmin/analytics.js` passes; `npx @11ty/eleventy --dryrun` green; `node --check functions/api/superadmin/tenant-feature-overrides.js` still passes.
+
+### Git
+- Commit: fix: remove duplicate totalRooms/totalBookings declarations in superadmin analytics.js (bundler build error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.28 — 1 January 2027 (Bug Fixes: 4 Critical Issues — Plans, Features, Analytics, Tenant Overrides)
 
 ### Bug Fixes
