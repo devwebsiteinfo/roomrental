@@ -66,6 +66,9 @@ async function getTenantBySlug(supabase, slug) {
 export async function onRequest({ request, env, next }) {
     const url = new URL(request.url);
 
+    // Declare session at function scope so it's available after next()
+    let session = null;
+
     // 1. Block cross-site writes (CSRF protection)
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
         const origin = request.headers.get('Origin');
@@ -119,7 +122,7 @@ export async function onRequest({ request, env, next }) {
             return json({ error: 'Server configuration error' }, 500);
         }
 
-        const session = await loadSession(request, env);
+        session = await loadSession(request, env);
 
         if (session?.unavailable) {
             return json({ error: 'Authentication service temporarily unavailable' }, 503);
