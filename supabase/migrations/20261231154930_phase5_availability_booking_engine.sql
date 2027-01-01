@@ -183,7 +183,7 @@ BEGIN
                AND br.check_in_date < p_check_out_date
                AND br.check_out_date > p_check_in_date
                AND b.booking_status IN ('confirmed', 'checked_in', 'pending', 'hold')
-               AND br.room_id IN (SELECT id FROM rooms WHERE room_type_id = rt.id AND property_id = p_property_id))
+               AND br.room_id IN (SELECT id FROM rooms r WHERE r.room_type_id = rt.id AND r.property_id = p_property_id))
             -
             (SELECT COUNT(*) FROM room_holds rh
              WHERE rh.tenant_id = v_tenant_id
@@ -192,7 +192,7 @@ BEGIN
                AND rh.check_out_date > p_check_in_date
                AND rh.hold_expires_at > now())
         ) AS available_count,
-        (SELECT COUNT(*) FROM rooms WHERE property_id = p_property_id AND room_type_id = rt.id AND status = 'available') AS total_rooms,
+        (SELECT COUNT(*) FROM rooms r WHERE r.property_id = p_property_id AND r.room_type_id = rt.id AND r.status = 'available') AS total_rooms,
         rt.max_adults,
         rt.max_children,
         rt.max_infants,
