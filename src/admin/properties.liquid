@@ -1,0 +1,807 @@
+---
+layout: layouts/admin
+permalink: /admin/properties/index.html
+title: Property Management
+description: Manage hotel properties
+---
+
+{% include 'components/admin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/admin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Property Management</h1>
+                    <p class="page-subtitle mb-0">Create and manage hotel properties</p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPropertyModal">
+                    <i class="bi bi-plus-circle me-1"></i> New Property
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="propertySearch" placeholder="Search by name...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" id="typeFilter">
+                                <option value="">All Types</option>
+                                <option value="hotel">Hotel</option>
+                                <option value="resort">Resort</option>
+                                <option value="apartment">Apartment</option>
+                                <option value="hostel">Hostel</option>
+                                <option value="guest_house">Guest House</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-secondary w-100" id="clearFilters">
+                                <i class="bi bi-x-circle me-1"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Properties Table -->
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="propertiesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Property</th>
+                                    <th>Type</th>
+                                    <th>Rooms</th>
+                                    <th>Room Types</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                        Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <nav aria-label="Pagination">
+                            <ul class="pagination justify-content-center mb-0" id="pagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Create Property Modal -->
+<div class="modal fade" id="createPropertyModal" tabindex="-1" aria-labelledby="createPropertyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createPropertyModalLabel"><i class="bi bi-plus-circle me-2"></i>Create New Property</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createPropertyForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Property Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required placeholder="Grand Hotel">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Slug <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="slug" required placeholder="grand-hotel">
+                            <div class="form-text">Lowercase, alphanumeric and hyphens only. Used for URLs.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="property_type" required>
+                                <option value="hotel">Hotel</option>
+                                <option value="resort">Resort</option>
+                                <option value="apartment">Apartment</option>
+                                <option value="hostel">Hostel</option>
+                                <option value="guest_house">Guest House</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" name="status" required>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3" placeholder="Property description for guests..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address Line 1 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="address_line1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address Line 2</label>
+                            <input type="text" class="form-control" name="address_line2">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="city" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">State <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="state" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Country <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="country" required value="India">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">PIN Code <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="pincode" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Latitude</label>
+                            <input type="number" class="form-control" name="latitude" step="any" placeholder="28.6139">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Longitude</label>
+                            <input type="number" class="form-control" name="longitude" step="any" placeholder="77.2090">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Google Maps URL</label>
+                            <input type="url" class="form-control" name="google_maps_url" placeholder="https://maps.google.com/...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Contact Phone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="contact_phone" required placeholder="+91-9876543210">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Contact Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="contact_email" required placeholder="info@hotel.com">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Website</label>
+                            <input type="url" class="form-control" name="website" placeholder="https://hotel.com">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Check-in Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" name="check_in_time" value="14:00" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Check-out Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" name="check_out_time" value="11:00" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Floors</label>
+                            <input type="number" class="form-control" name="floors" min="0" max="200" placeholder="5">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Total Rooms</label>
+                            <input type="number" class="form-control" name="total_rooms" min="0" max="10000" placeholder="50">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Year Established</label>
+                            <input type="number" class="form-control" name="year_established" min="1800" max="2027" placeholder="2020">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Last Renovation Date</label>
+                            <input type="date" class="form-control" name="last_renovation_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">License ID</label>
+                            <input type="text" class="form-control" name="license_id" placeholder="Hotel license number">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Main Image URL</label>
+                            <input type="url" class="form-control" name="main_image_url" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Gallery Image URLs (one per line)</label>
+                            <textarea class="form-control" name="gallery_images" rows="3" placeholder="https://example.com/img1.jpg&#10;https://example.com/img2.jpg"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Policies (JSON)</label>
+                            <textarea class="form-control" name="policies" rows="3" placeholder='{"cancellation": "Free until 24h", "pets": "Not allowed"}'></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Create Property
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Property Modal -->
+<div class="modal fade" id="editPropertyModal" tabindex="-1" aria-labelledby="editPropertyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPropertyModalLabel"><i class="bi bi-pencil me-2"></i>Edit Property</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editPropertyForm">
+                <input type="hidden" name="id" id="editPropertyId">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Property Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required id="editName">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Slug <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="slug" required id="editSlug">
+                            <div class="form-text">Lowercase, alphanumeric and hyphens only.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="property_type" required id="editPropertyType">
+                                <option value="hotel">Hotel</option>
+                                <option value="resort">Resort</option>
+                                <option value="apartment">Apartment</option>
+                                <option value="hostel">Hostel</option>
+                                <option value="guest_house">Guest House</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" name="status" required id="editStatus">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3" id="editDescription"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address Line 1 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="address_line1" required id="editAddressLine1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address Line 2</label>
+                            <input type="text" class="form-control" name="address_line2" id="editAddressLine2">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="city" required id="editCity">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">State <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="state" required id="editState">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Country <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="country" required id="editCountry">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">PIN Code <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="pincode" required id="editPincode">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Latitude</label>
+                            <input type="number" class="form-control" name="latitude" step="any" id="editLatitude">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Longitude</label>
+                            <input type="number" class="form-control" name="longitude" step="any" id="editLongitude">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Google Maps URL</label>
+                            <input type="url" class="form-control" name="google_maps_url" id="editGoogleMapsUrl">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Contact Phone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="contact_phone" required id="editContactPhone">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Contact Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="contact_email" required id="editContactEmail">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Website</label>
+                            <input type="url" class="form-control" name="website" id="editWebsite">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Check-in Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" name="check_in_time" required id="editCheckInTime">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Check-out Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" name="check_out_time" required id="editCheckOutTime">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Floors</label>
+                            <input type="number" class="form-control" name="floors" min="0" max="200" id="editFloors">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Total Rooms</label>
+                            <input type="number" class="form-control" name="total_rooms" min="0" max="10000" id="editTotalRooms">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Year Established</label>
+                            <input type="number" class="form-control" name="year_established" min="1800" max="2027" id="editYearEstablished">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Last Renovation Date</label>
+                            <input type="date" class="form-control" name="last_renovation_date" id="editLastRenovationDate">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">License ID</label>
+                            <input type="text" class="form-control" name="license_id" id="editLicenseId">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Main Image URL</label>
+                            <input type="url" class="form-control" name="main_image_url" id="editMainImageUrl">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Gallery Image URLs (one per line)</label>
+                            <textarea class="form-control" name="gallery_images" rows="3" id="editGalleryImages"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Policies (JSON)</label>
+                            <textarea class="form-control" name="policies" rows="3" id="editPolicies"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Property Modal -->
+<div class="modal fade" id="viewPropertyModal" tabindex="-1" aria-labelledby="viewPropertyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewPropertyModalLabel"><i class="bi bi-eye me-2"></i>Property Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewPropertyContent">
+                <div class="text-center py-4"><i class="bi bi-hourglass-split fs-1"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, showSuccess, showError, formatNumber } from '/assets/js/utils.js';
+import { initAuth, hasRole, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let currentPage = 1;
+const pageSize = 20;
+let allProperties = [];
+
+// Load properties page
+async function loadPropertiesPage() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        await loadProperties(1);
+    } catch (error) {
+        console.error('Load properties page error:', error);
+        showError('Error', 'Failed to load properties page');
+    }
+}
+
+async function loadProperties(page = 1) {
+    currentPage = page;
+    const search = document.getElementById('propertySearch')?.value || '';
+    const status = document.getElementById('statusFilter')?.value || '';
+    const type = document.getElementById('typeFilter')?.value || '';
+
+    try {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: pageSize.toString(),
+        });
+        if (search) params.append('search', search);
+        if (status) params.append('status', status);
+        if (type) params.append('property_type', type);
+
+        const data = await api.tenant.getProperties(params);
+
+        renderPropertiesTable(data.properties || []);
+        renderPagination(data.pagination);
+    } catch (error) {
+        console.error('Load properties error:', error);
+        showError('Error', 'Failed to load properties');
+    }
+}
+
+function renderPropertiesTable(properties) {
+    const tbody = document.querySelector('#propertiesTable tbody');
+    if (!tbody) return;
+
+    if (!properties || properties.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No properties found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = properties.map(p => `
+        <tr data-id="${esc(p.id)}">
+            <td>
+                <div>
+                    <strong>${esc(p.name)}</strong>
+                    ${p.slug ? `<br><small class="text-muted">${esc(p.slug)}</small>` : ''}
+                </div>
+            </td>
+            <td>${esc(p.property_type)}</td>
+            <td>${formatNumber(p.rooms_count || 0)}</td>
+            <td>${formatNumber(p.room_types_count || 0)}</td>
+            <td>
+                <span class="badge ${p.status === 'active' ? 'bg-success' : 'bg-secondary'}">
+                    ${esc(p.status)}
+                </span>
+            </td>
+            <td>${formatDate(p.created_at)}</td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-action="view" data-id="${esc(p.id)}" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" data-action="edit" data-id="${esc(p.id)}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    ${p.status === 'active' ? `
+                        <button class="btn btn-outline-danger" data-action="deactivate" data-id="${esc(p.id)}" title="Deactivate">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderPagination(pagination) {
+    const container = document.getElementById('pagination');
+    if (!container) return;
+
+    if (!pagination || pagination.totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    html += `<li class="page-item ${pagination.page <= 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page - 1}"><i class="bi bi-chevron-left"></i></a>
+             </li>`;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+
+    for (let i = start; i <= end; i++) {
+        html += `<li class="page-item ${i === pagination.page ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                 </li>`;
+    }
+
+    html += `<li class="page-item ${pagination.page >= pagination.totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${pagination.page + 1}"><i class="bi bi-chevron-right"></i></a>
+             </li>`;
+
+    container.innerHTML = html;
+}
+
+// Modal handling
+let createModal = null;
+let editModal = null;
+let viewModal = null;
+
+function openCreateModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createPropertyModal'));
+    document.getElementById('createPropertyForm').reset();
+    createModal.show();
+}
+
+async function openEditModal(propertyId) {
+    if (!editModal) editModal = new bootstrap.Modal(document.getElementById('editPropertyModal'));
+
+    try {
+        const data = await api.tenant.getProperty(propertyId);
+        const property = data.property;
+
+        if (!property) throw new Error('Property not found');
+
+        // Populate form
+        document.getElementById('editPropertyId').value = property.id;
+        document.getElementById('editName').value = property.name || '';
+        document.getElementById('editSlug').value = property.slug || '';
+        document.getElementById('editPropertyType').value = property.property_type || 'hotel';
+        document.getElementById('editStatus').value = property.status || 'active';
+        document.getElementById('editDescription').value = property.description || '';
+        document.getElementById('editAddressLine1').value = property.address_line1 || '';
+        document.getElementById('editAddressLine2').value = property.address_line2 || '';
+        document.getElementById('editCity').value = property.city || '';
+        document.getElementById('editState').value = property.state || '';
+        document.getElementById('editCountry').value = property.country || 'India';
+        document.getElementById('editPincode').value = property.pincode || '';
+        document.getElementById('editLatitude').value = property.latitude || '';
+        document.getElementById('editLongitude').value = property.longitude || '';
+        document.getElementById('editGoogleMapsUrl').value = property.google_maps_url || '';
+        document.getElementById('editContactPhone').value = property.contact_phone || '';
+        document.getElementById('editContactEmail').value = property.contact_email || '';
+        document.getElementById('editWebsite').value = property.website || '';
+        document.getElementById('editCheckInTime').value = property.check_in_time || '14:00';
+        document.getElementById('editCheckOutTime').value = property.check_out_time || '11:00';
+        document.getElementById('editFloors').value = property.floors || '';
+        document.getElementById('editTotalRooms').value = property.total_rooms || '';
+        document.getElementById('editYearEstablished').value = property.year_established || '';
+        document.getElementById('editLastRenovationDate').value = property.last_renovation_date || '';
+        document.getElementById('editLicenseId').value = property.license_id || '';
+        document.getElementById('editMainImageUrl').value = property.main_image_url || '';
+        document.getElementById('editGalleryImages').value = Array.isArray(property.gallery_images) ? property.gallery_images.join('\n') : '';
+        document.getElementById('editPolicies').value = property.policies ? JSON.stringify(property.policies, null, 2) : '';
+        document.getElementById('editContactPhone').value = property.contact_phone || '';
+        document.getElementById('editContactEmail').value = property.contact_email || '';
+        document.getElementById('editWebsite').value = property.website || '';
+        document.getElementById('editFloors').value = property.floors || '';
+        document.getElementById('editTotalRooms').value = property.total_rooms || '';
+        document.getElementById('editYearEstablished').value = property.year_established || '';
+        document.getElementById('editLastRenovationDate').value = property.last_renovation_date || '';
+
+        editModal.show();
+    } catch (error) {
+        console.error('Load property error:', error);
+        showError('Error', 'Failed to load property details');
+    }
+}
+
+async function openViewModal(propertyId) {
+    if (!viewModal) viewModal = new bootstrap.Modal(document.getElementById('viewPropertyModal'));
+
+    try {
+        const data = await api.tenant.getProperty(propertyId);
+        const property = data.property;
+
+        if (!property) throw new Error('Property not found');
+
+        const content = document.getElementById('viewPropertyContent');
+        content.innerHTML = `
+            <div class="row g-3">
+                <div class="col-md-6"><strong>Name:</strong> ${esc(property.name)}</div>
+                <div class="col-md-6"><strong>Slug:</strong> ${esc(property.slug)}</div>
+                <div class="col-md-6"><strong>Type:</strong> ${esc(property.property_type)}</div>
+                <div class="col-md-6"><strong>Status:</strong> <span class="badge ${property.status === 'active' ? 'bg-success' : 'bg-secondary'}">${esc(property.status)}</span></div>
+                <div class="col-md-6"><strong>Rooms:</strong> ${formatNumber(property.rooms_count || 0)}</div>
+                <div class="col-md-6"><strong>Room Types:</strong> ${formatNumber(property.room_types_count || 0)}</div>
+                <div class="col-12"><strong>Description:</strong><br>${esc(property.description || '—')}</div>
+                <div class="col-md-6"><strong>Address:</strong> ${esc(property.address_line1)}${property.address_line2 ? ', ' + esc(property.address_line2) : ''}, ${esc(property.city)}, ${esc(property.state)}, ${esc(property.country)} - ${esc(property.pincode)}</div>
+                <div class="col-md-6"><strong>Coordinates:</strong> ${property.latitude ? esc(property.latitude) + ', ' + esc(property.longitude) : '—'}</div>
+                <div class="col-md-6"><strong>Google Maps:</strong> ${property.google_maps_url ? `<a href="${esc(property.google_maps_url)}" target="_blank">${esc(property.google_maps_url)}</a>` : '—'}</div>
+                <div class="col-md-6"><strong>Contact Phone:</strong> ${esc(property.contact_phone)}</div>
+                <div class="col-md-6"><strong>Contact Email:</strong> ${esc(property.contact_email)}</div>
+                <div class="col-md-6"><strong>Website:</strong> ${property.website ? `<a href="${esc(property.website)}" target="_blank">${esc(property.website)}</a>` : '—'}</div>
+                <div class="col-md-6"><strong>Check-in:</strong> ${esc(property.check_in_time)}</div>
+                <div class="col-md-6"><strong>Check-out:</strong> ${esc(property.check_out_time)}</div>
+                <div class="col-md-6"><strong>Floors:</strong> ${formatNumber(property.floors || 0)}</div>
+                <div class="col-md-6"><strong>Total Rooms:</strong> ${formatNumber(property.total_rooms || 0)}</div>
+                <div class="col-md-6"><strong>Year Established:</strong> ${formatNumber(property.year_established || 0)}</div>
+                <div class="col-md-6"><strong>Last Renovation:</strong> ${formatDate(property.last_renovation_date)}</div>
+                <div class="col-md-6"><strong>License ID:</strong> ${esc(property.license_id || '—')}</div>
+                <div class="col-md-6"><strong>Main Image:</strong> ${property.main_image_url ? `<a href="${esc(property.main_image_url)}" target="_blank">View</a>` : '—'}</div>
+                <div class="col-12"><strong>Gallery:</strong> ${Array.isArray(property.gallery_images) && property.gallery_images.length > 0 ? property.gallery_images.map(img => `<a href="${esc(img)}" target="_blank"><img src="${esc(img)}" style="max-width:100px; margin: 2px;" alt="Gallery"></a>`).join('') : '—'}</div>
+                <div class="col-12"><strong>Policies:</strong> ${property.policies ? `<pre>${esc(JSON.stringify(property.policies, null, 2))}</pre>` : '—'}</div>
+            `;
+
+        viewModal.show();
+    } catch (error) {
+        console.error('View property error:', error);
+        showError('Error', 'Failed to load property details');
+    }
+}
+
+async function handleCreate(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'gallery_images') {
+            data[key] = value.split('\n').map(s => s.trim()).filter(s => s);
+        } else if (key === 'policies') {
+            try {
+                data[key] = value ? JSON.parse(value) : {};
+            } catch {
+                data[key] = {};
+            }
+        } else if (key === 'floors' || key === 'total_rooms' || key === 'year_established') {
+            data[key] = value ? parseInt(value) : null;
+        } else if (key === 'latitude' || key === 'longitude') {
+            data[key] = value ? parseFloat(value) : null;
+        } else {
+            data[key] = value;
+        }
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+    try {
+        const result = await api.tenant.createProperty(data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createPropertyModal'))?.hide();
+            showSuccess('Success', 'Property created successfully');
+            await loadProperties(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to create property');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleEdit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+    const id = document.getElementById('editPropertyId').value;
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'gallery_images') {
+            data[key] = value.split('\n').map(s => s.trim()).filter(s => s);
+        } else if (key === 'policies') {
+            try {
+                data[key] = value ? JSON.parse(value) : {};
+            } catch {
+                data[key] = {};
+            }
+        } else if (key === 'floors' || key === 'total_rooms' || key === 'year_established') {
+            data[key] = value ? parseInt(value) : null;
+        } else if (key === 'latitude' || key === 'longitude') {
+            data[key] = value ? parseFloat(value) : null;
+        } else {
+            data[key] = value;
+        }
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateProperty(id, data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editPropertyModal'))?.hide();
+            showSuccess('Success', 'Property updated successfully');
+            await loadProperties(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to update property');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleDeactivate(propertyId) {
+    if (!confirm('Are you sure you want to deactivate this property? This action cannot be undone.')) return;
+
+    try {
+        const result = await api.tenant.deactivateProperty(propertyId);
+        if (result.ok) {
+            showSuccess('Success', 'Property deactivated successfully');
+            await loadProperties(currentPage);
+        } else {
+            throw new Error(result.error || 'Failed to deactivate property');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadPropertiesPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadPropertiesPage();
+    }
+
+    // Search and filters
+    const searchInput = document.getElementById('propertySearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const typeFilter = document.getElementById('typeFilter');
+    const clearFilters = document.getElementById('clearFilters');
+
+    let searchTimeout;
+    function debouncedSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadProperties(1), 300);
+    }
+
+    searchInput?.addEventListener('input', debouncedSearch);
+    statusFilter?.addEventListener('change', () => loadProperties(1));
+    typeFilter?.addEventListener('change', () => loadProperties(1));
+    clearFilters?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        if (statusFilter) statusFilter.value = '';
+        if (typeFilter) typeFilter.value = '';
+        loadProperties(1);
+    });
+
+    // Pagination
+    document.getElementById('pagination')?.addEventListener('click', (e) => {
+        const link = e.target.closest('a.page-link');
+        if (link && !link.parentElement.classList.contains('disabled')) {
+            e.preventDefault();
+            const page = parseInt(link.dataset.page);
+            if (page) loadProperties(page);
+        }
+    });
+
+    // Table actions
+    document.getElementById('propertiesTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const propertyId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'view') openViewModal(propertyId);
+        else if (action === 'edit') openEditModal(propertyId);
+        else if (action === 'deactivate') handleDeactivate(propertyId);
+    });
+
+    // Forms
+    document.getElementById('createPropertyForm')?.addEventListener('submit', handleCreate);
+    document.getElementById('editPropertyForm')?.addEventListener('submit', handleEdit);
+});
+</script>
