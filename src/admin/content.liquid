@@ -1,0 +1,762 @@
+---
+layout: layouts/admin
+permalink: /admin/content/index.html
+title: Content Management
+description: Manage content blocks
+---
+
+{% include 'components/admin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/admin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Content Management</h1>
+                    <p class="page-subtitle mb-0">Manage content blocks for your properties</p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createContentModal">
+                    <i class="bi bi-plus-circle me-1"></i> New Content Block
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label">Locale</label>
+                            <select class="form-select" id="localeFilter">
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Property</label>
+                            <select class="form-select" id="propertyFilter">
+                                <option value="">Global (no property)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Published Only</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="publishedOnlyFilter" checked>
+                                <label class="form-check-label" for="publishedOnlyFilter">Published only</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="contentSearch" placeholder="Search by key or title...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Blocks Table -->
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="contentTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Key</th>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Locale</th>
+                                    <th>Property</th>
+                                    <th>Status</th>
+                                    <th>Updated</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                                        Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Create Content Modal -->
+<div class="modal fade" id="createContentModal" tabindex="-1" aria-labelledby="createContentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createContentModalLabel"><i class="bi bi-plus-circle me-2"></i>Create New Content Block</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createContentForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Key <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="key" required placeholder="homepage_hero, about_us, cancellation_policy">
+                            <div class="form-text">Lowercase with underscores only (e.g., about_us, cancellation_policy)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Locale <span class="text-danger">*</span></label>
+                            <select class="form-select" name="locale" required>
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property</label>
+                            <select class="form-select" name="property_id" id="createPropertyId">
+                                <option value="">Global (no property)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Content Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="content_type" required>
+                                <option value="html">HTML</option>
+                                <option value="markdown">Markdown</option>
+                                <option value="plain">Plain Text</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" name="title" placeholder="Optional display title">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" name="sort_order" value="0" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Published</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_published" id="createIsPublished" checked>
+                                <label class="form-check-label" for="createIsPublished">Published</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Content <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="content" rows="10" required placeholder="Enter content (HTML, Markdown, or Plain Text)"></textarea>
+                            <div class="form-text">HTML is sanitized server-side for security. Markdown and plain text are supported.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Create Content Block
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Content Modal -->
+<div class="modal fade" id="editContentModal" tabindex="-1" aria-labelledby="editContentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editContentModalLabel"><i class="bi bi-pencil me-2"></i>Edit Content Block</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editContentForm">
+                <input type="hidden" name="key" id="editContentKey">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Key <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="key" required id="editKey" readonly>
+                            <div class="form-text">Key cannot be changed</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Locale <span class="text-danger">*</span></label>
+                            <select class="form-select" name="locale" required id="editLocale">
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property</label>
+                            <select class="form-select" name="property_id" id="editPropertyId">
+                                <option value="">Global (no property)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Content Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="content_type" required id="editContentType">
+                                <option value="html">HTML</option>
+                                <option value="markdown">Markdown</option>
+                                <option value="plain">Plain Text</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" name="title" id="editTitle">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-control" name="sort_order" min="0" id="editSortOrder">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Published</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_published" id="editIsPublished">
+                                <label class="form-check-label" for="editIsPublished">Published</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" name="title" id="editTitle">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Content <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="content" rows="12" required id="editContent"></textarea>
+                            <div class="form-text">HTML is sanitized server-side for security.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Content Modal -->
+<div class="modal fade" id="viewContentModal" tabindex="-1" aria-labelledby="viewContentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewContentModalLabel"><i class="bi bi-eye me-2"></i>View Content Block</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewContentContent">
+                <div class="text-center py-4"><i class="bi bi-hourglass-split fs-1"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { formatDate, esc, showSuccess, showError } from '/assets/js/utils.js';
+import { initAuth, hasRole, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+let allContentBlocks = [];
+let allProperties = [];
+
+// Common content keys for reference
+const COMMON_KEYS = [
+    'homepage_hero', 'homepage_features', 'about_us', 'cancellation_policy',
+    'privacy_policy', 'terms_conditions', 'faqs', 'dining_info',
+    'directions', 'check_in_out', 'amenities_list', 'room_features',
+    'gallery_images', 'testimonials', 'contact_info', 'social_links',
+    'check_in_out', 'house_rules', 'accessibility_info', 'parking_info'
+];
+
+// Load content page
+async function loadContentPage() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        await Promise.all([
+            loadProperties(),
+            loadContentBlocks()
+        ]);
+    } catch (error) {
+        console.error('Load content page error:', error);
+        showError('Error', 'Failed to load content page');
+    }
+}
+
+async function loadProperties() {
+    try {
+        const data = await api.tenant.getProperties({ limit: 100 });
+        allProperties = data.properties || [];
+        const selector = document.getElementById('createPropertyId');
+        const editSelector = document.getElementById('editPropertyId');
+        if (selector) {
+            selector.innerHTML = '<option value="">Global (no property)</option>';
+            allProperties.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.slug})`;
+                selector.appendChild(opt);
+            });
+        }
+        if (editSelector) {
+            editSelector.innerHTML = '<option value="">Global (no property)</option>';
+            allProperties.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.slug})`;
+                editSelector.appendChild(opt);
+            });
+        }
+    } catch (error) {
+        console.error('Load properties error:', error);
+    }
+}
+
+async function loadContentBlocks() {
+    try {
+        const locale = document.getElementById('localeFilter')?.value || 'en';
+        const propertyId = document.getElementById('propertyFilter')?.value || '';
+        const publishedOnly = document.getElementById('publishedOnlyFilter')?.checked !== false;
+        const searchTerm = document.getElementById('contentSearch')?.value || '';
+
+        const params = new URLSearchParams({
+            locale,
+            published_only: publishedOnly.toString()
+        });
+        if (propertyId) params.append('property_id', propertyId);
+
+        const data = await api.tenant.getContentBlocks(params);
+        allContentBlocks = data.content_blocks || [];
+        renderContentTable(allContentBlocks);
+    } catch (error) {
+        console.error('Load content blocks error:', error);
+        showError('Error', 'Failed to load content blocks');
+    }
+}
+
+function renderContentTable(blocks) {
+    const tbody = document.querySelector('#contentTable tbody');
+    if (!tbody) return;
+
+    const searchTerm = document.getElementById('contentSearch')?.value?.toLowerCase() || '';
+    const propertyFilter = document.getElementById('propertyFilter')?.value || '';
+
+    let filtered = blocks;
+
+    if (filtered.length === 0) {
+        document.querySelector('#contentTable tbody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No content blocks found. Create your first content block!</td></tr>';
+        return;
+    }
+
+    // Filter by search
+    if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        filtered = filtered.filter(b =>
+            b.key.toLowerCase().includes(searchTerm) ||
+            (b.title && b.title.toLowerCase().includes(searchTerm)) ||
+            (b.content && b.content.toLowerCase().includes(searchTerm))
+        );
+    }
+
+    // Filter by property
+    if (propertyFilter) {
+        filtered = filtered.filter(b => b.property_id === propertyFilter);
+    }
+
+    if (filtered.length === 0) {
+        document.querySelector('#contentTable tbody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No content blocks match the current filters</td></tr>';
+        return;
+    }
+
+    const tbody = document.querySelector('#contentTable tbody');
+    tbody.innerHTML = filtered.map(b => `
+        <tr data-key="${esc(b.key)}">
+            <td><code>${esc(b.key)}</code></td>
+            <td>${esc(b.title || '—')}</td>
+            <td><span class="badge bg-secondary">${esc(b.content_type || 'html')}</span></td>
+            <td>${esc(b.locale || 'en')}</td>
+            <td>${b.property_id ? '<span class="badge bg-info">Property</span>' : '<span class="badge bg-info">Global</span>'}</td>
+            <td>
+                <span class="badge ${b.is_published ? 'bg-success' : 'bg-warning'}">
+                    ${b.is_published ? 'Published' : 'Draft'}
+                </span>
+            </td>
+            <td>${b.updated_at ? formatDate(b.updated_at) : formatDate(b.created_at)}</td>
+            <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-action="view" data-key="${esc(b.key)}" data-locale="${esc(b.locale)}" title="View">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" data-action="edit" data-key="${esc(b.key)}" data-locale="${esc(b.locale)}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" data-action="delete" data-key="${esc(b.key)}" data-locale="${esc(b.locale)}" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function loadProperties() {
+    try {
+        const data = await api.tenant.getProperties({ limit: 100 });
+        const allProperties = data.properties || [];
+        const selector = document.getElementById('createPropertyId');
+        const editSelector = document.getElementById('editPropertyId');
+        if (selector) {
+            selector.innerHTML = '<option value="">Global (no property)</option>';
+            allProperties.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.slug})`;
+                selector.appendChild(opt);
+            });
+        }
+        const editSelector = document.getElementById('editPropertyId');
+        if (editSelector) {
+            editSelector.innerHTML = '<option value="">Global (no property)</option>';
+            // Will be populated in openEditModal
+        }
+    } catch (error) {
+        console.error('Load properties error:', error);
+    }
+}
+
+// Modals
+let createModal = null;
+let editModal = null;
+let viewModal = null;
+
+function openCreateModal() {
+    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createContentModal'));
+    document.getElementById('createContentForm').reset();
+    document.getElementById('createContentKey').focus();
+    createModal.show();
+}
+
+async function openEditModal(contentKey, locale) {
+    if (!editModal) editModal = new bootstrap.Modal(document.getElementById('editContentModal'));
+
+    try {
+        const data = await api.tenant.getContentBlock(contentKey, locale);
+        const block = data.content_block;
+
+        if (!block) throw new Error('Content block not found');
+
+        document.getElementById('editContentKey').value = block.key;
+        document.getElementById('editKey').value = block.key;
+        document.getElementById('editLocale').value = block.locale || 'en';
+        document.getElementById('editPropertyId').value = block.property_id || '';
+        document.getElementById('editContentType').value = block.content_type || 'html';
+        document.getElementById('editTitle').value = block.title || '';
+        document.getElementById('editSortOrder').value = block.sort_order || 0;
+        document.getElementById('editIsPublished').checked = block.is_published || false;
+        document.getElementById('editContent').value = block.content || '';
+
+        editModal.show();
+    } catch (error) {
+        console.error('Load content block error:', error);
+        showError('Error', 'Failed to load content block');
+    }
+}
+
+async function openViewModal(contentKey, locale) {
+    if (!viewModal) viewModal = new bootstrap.Modal(document.getElementById('viewContentModal'));
+
+    try {
+        const data = await api.tenant.getContentBlock(contentKey, locale);
+        const block = data.content_block;
+
+        if (!block) throw new Error('Content block not found');
+
+        const content = document.getElementById('viewContentContent');
+        content.innerHTML = `
+            <div class="row g-3">
+                <div class="col-md-6"><strong>Key:</strong> <code>${esc(block.key)}</code></div>
+                <div class="col-md-6"><strong>Locale:</strong> ${esc(block.locale || 'en')}</div>
+                <div class="col-md-6"><strong>Title:</strong> ${esc(block.title || '—')}</div>
+                <div class="col-md-6"><strong>Type:</strong> <span class="badge bg-secondary">${esc(block.content_type || 'html')}</span></div>
+                <div class="col-md-6"><strong>Locale:</strong> ${esc(block.locale || 'en')}</div>
+                <div class="col-md-6"><strong>Property:</strong> ${block.property_id ? `<span class="badge bg-info">Property</span>` : '<span class="badge bg-info">Global</span>'}</div>
+                <div class="col-md-6"><strong>Status:</strong> <span class="badge ${block.is_published ? 'bg-success' : 'bg-warning'}">${block.is_published ? 'Published' : 'Draft'}</span></div>
+                <div class="col-md-6"><strong>Sort Order:</strong> ${formatNumber(block.sort_order || 0)}</div>
+                <div class="col-md-6"><strong>Created:</strong> ${formatDate(block.created_at)}</div>
+                <div class="col-md-6"><strong>Updated:</strong> ${formatDate(block.updated_at)}</div>
+                <div class="col-12"><strong>Content:</strong></div>
+                <div class="col-12">
+                    <div class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto; white-space: pre-wrap; font-family: monospace; font-size: 0.875rem;">${esc(block.content || '')}</div>
+                </div>
+            `;
+
+        viewModal.show();
+    } catch (error) {
+        console.error('View content error:', error);
+        showError('Error', 'Failed to load content block');
+    }
+}
+
+async function handleCreate(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'is_published') {
+            data[key] = value === 'on';
+        } else if (key === 'sort_order') {
+            data[key] = value ? parseInt(value) : 0;
+        } else if (key === 'property_id') {
+            data[key] = value || null;
+        } else {
+            data[key] = value;
+        }
+    }
+
+    // Validate key format
+    const key = data.key;
+    if (!/^[a-z_][a-z0-9_]*$/.test(key)) {
+        showError('Error', 'Key must be lowercase with underscores only (e.g., about_us)');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+    try {
+        const result = await api.tenant.createContentBlock(data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('createContentModal'))?.hide();
+            showSuccess('Success', 'Content block created successfully');
+            await loadContentBlocks();
+        } else {
+            throw new Error(result.error || 'Failed to create content block');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleEdit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+        if (key === 'is_published') {
+            data[key] = value === 'on';
+        } else if (key === 'sort_order') {
+            data[key] = value ? parseInt(value) : 0;
+        } else if (key === 'property_id') {
+            data[key] = value || null;
+        } else {
+            data[key] = value;
+        }
+    }
+
+    const key = document.getElementById('editContentKey').value;
+    const locale = document.getElementById('editLocale').value;
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateContentBlock(key, locale, data);
+        if (result.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('editContentModal'))?.hide();
+            showSuccess('Success', 'Content block updated successfully');
+            await loadContentBlocks();
+        } else {
+            throw new Error(result.error || 'Failed to update content block');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        const submitBtn = document.querySelector('#editContentForm button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function handleDelete(contentKey, locale) {
+    if (!confirm('Are you sure you want to delete this content block? This action cannot be undone.')) return;
+
+    try {
+        const result = await api.tenant.deleteContentBlock(contentKey, locale);
+        if (result.ok) {
+            showSuccess('Success', 'Content block deleted successfully');
+            await loadContentBlocks();
+        } else {
+            throw new Error(result.error || 'Failed to delete content block');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadContentPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadContentPage();
+    }
+
+    // Filters
+    document.getElementById('localeFilter')?.addEventListener('change', () => loadContentBlocks());
+    document.getElementById('propertyFilter')?.addEventListener('change', () => loadContentBlocks());
+    document.getElementById('publishedOnlyFilter')?.addEventListener('change', () => loadContentBlocks());
+
+    let searchTimeout;
+    document.getElementById('contentSearch')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadContentBlocks(), 300);
+    });
+
+    document.getElementById('createPropertyId')?.addEventListener('change', () => {});
+
+    // Forms
+    document.getElementById('createContentForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'is_published') {
+                data[key] = value === 'on';
+            } else if (key === 'sort_order') {
+                data[key] = value ? parseInt(value) : 0;
+            } else if (key === 'property_id') {
+                data[key] = value || null;
+            } else {
+                data[key] = value;
+            }
+        }
+
+        // Validate key format
+        const key = data.key;
+        if (!/^[a-z_][a-z0-9_]*$/.test(key)) {
+            showError('Error', 'Key must be lowercase with underscores only (e.g., about_us)');
+            return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+        try {
+            const result = await api.tenant.createContentBlock(data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('createContentModal'))?.hide();
+                showSuccess('Success', 'Content block created successfully');
+                await loadContentBlocks();
+            } else {
+                throw new Error(result.error || 'Failed to create content block');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+
+    document.getElementById('editContentForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'is_published') {
+                data[key] = value === 'on';
+            } else if (key === 'sort_order') {
+                data[key] = value ? parseInt(value) : 0;
+            } else if (key === 'property_id') {
+                data[key] = value || null;
+            } else {
+                data[key] = value;
+            }
+        }
+
+        const key = document.getElementById('editContentKey').value;
+        const locale = document.getElementById('editLocale').value;
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        try {
+            const result = await api.tenant.updateContentBlock(key, locale, data);
+            if (result.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('editContentModal'))?.hide();
+                showSuccess('Success', 'Content block updated successfully');
+                await loadContentBlocks();
+            } else {
+                throw new Error(result.error || 'Failed to update content block');
+            }
+        } catch (error) {
+            showError('Error', error.message);
+        } finally {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+
+    // Table actions
+    document.getElementById('contentTable')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const contentKey = btn.dataset.key;
+        const locale = btn.dataset.locale;
+        const action = btn.dataset.action;
+
+        if (action === 'view') openViewModal(contentKey, locale);
+        else if (action === 'edit') openEditModal(contentKey, locale);
+        else if (action === 'delete') {
+            if (confirm('Are you sure you want to delete this content block? This action cannot be undone.')) {
+                handleDelete(contentKey, locale);
+            }
+        }
+    });
+
+    // Filters
+    document.getElementById('localeFilter')?.addEventListener('change', () => loadContentBlocks());
+    document.getElementById('propertyFilter')?.addEventListener('change', () => loadContentBlocks());
+    document.getElementById('publishedOnlyFilter')?.addEventListener('change', () => loadContentBlocks());
+
+    let searchTimeout;
+    document.getElementById('contentSearch')?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => loadContentBlocks(), 300);
+    });
+});
+</script>
