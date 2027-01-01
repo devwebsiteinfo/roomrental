@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## v1.07.8 — 1 January 2027 (Deploy Build Fix: Brace imbalance in functions/api/public/bookings.js)
+
+### Fix
+- **functions/api/public/bookings.js**: Added missing closing brace for `onRequestGet` exported handler
+  - The v1.07.7 merge of duplicate `onRequestPost` exports removed the old `onRequest` router but inadvertently left the `onRequestGet` function without its closing brace
+  - File ended at line 420 with unbalanced braces (67 open, 66 close)
+  - Added single `}` at end of file to close the `export async function onRequestGet` block
+
+### Root Cause
+During the v1.07.7 merge, the removal of 22 lines of the old `onRequest` router cut into the closing brace of the `onRequestGet` function that followed it. The new router for `onRequestPost` was added correctly, but the trailing `}` for `onRequestGet` was lost.
+
+### Verification
+- `node --check functions/api/public/bookings.js`: PASS
+- Brace count balanced: 67 open, 67 close
+- Export counts correct: exactly 1 `onRequestPost`, exactly 1 `onRequestGet`
+- `functions/api/public/properties.js` and `functions/api/public/site.js` still pass `node --check` (unaffected)
+
+### Git
+- Commit: fix: repair brace imbalance in functions/api/public/bookings.js (leftover from v1.07.7 merge)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.7 — 1 January 2027 (Deploy Build Fix: Duplicate onRequest exports in public API files)
 
 ### Fix
