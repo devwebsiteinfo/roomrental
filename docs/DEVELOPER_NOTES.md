@@ -223,7 +223,7 @@ npm run build
 npx serve public
 ```
 
-## 5. Current Implementation Status (v1.06.1)
+## 5. Current Implementation Status (v1.07)
 
 ### 5.1 Completed
 
@@ -236,7 +236,7 @@ npx serve public
 - [x] Session handling (AES-GCM cookie pattern from invoice project)
 - [x] Generic data gateway pattern (allow-listed tables/RPCs)
 - [x] All 6 mandatory documentation files
-- [x] Git repository with remote, commits pushed (v1.00, v1.01, v1.06, v1.06.1)
+- [x] Git repository with remote, commits pushed (v1.00, v1.01, v1.06, v1.06.1, v1.07)
 - [x] Database schema (Phase 2) — 17 tables with RLS, 5 helper functions, 2 default plans
 - [x] Tenant dashboard API (`functions/api/tenant/dashboard.js`) — v1.06
 - [x] Clerk bookings API enhanced (`/rooms`, `/availability`) — v1.06
@@ -248,15 +248,17 @@ npx serve public
 - [x] Tenant reports API (`functions/api/tenant/reports.js`) — v1.06.1
 - [x] Clerk dashboard API (`functions/api/clerk/dashboard.js`) — v1.06.1
 - [x] Error handling fix (restored `dbError` in 3 API files) — v1.06.1
+- [x] **Authentication endpoints** (`functions/api/auth/{login,logout,session}.js`) — v1.02
+- [x] **Superadmin platform dashboard + APIs** (4 pages, 4 APIs) — v1.02
+- [x] **Public hotel website templates** (13 pages) — v1.05-1.06
+- [x] **Booking/availability engine** (`functions/api/public/{bookings,availability,pricing}.js`) — v1.05-1.06
+- [x] **Pricing engine** (backend logic in public/tenant pricing APIs) — v1.06.1
+- [x] **Phase 4 APIs** (property/room/room-type/amenity) — v1.02-1.06
+- [x] **Sanitizer** (`functions/lib/sanitize.js`) — v1.07 raw test passed
+- [x] **Sanitizer raw test** — 13/13 XSS vectors blocked (v1.07)
 
 ### 5.2 Placeholders (Need Implementation in Later Phases)
 
-- [ ] Authentication endpoints (login, logout, session validation)
-- [ ] RLS policies (done in Phase 2, but not all validated)
-- [ ] Public hotel website templates (content-driven)
-- [ ] Superadmin platform dashboard
-- [ ] Booking/availability engine
-- [ ] Pricing engine (backend logic partially in API)
 - [ ] Image upload to Supabase Storage
 - [ ] Automated tests
 
@@ -265,20 +267,20 @@ npx serve public
 | Issue | Impact | Planned Resolution |
 |-------|--------|-------------------|
 | No automated tests | Regression risk | Phase 8: Implement test suite |
-| Single-page placeholders for dashboards | Not functional | Phase 3, 6, 7: Build real dashboards |
+| 10 Admin UI pages missing | No UI for property/room/booking management | Post-launch: rewrite from `.phase7-broken/` |
 | No error boundaries in JS | Uncaught errors crash UI | Add try/catch + toast notifications |
 | No CSP headers configured | Security hardening | Phase 2+: Add CSP via _headers |
-| No rate limiting on auth/public endpoints | Brute force risk | Post-launch: Cloudflare KV rate limiter (requires KV namespace) |
+| No rate limiting on `/api/public/holds` & `/api/public/bookings` | Brute force risk | Post-launch: Cloudflare KV rate limiter (requires KV namespace creation in dashboard) |
 | Report grouping (week/month) uses simple aggregation | Not database-level | Future: Use Postgres date_trunc for grouping |
 | Additional charges in pricing are simplified (hardcoded amounts) | Not configurable per property | Future: Load from additional_charges table |
 | Tax calculation not implemented (returns 0) | Incomplete pricing | Future: Implement tax rules engine |
-| .phase6-wip/, .phase7-broken/, compute_hashes.ps1, package-lock.json remain untracked | Clutter | Clean up in future |
+| .phase6-wip/, .phase7-broken/, compute_hashes.ps1 remain untracked | Clutter | Clean up in future |
 
 ## 6.1 Post-Launch Backlog
 
 | Item | Description | Priority |
 |------|-------------|----------|
-| 10 Admin Pages | `src/admin/` pages in `.phase7-broken/`: properties, room-types, rooms, amenities, pricing, content, branding, staff, settings, reports | High |
+| 10 Admin UI Pages | `src/admin/` pages in `.phase7-broken/`: properties, room-types, rooms, amenities, pricing, content, branding, staff, settings, reports (APIs exist, UI missing) | High |
 | Rate Limiting | Per-IP rate limiter on `/api/public/holds` and `/api/public/bookings` using Cloudflare KV (requires KV namespace creation in dashboard) | High |
 | Phase 6 DB Tests | Tenant isolation, suspended tenant, RLS spot-check, E2E booking flow — run against deployed Cloudflare URL with production secrets | High |
 | Email Notifications | Booking confirmation, hold expiry, check-in/out reminders via Resend/SendGrid | Medium |

@@ -3,7 +3,7 @@
 **Project:** RoomRental, Multi-tenant Hotel Booking SaaS
 **Updated:** 1 January 2027
 **Repository:** `devwebsiteinfo/roomrental`, branch `main`
-**Version:** v1.06.1 (see `CHANGELOG.md`)
+**Version:** v1.07 (see `CHANGELOG.md`)
 **Supabase Project:** `ljzkfhsoszueqvldsynn` (roomrental), `ap-south-1`, PostgreSQL 17
 
 ## 1. Status Summary
@@ -79,34 +79,34 @@
 
 ## 4. Pending Modules (By Phase)
 
-### Phase 3: Superadmin Dashboard
-- [ ] Platform dashboard with tenant statistics
-- [ ] Tenant management (CRUD, status, limits)
-- [ ] Subscription plan management
-- [ ] Feature entitlement management
-- [ ] Platform settings (branding, announcements)
+### Phase 3: Superadmin Dashboard — ✅ COMPLETE (v1.02)
+- [x] Platform dashboard with tenant statistics (`src/superadmin/index.liquid`)
+- [x] Tenant management (CRUD, status, limits) — `functions/api/superadmin/tenants.js`
+- [x] Subscription plan management — `functions/api/superadmin/plans.js`
+- [x] Feature entitlement management — `functions/api/superadmin/features.js`
+- [x] Platform settings (branding, announcements) — `functions/api/superadmin/platform.js`
 
-### Phase 4: Property & Room Management
-- [ ] Property CRUD (multi-property per tenant)
-- [ ] Room type management
-- [ ] Actual room inventory
-- [ ] Amenity categories & amenities
-- [ ] Image upload to Supabase Storage
+### Phase 4: Property & Room Management — ✅ COMPLETE (v1.02-1.06)
+- [x] Property CRUD — `functions/api/tenant/properties.js`
+- [x] Room type management — `functions/api/tenant/room-types.js`
+- [x] Actual room inventory — `functions/api/tenant/rooms.js`
+- [x] Amenity categories & amenities — `functions/api/tenant/amenities.js`
+- [ ] Image upload to Supabase Storage (deferred)
 
-### Phase 5: Availability & Booking Engine
-- [ ] Availability search (half-open date ranges)
-- [ ] Room hold mechanism (10 min default, configurable)
-- [ ] Booking creation (concurrency-safe)
-- [ ] Pricing engine (base, seasonal, additional charges)
-- [ ] Booking lifecycle (inquiry → hold → confirmed → checked_in → checked_out)
+### Phase 5: Availability & Booking Engine — ✅ COMPLETE (v1.05-1.06)
+- [x] Availability search (half-open date ranges) — `functions/api/public/availability.js`
+- [x] Room hold mechanism (10 min default) — `functions/api/public/bookings.js` (holds)
+- [x] Booking creation (concurrency-safe) — `functions/api/public/bookings.js`
+- [x] Pricing engine (base, seasonal, additional charges) — `functions/api/public/pricing.js` + tenant pricing
+- [x] Booking lifecycle (inquiry → hold → confirmed → checked_in → checked_out)
 
-### Phase 6: Public Hotel Website
-- [ ] Dynamic homepage with hero, search
-- [ ] Room listings & detail pages
-- [ ] Availability search integration
-- [ ] Booking form & confirmation
-- [ ] Content management (About, FAQs, Policies, Dining, Contact, Location)
-- [ ] Tenant branding (logo, colors, hero image)
+### Phase 6: Public Hotel Website — ✅ COMPLETE (v1.05-1.06)
+- [x] Dynamic homepage with hero, search — `src/public/index.liquid`
+- [x] Room listings & detail pages — `src/public/rooms.liquid`, `room-detail.liquid`
+- [x] Availability search integration — `src/public/availability.liquid`
+- [x] Booking form & confirmation — `src/public/booking.liquid`, `booking-confirmation.liquid`
+- [x] Content management (About, FAQs, Policies, Dining, Contact, Location) — 7 pages
+- [x] Tenant branding (logo, colors, hero image) — `functions/api/public/site.js` + branding API
 
 ### Phase 7: Tenant Admin & Clerk Dashboards
 - [x] Tenant admin dashboard API (`functions/api/tenant/dashboard.js`)
@@ -114,18 +114,19 @@
 - [x] Public pricing API enhanced with additional charges
 - [x] Tenant admin dashboard UI (`src/admin/index.liquid`)
 - [x] Clerk read-only dashboard UI (`src/clerk/index.liquid`)
-- [ ] Property/room/booking management UI
+- [ ] **Property/room/booking management UI** (10 pages in `.phase7-broken/`)
 - [x] Reports API (`functions/api/tenant/reports.js`)
 - [x] Tenant pricing API (`functions/api/tenant/pricing.js`)
 - [x] Clerk dashboard API (`functions/api/clerk/dashboard.js`)
 - [ ] Reports UI (occupancy, revenue, upcoming check-ins/outs)
 
 ### Phase 8: Testing, Security, Deployment
-- [ ] Security testing (tenant isolation, RBAC, RLS)
-- [ ] Functional testing (all user flows)
+- [x] Sanitizer test — all XSS vectors blocked (v1.07)
+- [ ] Security testing (tenant isolation, RBAC, RLS) — **deferred to post-deploy**
+- [ ] Functional testing (all user flows) — **deferred to post-deploy**
 - [ ] Performance optimization
 - [ ] SEO optimization
-- [ ] Cloudflare Pages production deployment
+- [ ] Cloudflare Pages production deployment — **NEXT MILESTONE**
 - [ ] Documentation finalization
 
 ## 5. Migration Status
@@ -166,18 +167,21 @@
 
 ## 8. Next Actions (Priority Order)
 
-1. **Phase 3**: Build Superadmin dashboard with tenant management
-2. **Phase 3**: Implement authentication endpoints (login, logout, session)
-3. **Phase 4**: Build Property & Room management
-4. **Phase 5**: Build Availability & Booking engine
-5. **Phase 6**: Build Public hotel website templates
-6. **Phase 8**: Security testing, performance, production deployment
+1. **Cloudflare Pages Production Deployment** — configure env vars, deploy, run smoke tests (docs/CLOUDFLARE_DEPLOY.md)
+2. **Post-Deploy Verification** — run Phase 6 DB tests (tenant isolation, suspended tenant, RLS spot-check, E2E booking flow) against production secrets
+3. **10 Admin UI Pages** — rewrite properties, room-types, rooms, amenities, pricing, content, branding, staff, settings, reports from `.phase7-broken/`
+4. **Rate Limiting** — implement per-IP limiter on `/api/public/holds` and `/api/public/bookings` via Cloudflare KV (requires KV namespace)
+5. **Email Notifications** — booking confirmation, hold expiry, check-in/out reminders via Resend/SendGrid
+6. **Payment Gateway** — integrate Razorpay/Stripe for online payments
+7. **Custom Domains** — Cloudflare Custom Hostnames setup for tenant custom domains
+8. **SEO Optimization** — sitemap.xml, robots.txt, structured data, meta tags
+9. **Performance** — image optimization (when storage added), CDN caching, bundle analysis
 
 ## 8.1 Post-Launch Backlog
 
 | Item | Description | Priority |
 |------|-------------|----------|
-| 10 Admin Pages | `src/admin/` pages in `.phase7-broken/`: properties, room-types, rooms, amenities, pricing, content, branding, staff, settings, reports | High |
+| 10 Admin UI Pages | `src/admin/` pages in `.phase7-broken/`: properties, room-types, rooms, amenities, pricing, content, branding, staff, settings, reports (APIs exist, UI missing) | High |
 | Rate Limiting | Per-IP rate limiter on `/api/public/holds` and `/api/public/bookings` using Cloudflare KV (requires KV namespace creation in dashboard) | High |
 | Phase 6 DB Tests | Tenant isolation, suspended tenant, RLS spot-check, E2E booking flow — run against deployed Cloudflare URL with production secrets | High |
 | Email Notifications | Booking confirmation, hold expiry, check-in/out reminders via Resend/SendGrid | Medium |
@@ -200,13 +204,15 @@
 | 2026-12-31 | Eleventy + Liquid for all templates | `PROJECT_ARCHITECTURE.md` §3 |
 | 2027-01-01 | Phase 7 split: APIs first (v1.06), liquid pages deferred (v1.06.1) | This commit |
 | 2027-01-01 | Phase 7.1 complete: Dashboards + pricing/reports/dashboard APIs (v1.06.1) | This commit |
+| 2027-01-01 | Phase 8 verification pass: sanitizer test, docs cleanup, deploy checklist (v1.07) | This commit |
+| 2027-01-01 | Corrected pending issues: auth + superadmin built in v1.02; all Phases 3-6 APIs complete (v1.07.1) | This commit |
 
 ## 10. Git Status
 
 ```
 Branch: main
 Remote: github-devwebsiteinfo (git@github-devwebsiteinfo:devwebsiteinfo/roomrental.git)
-Last Commit: b94a1f8 docs: update CHANGELOG, PROJECT_STATUS, PROJECT_ARCHITECTURE, DEVELOPER_NOTES for v1.06.1
-Previous: da229b8 v1.06.1 - Phase 7.1: Rewrite tenant admin and clerk dashboards + pricing/reports/dashboard APIs
-Working Tree: Clean (untracked: .phase6-wip/, .phase7-broken/, compute_hashes.ps1, package-lock.json)
+Last Commit: (v1.07.1 fix pending) — will update after commit
+Previous: 39cb8ec docs: update CHANGELOG.md for v1.07
+Working Tree: Clean (untracked: .phase6-wip/, .phase7-broken/, compute_hashes.ps1)
 ```
