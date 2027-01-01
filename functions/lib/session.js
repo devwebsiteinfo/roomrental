@@ -80,6 +80,13 @@ export async function loadSession(request, env) {
 
     try {
         const combined = b64decode(match[1]);
+
+        // Check if ciphertext is valid (must have at least 13 bytes: 12 bytes IV + at least 1 byte ciphertext + 16 bytes GCM tag)
+        if (combined.length < 29) {
+            console.warn('Session cookie too short, treating as expired');
+            return { expired: true, setCookie: clearCookie() };
+        }
+
         const iv = combined.slice(0, 12);
         const encrypted = combined.slice(12);
 
@@ -104,6 +111,11 @@ export async function loadSession(request, env) {
         // Token expired or expiring soon, try to refresh
         return await refreshSession(env, tokens.r);
     } catch (error) {
+        console.error('Session decrypt error:', error);
+        // Handle specific AES-GCM errors (empty/corrupted ciphertext)
+        if (error.name === 'OperationError' && error.message?.includes('Ciphertext length')) {
+            return { expired: true, setCookie: clearCookie() };
+        }
         console.error('Session decrypt error:', error);
         return { expired: true, setCookie: clearCookie() };
     }

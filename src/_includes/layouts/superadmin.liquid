@@ -44,16 +44,15 @@
     <script type="module" src="/assets/js/api-client.js"></script>
     <script type="module" src="/assets/js/auth.js"></script>
     <script type="module">
-    import { doLogout } from '/assets/js/auth.js';
-    const logoutBtn = document.getElementById('saLogoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', async (e) => {
-            e.preventDefault();
-            await doLogout();
-            window.location.href = '/login';
-        });
-    }
-    </script>
+import { doLogout } from '/assets/js/auth.js';
+document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('#saLogoutBtn, #saLogoutBtnOffcanvas');
+    if (!btn) return;
+    e.preventDefault();
+    try { await doLogout(); } catch (err) { console.error('Logout error:', err); }
+    window.location.href = '/login';
+});
+</script>
     {% if page.js %}<script type="module" src="{{ page.js }}"></script>{% endif %}
 </body>
 </html>
