@@ -155,7 +155,7 @@ description: Tenant Admin Dashboard
 <script type="module">
 import api from '/assets/js/api-client.js';
 import { formatCurrency, formatDate, esc, timeAgo } from '/assets/js/utils.js';
-import { initAuth, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+import { initAuth, hasTenantAdminAccess, onAuthChange, getAuthState } from '/assets/js/auth.js';
 
 // Initialize auth
 await initAuth();
@@ -243,8 +243,9 @@ onAuthChange((state) => {
 });
 
 // Initial load if already authenticated
-if (!authState?.isLoading && hasTenantAdminAccess()) {
+const currentState = getAuthState();
+if (!currentState.isLoading && hasTenantAdminAccess()) {
     loadAdminDashboard();
-    document.getElementById('adminName').textContent = authState?.user?.name || authState?.user?.email || 'Admin';
+    document.getElementById('adminName').textContent = currentState.user?.name || currentState.user?.email || 'Admin';
 }
 </script>

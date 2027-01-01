@@ -369,11 +369,10 @@ function renderContentTable(blocks) {
     }
 
     if (filtered.length === 0) {
-        document.querySelector('#contentTable tbody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No content blocks match the current filters</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No content blocks match the current filters</td></tr>';
         return;
     }
 
-    const tbody = document.querySelector('#contentTable tbody');
     tbody.innerHTML = filtered.map(b => `
         <tr data-key="${esc(b.key)}">
             <td><code>${esc(b.key)}</code></td>

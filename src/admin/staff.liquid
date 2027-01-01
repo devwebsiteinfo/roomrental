@@ -740,13 +740,6 @@ function updateCreateModalRoleOptions() {
     }
 }
 
-function openCreateModal() {
-    if (!createModal) createModal = new bootstrap.Modal(document.getElementById('createStaffModal'));
-    document.getElementById('createStaffForm').reset();
-    updateCreateModalRoleOptions();
-    createModal.show();
-}
-
 async function openEditModal(staffId) {
     if (!editModal) editModal = new bootstrap.Modal(document.getElementById('editStaffModal'));
 
