@@ -1,5 +1,40 @@
 # CHANGELOG
 
+## v1.07.9 — 1 January 2027 (Deploy Build Fix: Duplicate imports in 13 API files)
+
+### Fix
+Removed duplicate import statements at the bottom of 13 API files that were introduced by the v1.07.7 merge. The merge appended imports after removing old `onRequest` routers, but the imports already existed at the top of each file. Cloudflare Pages Functions bundler (esbuild) fails with "The symbol X has already been declared" for duplicate imports in the same module scope.
+
+**Files fixed (13):**
+- `functions/api/public/properties.js` — 3 duplicate imports removed
+- `functions/api/public/site.js` — 3 duplicate imports removed
+- `functions/api/tenant/amenities.js` — 3 duplicate imports removed
+- `functions/api/tenant/bookings.js` — 3 duplicate imports removed
+- `functions/api/tenant/branding.js` — 4 duplicate imports removed (including `sanitizeHtml`)
+- `functions/api/tenant/content.js` — 4 duplicate imports removed (including `sanitizeHtml`)
+- `functions/api/tenant/properties.js` — 3 duplicate imports removed
+- `functions/api/tenant/room-types.js` — 3 duplicate imports removed
+- `functions/api/tenant/rooms.js` — 3 duplicate imports removed
+- `functions/api/superadmin/features.js` — 3 duplicate imports removed
+- `functions/api/superadmin/plans.js` — 3 duplicate imports removed
+- `functions/api/superadmin/platform.js` — 3 duplicate imports removed
+- `functions/api/superadmin/tenants.js` — 2 duplicate imports removed (including redundant `loadSession`)
+
+### Root Cause
+During the v1.07.7 merge, the removal of old `onRequest` router exports was followed by appending import statements at the end of files. However, the original imports at the top of each file were already correct and complete. The duplicate imports were not caught by `node --check` (valid ESM) but fail in the esbuild bundler used by Cloudflare Pages.
+
+### Verification
+- All 13 fixed files pass `node --check`
+- Brace balance verified: all files have diff 0 (open === close)
+- Export counts correct: exactly 1 `onRequestGet`/`onRequestPost`/`onRequest` per file
+- `npx @11ty/eleventy --dryrun`: 0.46s (green)
+- No duplicate imports remain in any `functions/api/**/*.js` file
+
+### Git
+- Commit: fix: remove duplicate imports in 13 API files (Pages Functions bundler error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.8 — 1 January 2027 (Deploy Build Fix: Brace imbalance in functions/api/public/bookings.js)
 
 ### Fix
