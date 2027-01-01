@@ -1,5 +1,51 @@
 # CHANGELOG
 
+## v1.07.28 — 1 January 2027 (Bug Fixes: 4 Critical Issues — Plans, Features, Analytics, Tenant Overrides)
+
+### Bug Fixes
+
+**ISSUE 1 — GET /api/superadmin/analytics returns 500**
+- **File:** `functions/api/superadmin/analytics.js`
+- **Issue:** Supabase queries missing required fields causing runtime errors. Query selected `subscription_plans!inner(name)` but code accessed `t.plan_status`; selected `subscription_plans!inner(price)` but code accessed `t.payment_received_date`.
+- **Fix:** Updated queries to select all needed fields:
+  - `plan_id, plan_status, subscription_plans!inner(name, price, currency, billing_period)`
+  - `payment_status, payment_received_date, plan_status, subscription_plans!inner(price, currency, billing_period)`
+- **Verification:** Queries now match working patterns in `plans.js` and `tenants.js`
+
+**ISSUE 2 — GET /api/superadmin/tenant-feature-overrides returns 500**
+- **File:** `functions/api/superadmin/tenant-feature-overrides.js`
+- **Issue:** Explicit FK relation names (`features!inner`, `tenants!inner`, `profiles!overridden_by`) may not match actual FK constraint names in schema.
+- **Fix:** Changed to auto-detected FK relationships (`features(...)`, `tenants(...)`, `profiles(...)`) — Supabase infers from column names (`feature_id`, `tenant_id`, `overridden_by`).
+- **Verification:** Syntax check passes; pattern matches working queries in `features.js`
+
+**ISSUE 3 — /superadmin/plans JS syntax error (line 628: missing `)` after argument list)**
+- **File:** `src/superadmin/plans.liquid` (inline script)
+- **Root Cause:** Multiple syntax errors in the large inline script:
+  1. Missing `)` in `plan.plan_features.forEach()` callback (line 337)
+  2. Broken try/catch structure in `openEditPlanModal` — `catch` inside `if` block
+  3. Duplicate `openCreatePlanModal` function declaration
+  4. Extra `});` in adjustment prefix update (two locations)
+  5. Unclosed `DOMContentLoaded` event listener (first of two)
+- **Fix:** Fixed all 5 issues; rebuilt and verified with `node --check` on extracted inline JS from built HTML
+- **Verification:** Both script blocks in built `public/superadmin/plans.html` pass `node --check`
+
+**ISSUE 4 — /superadmin/features missing admin.css (unstyled)**
+- **File:** `src/superadmin/features.liquid`
+- **Issue:** Page used `layout: layouts/base.liquid` instead of `layout: layouts/superadmin` — missing the admin.css and admin layout structure.
+- **Fix:** Changed to `layout: layouts/superadmin` — the layout already includes `<link rel="stylesheet" href="/assets/css/admin.css">`
+- **Verification:** Built `public/superadmin/features.html` contains `<link rel="stylesheet" href="/assets/css/admin.css">`
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: green (0.46s)
+- `node --check` on all extracted inline JS: passes
+- Built features page includes admin.css
+- Built plans page JS syntax: passes
+
+### Git
+- Commit: fix: resolve 4 issues - plans JS syntax error, features missing admin.css, analytics 500, tenant-feature-overrides 500
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.27 — 1 January 2027 (Bug Fixes: 7 Critical Defects Across Superadmin, Public Pages & Auth)
 
 ### Bug Fixes
