@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## v1.07.5 — 1 January 2027 (Deploy Build Fix: await in non-async arrow function in functions/api/clerk/bookings.js)
+
+### Fix
+- **functions/api/clerk/bookings.js**: Moved `loadSessionRequest` and `getUserContext` calls OUTSIDE the arrow functions passed to `withGuard`.
+- **Root Cause**: The arrow functions passed to `withGuard` contained `await getUserContext(env, (await loadSessionRequest(request, env)).userId)` but were not declared `async`. Cloudflare Pages Functions bundler (esbuild) requires `await` to be inside an `async` function.
+- **Fix Pattern**: Followed Phase 4 pattern (e.g., `functions/api/tenant/properties.js`) — load session/userContext ONCE before the `withGuard` calls, then pass pre-loaded `userContext` to handlers. Arrow functions passed to `withGuard` are now simple non-async functions that just pass the pre-loaded `userContext`.
+
+### Verification
+- `node --check functions/api/clerk/bookings.js`: PASS
+- All 8 tracked API files + `functions/_scheduled.js` pass `node --check`
+- `npx @11ty/eleventy --dryrun`: 0.35s (green)
+- Grep confirms no other `withGuard` + `await` patterns remain in codebase
+
+### Git
+- Commit: fix: add async keyword to arrow function with await in functions/api/clerk/bookings.js (Pages Functions bundler error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.4 — 1 January 2027 (Deploy Build Fix: createClient name collision in functions/lib/supabase.js)
 
 ### Fix
