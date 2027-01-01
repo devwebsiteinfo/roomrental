@@ -83,7 +83,7 @@ function setupSearchForm() {
  */
 function setupGuestCounter(form) {
     form.querySelectorAll('[data-guest-counter]').forEach(counter => {
-        const type = counter.dataset.guestCounter;
+        const counterType = counter.dataset.guestCounter;
         const decrementBtn = counter.querySelector('[data-decrement]');
         const incrementBtn = counter.querySelector('[data-increment]');
         const valueEl = counter.querySelector('[data-value]');
@@ -91,12 +91,12 @@ function setupGuestCounter(form) {
 
         const updateValue = (delta) => {
             let current = parseInt(valueEl.textContent) || 0;
-            const min = type === 'adults' ? 1 : 0;
-            const max = type === 'rooms' ? 5 : (type === 'adults' ? 10 : 5);
+            const min = counterType === 'adults' ? 1 : 0;
+            const max = counterType === 'rooms' ? 5 : (counterType === 'adults' ? 10 : 5);
             current = Math.max(min, Math.min(max, current + delta));
             valueEl.textContent = current;
             if (inputEl) inputEl.value = current;
-            availabilityState[type] = current;
+            availabilityState[counterType] = current;
         };
 
         decrementBtn?.addEventListener('click', () => updateValue(-1));

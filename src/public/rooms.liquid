@@ -45,7 +45,7 @@ async function loadRooms() {
     try {
         const urlParams = new URLSearchParams(window.location.search);
         const propertyId = urlParams.get('property_id');
-        
+
         let data;
         if (propertyId) {
             data = await api.public.getRoomTypes(propertyId, { is_active: true });
@@ -63,7 +63,15 @@ async function loadRooms() {
         console.error('Load rooms error:', error);
         const grid = document.getElementById('roomsGrid');
         if (grid) {
-            grid.innerHTML = '<div class="col-12 text-center py-4"><div class="alert alert-danger">Failed to load rooms</div></div>';
+            grid.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="alert alert-danger mx-auto" style="max-width: 400px;" role="alert">
+                        <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
+                        <h4 class="alert-heading">Unable to Load Rooms</h4>
+                        <p class="mb-0">We're having trouble loading room information. Please try again later or <a href="/availability" class="alert-link">check availability</a>.</p>
+                    </div>
+                </div>
+            `;
         }
     }
 }
@@ -73,7 +81,15 @@ function renderRooms(roomTypes) {
     if (!grid) return;
 
     if (!roomTypes || roomTypes.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center py-4"><p class="text-muted">No rooms available</p></div>';
+        grid.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <div class="text-muted">
+                    <i class="bi bi-door-open fs-1 d-block mb-2"></i>
+                    <h4>No Rooms Available</h4>
+                    <p class="text-muted mb-3">No rooms are currently available for booking.</p>
+                    <a href="/availability" class="btn btn-primary">Check Availability</a>
+                </div>
+            `;
         return;
     }
 
@@ -81,7 +97,7 @@ function renderRooms(roomTypes) {
         <div class="col-md-6 col-lg-4">
             <div class="room-card h-100">
                 <div class="room-card-image">
-                    ${room.images && room.images.length > 0 
+                    ${room.images && room.images.length > 0
                         ? `<img src="${esc(room.images[0])}" alt="${esc(room.name)}" loading="lazy">`
                         : `<div class="d-flex align-items-center justify-content-center h-100 bg-light"><i class="bi bi-image text-muted" style="font-size: 3rem;"></i></div>`
                     }
@@ -90,10 +106,10 @@ function renderRooms(roomTypes) {
                     <h3 class="room-card-title">${esc(room.name)}</h3>
                     <p class="room-card-description">${esc(room.description || 'Experience comfort and luxury in our beautifully appointed rooms.')}</p>
                     <div class="room-card-amenities">
-                        ${room.amenities && room.amenities.length > 0 
+                        ${room.amenities && room.amenities.length > 0
                             ? room.amenities.slice(0, 4).map(a => `<span class="room-amenity-tag"><i class="bi bi-check"></i>${esc(a.name)}</span>`).join('')
                             : ''}
-                        ${room.amenities && room.amenities.length > 4 
+                        ${room.amenities && room.amenities.length > 4
                             ? `<span class="room-amenity-tag">+${room.amenities.length - 4} more</span>`
                             : ''}
                     </div>
@@ -106,6 +122,6 @@ function renderRooms(roomTypes) {
                     </div>
                 </div>
             </div>
-    `).join('');
+        `).join('');
 }
 </script>
