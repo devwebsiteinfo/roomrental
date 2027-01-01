@@ -10,6 +10,99 @@ import { sanitizeHtml } from '../../lib/sanitize.js';
 import { json } from '../../lib/session.js';
 
 /**
+ * Get branding for tenant (tenant-level or property-level fallback)
+ */
+async function getBranding(supabase, tenantId, propertyId) {
+    // First try tenant-level branding (property_id IS NULL)
+    let { data: branding } = await supabase
+        .from('branding')
+        .select('*')
+        .eq('tenant_id', tenantId)
+        .is('property_id', null)
+        .single();
+
+    // Fall back to property-level branding if tenant-level not found
+    if (!branding && propertyId) {
+        const { data: propBranding } = await supabase
+            .from('branding')
+            .select('*')
+            .eq('tenant_id', tenantId)
+            .eq('property_id', propertyId)
+            .single();
+        branding = propBranding;
+    }
+
+    return branding;
+}
+
+/**
+ * Get content blocks for tenant (tenant-level or property-level fallback)
+ */
+async function getContentBlocks(supabase, tenantId, propertyId) {
+    // First try tenant-level content
+    let { data: blocks } = await supabase
+        .from('content_blocks')
+        .select('key, title, content, content_type')
+        .eq('tenant_id', tenantId)
+        .eq('is_published', true)
+        .is('property_id', null);
+
+    // If no tenant-level content, try property-level
+    if ((!blocks || blocks.length === 0) && propertyId) {
+        const { data: propBlocks } = await supabase
+            .from('content_blocks')
+            .select('key, title, content, content_type')
+            .eq('tenant_id', tenantId)
+            .eq('property_id', propertyId)
+            .eq('is_published', true);
+        blocks = propBlocks;
+    }
+
+    return blocks || [];
+}
+
+/**
+ * Get amenities for tenant's properties via property_amenities
+ */
+async function getAmenities(supabase, tenantId) {
+    // Get all property IDs for this tenant
+    const { data: properties } = await supabase
+        .from('properties')
+        .select('id')
+        .eq('tenant_id', tenantId)
+        .eq('status', 'active');
+
+    if (!properties || properties.length === 0) return [];
+
+    const propertyIds = properties.map(p => p.id);
+
+    // Get amenities through property_amenities join
+    const { data: amenities } = await supabase
+        .from('property_amenities')
+        .select(`
+            is_featured,
+            notes,
+            amenities!inner(id, name, icon, description, category:amenity_categories(name))
+        `)
+        .in('property_id', propertyIds)
+        .eq('amenities.is_active', true)
+        .order('amenities(name)');
+
+    // Deduplicate by amenity ID (same amenity on multiple properties)
+    const seen = new Set();
+    return (amenities || [])
+        .filter(a => a.amenities && !seen.has(a.amenities.id) && (seen.add(a.amenities.id), true))
+        .map(a => ({
+            id: a.amenities.id,
+            name: a.amenities.name,
+            icon: a.amenities.icon,
+            description: a.amenities.description,
+            category: a.amenities.category?.name || 'General',
+            is_featured: a.is_featured
+        }));
+}
+
+/**
  * Extract tenant slug from hostname
  * @param {string} hostname - Request hostname
  * @returns {string|null} Tenant slug
@@ -68,37 +161,25 @@ async function handleGetSiteProfile({ request, env }) {
             return json({ error: 'Property temporarily unavailable' }, 404);
         }
 
-        // Get tenant branding
-        const { data: branding } = await createClient(env)
-            .from('branding')
-            .select('*')
-            .eq('tenant_id', tenant.id)
-            .is('property_id', null)
-            .single();
-
-        // Get tenant content blocks
-        const { data: contentBlocks } = await createClient(env)
-            .from('content_blocks')
-            .select('key, title, content, content_type')
-            .eq('tenant_id', tenant.id)
-            .eq('is_published', true)
-            .is('property_id', null);
-
-        // Get tenant amenities
-        const { data: amenities } = await createClient(env)
-            .from('amenities')
-            .select('id, name, icon, description, category:amenity_categories(name)')
-            .or(`tenant_id.eq.${tenant.id},tenant_id.is.null`)
-            .eq('is_active', true)
-            .order('name');
-
-        // Get tenant properties
-        const { data: properties } = await createClient(env)
+        // Get tenant properties to determine primary property
+        const { data: properties } = await supabase
             .from('properties')
             .select('id, name, slug, description, property_type, main_image_url, city, state, country')
             .eq('tenant_id', tenant.id)
             .eq('status', 'active')
             .order('created_at');
+
+        // Use first property as primary for branding/content fallback
+        const primaryProperty = properties?.[0] || null;
+
+        // Get branding (tenant-level or property-level fallback)
+        const branding = await getBranding(supabase, tenant.id, primaryProperty?.id);
+
+        // Get content blocks (tenant-level or property-level fallback)
+        const contentBlocks = await getContentBlocks(supabase, tenant.id, primaryProperty?.id);
+
+        // Get amenities via property_amenities
+        const amenities = await getAmenities(supabase, tenant.id);
 
         // Format content blocks as key-value object
         const content = {};
