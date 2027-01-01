@@ -45,10 +45,10 @@ export async function onRequestPost({ request, env, params }) {
 
         const checkIn = validateDateVal(check_in);
         const checkOut = validateDateVal(check_out);
-        const adults = parseInt(adults) || 1;
-        const children = parseInt(children) || 0;
-        const infants = parseInt(infants) || 0;
-        const rooms = parseInt(rooms) || 1;
+        const adultsCount = parseInt(adults) || 1;
+        const childrenCount = parseInt(children) || 0;
+        const infantsCount = parseInt(infants) || 0;
+        const roomsCount = parseInt(rooms) || 1;
 
         // Validate dates
         const today = new Date().toISOString().split('T')[0];
@@ -81,13 +81,13 @@ export async function onRequestPost({ request, env, params }) {
         if (rtError || !roomType) throw new Error('Room type not found');
 
         // Capacity check
-        const totalGuests = adults + children + infants;
-        if (totalGuests > rooms * roomType.max_occupancy) {
+        const totalGuests = adultsCount + childrenCount + infantsCount;
+        if (totalGuests > roomsCount * roomType.max_occupancy) {
             throw new Error('Guest count exceeds room capacity');
         }
-        if (adults > rooms * roomType.max_adults) throw new Error('Adults exceed room capacity');
-        if (children > rooms * roomType.max_children) throw new Error('Children exceed room capacity');
-        if (infants > rooms * roomType.max_infants) throw new Error('Infants exceed room capacity');
+        if (adultsCount > roomsCount * roomType.max_adults) throw new Error('Adults exceed room capacity');
+        if (childrenCount > roomsCount * roomType.max_children) throw new Error('Children exceed room capacity');
+        if (infantsCount > roomsCount * roomType.max_infants) throw new Error('Infants exceed room capacity');
 
         // Get tenant hold duration
         const { data: tenant } = await supabase
@@ -101,7 +101,7 @@ export async function onRequestPost({ request, env, params }) {
 
         // Calculate total amount
         const nights = new Date(check_out) - new Date(check_in);
-        const baseTotal = parseFloat(roomType.base_price) * rooms * (check_out - check_in);
+        const baseTotal = parseFloat(roomType.base_price) * roomsCount * (check_out - check_in);
 
         // Create hold
         const { data: hold, error: holdError } = await supabase
@@ -117,10 +117,10 @@ export async function onRequestPost({ request, env, params }) {
                 guest_name: sanitizeString(guest_name, 200),
                 guest_email: guest_email.toLowerCase(),
                 guest_phone: sanitizeString(guest_phone, 50),
-                adults,
-                children,
-                infants,
-                num_rooms: rooms
+                adults: adultsCount,
+                children: childrenCount,
+                infants: infantsCount,
+                num_rooms: roomsCount
             })
             .select()
             .single();

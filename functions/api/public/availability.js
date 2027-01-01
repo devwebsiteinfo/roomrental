@@ -26,9 +26,9 @@ export async function onRequestPost({ request, env }) {
 
         const checkIn = validateDate(check_in);
         const checkOut = validateDate(check_out);
-        const adults = validatePositiveInt(adults || 1, 1, 20, 'adults');
-        const children = validatePositiveInt(children || 0, 0, 10, 'children');
-        const infants = validatePositiveInt(infants || 0, 0, 5, 'infants');
+        const adultsCount = validatePositiveInt(adults || 1, 1, 20, 'adults');
+        const childrenCount = validatePositiveInt(children || 0, 0, 10, 'children');
+        const infantsCount = validatePositiveInt(infants || 0, 0, 5, 'infants');
         const numRooms = validatePositiveInt(rooms || 1, 1, 10, 'rooms');
 
         // Validate dates
@@ -65,9 +65,9 @@ export async function onRequestPost({ request, env }) {
             p_property_id: property_id,
             p_check_in_date: checkIn,
             p_check_out_date: checkOut,
-            p_adults: adults,
-            p_children: children,
-            p_infants: infants,
+            p_adults: adultsCount,
+            p_children: childrenCount,
+            p_infants: infantsCount,
             p_num_rooms: numRooms
         });
 
@@ -102,9 +102,9 @@ export async function onRequestPost({ request, env }) {
                 check_in: checkIn,
                 check_out: checkOut,
                 nights: checkOut - checkIn,
-                adults,
-                children,
-                infants,
+                adults: adultsCount,
+                children: childrenCount,
+                infants: infantsCount,
                 rooms: numRooms
             },
             room_types: roomTypes
