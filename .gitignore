@@ -57,6 +57,12 @@ temp/
 *.key
 *.crt
 secrets/
+
+# Demo environment and backup files (never commit)
+.env.demo
+supabase/full_backup_ljzkfhsoszueqvldsynn_02_01_2027.sql
+supabase/full_backup_ljzkfhsoszueqvldsynn_02_01_2027.dump
+
 # Phase WIP folders (never commit)
 .phase6-wip/
 .phase7-broken/
