@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v1.07.1 — 1 January 2027 (Docs Fix: Corrected Stale Pending Issues + Env Var Checklist)
+
+### Corrections
+- **PROJECT_STATUS.md**: Fixed stale "Pending Issues" — authentication endpoints (`functions/api/auth/{login,logout,session}.js`) and superadmin dashboard/APIs (4 pages + 4 APIs in `functions/api/superadmin/`) were already built in Phase 3 (v1.02), not pending. All Phase 3, 4, 5, 6 modules marked ✅ COMPLETE with file references.
+- **DEVELOPER_NOTES.md**: Moved auth endpoints, superadmin dashboard, public website templates (13 pages), booking/availability engine, pricing engine, Phase 4 APIs, sanitizer to Completed section; removed 6 stale placeholders; clarified Post-Launch Backlog.
+- **Next Actions**: Corrected from "Phase 3 Start" to "Cloudflare Pages Production Deployment" as the true next milestone.
+- **CLOUDFLARE_DEPLOY.md**: Verified complete — all 4 env vars referenced in code (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`) documented (plain vs secret).
+- **Git Status**: Updated to reflect v1.07.1 fix.
+
+### Git
+- Commit: v1.07.1 - Fix stale Pending Issues in PROJECT_STATUS.md (auth + superadmin already built in Phase 3); complete env var checklist
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07 — 1 January 2027 (Phase 8: Verification Pass + Cloudflare Deploy Checklist)
 
 ### Verification Completed
