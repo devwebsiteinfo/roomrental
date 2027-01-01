@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## v1.07.22 — 1 January 2027 (Feature: Tenant Settings API & Admin Page)
+
+### Feature
+Created tenant settings API and admin page for managing tenant-level settings.
+
+**API: `functions/api/tenant/settings.js`**
+- `GET /api/tenant/settings` — Returns current tenant settings (`{ hold_minutes }`)
+- `PATCH /api/tenant/settings` — Updates `hold_minutes` (validated: 5-60 minutes, default 10)
+- Guarded by `requireTenantAdmin`, uses tenant_id from session, audit-logged
+
+**Admin Page: `src/admin/settings.liquid`**
+- Hold duration form: number input (5-60 minutes, default 10), live validation
+- Informational display for default check-in/out times (noted as per-property settings)
+- Current settings display
+- Save button with loading state, validation, success/error toast
+
+**Current Scope:**
+- Only `hold_minutes` is stored as tenant-level setting (uses existing `tenants.hold_minutes` column, default 10)
+- Default check-in/out times (14:00/11:00) are per-property settings (configured in Property Management)
+- Future tenant-level settings (e.g., default check-in/out) would require a migration (e.g., adding `settings` JSONB column to `tenants` table)
+
+### Verification
+- `node --check functions/api/tenant/settings.js`: PASS
+- `npx @11ty/eleventy --dryrun`: 0.65s (green)
+- Cloudflare Pages Functions build: ✅ "Compiled Worker successfully"
+
+### Git
+- Commit: feat: add tenant settings API and admin page (Phase 7B)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.21 — 1 January 2027 (Bug Fix: Login Response Shape Mismatch)
 
 ### Bug Fix
