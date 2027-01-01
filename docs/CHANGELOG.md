@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v1.07.11 — 1 January 2027 (Deploy Build Fix: Missing @supabase/supabase-js dependency)
+
+### Fix
+Added `@supabase/supabase-js` to `package.json` dependencies. The Cloudflare Pages build failed with 78 "Could not resolve" errors because the package was not declared — the bundler tried to import it from `functions/lib/supabase.js:6` and failed, cascading to all 77+ files that transitively import `lib/supabase.js`, `lib/rbac.js`, `lib/session.js`, `lib/validation.js`, `lib/entitlements.js`, `lib/sanitize.js`.
+
+Installed `@supabase/supabase-js@^2.121.0` (added 9 packages to `node_modules` and updated `package-lock.json`).
+
+### Root Cause
+`package.json` only had `devDependencies` (Eleventy) but no `dependencies` section. The `@supabase/supabase-js` import in `functions/lib/supabase.js` was never installed for the Pages build environment. Cloudflare Pages runs `npm ci` which only installs declared dependencies.
+
+### Verification
+- All function files pass `node --check`
+- `npx @11ty/eleventy --dryrun`: 0.46s (green)
+- No other `@package` or bare module imports missing from `package.json` (scan complete)
+
+### Git
+- Commit: fix: add @supabase/supabase-js to package.json dependencies (Pages Functions bundler cannot resolve imports without it)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.10 — 1 January 2027 (Deploy Build Fix: Bracket/paren mismatch in 2 API files)
 
 ### Fix
