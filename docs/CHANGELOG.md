@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## v1.07.10 — 1 January 2027 (Deploy Build Fix: Bracket/paren mismatch in 2 API files)
+
+### Fix
+Fixed bracket/parenthesis mismatches that caused Cloudflare Pages Functions bundler (esbuild) to fail with "Expected ']' but found ')'" and similar errors. These were not caught by `node --check` (valid syntax) but fail in esbuild's stricter parsing.
+
+**Files fixed (2):**
+- `functions/api/superadmin/platform.js:171` — Missing `]` to close `Promise.all([...])` array. The array started at line 161 but was closed with `)` instead of `]);`
+- `functions/api/tenant/branding.js:69,194` — Two `colorFields.forEach` calls missing closing `)`. Each callback was closed with `}` but missing the `)` for the method call.
+
+### Root Cause
+Likely introduced during the v1.07.7 merge when files were restructured (duplicate export removal, import consolidation). The `Promise.all` array and `forEach` calls were valid in Node's parser but failed esbuild's stricter bracket/paren matching.
+
+### Verification
+- All function files pass `node --check`
+- Bracket/paren balance verified:
+  - `platform.js`: `[` 21 = `]` 21, `(` 274 = `)` 274
+  - `branding.js`: `[` 20 = `]` 20, `(` 165 = `)` 165
+  - All other `functions/**/*.js` files balanced
+- `npx @11ty/eleventy --dryrun`: 0.34s (green)
+
+### Git
+- Commit: fix: resolve bracket/paren mismatch in 2 API files (Pages Functions bundler error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.9 — 1 January 2027 (Deploy Build Fix: Duplicate imports in 13 API files)
 
 ### Fix
