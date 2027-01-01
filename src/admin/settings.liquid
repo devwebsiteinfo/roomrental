@@ -1,0 +1,187 @@
+---
+layout: layouts/admin
+permalink: /admin/settings/index.html
+title: Tenant Settings
+description: Configure tenant-level settings
+---
+
+{% include 'components/admin-navbar.liquid' %}
+
+<div class="admin-wrapper">
+    {% include 'components/admin-sidebar.liquid' %}
+
+    <main class="admin-main" role="main">
+        <div class="admin-content">
+            <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">Tenant Settings</h1>
+                    <p class="page-subtitle mb-0">Configure tenant-level settings</p>
+                </div>
+            </div>
+
+            <!-- Hold Duration Setting -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-clock me-2"></i>Booking Hold Duration</h5>
+                </div>
+                <div class="card-body">
+                    <form id="holdSettingsForm">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label">Hold Duration (minutes) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="hold_minutes" id="holdMinutes" min="5" max="60" required>
+                                    <span class="input-group-text">minutes</span>
+                                </div>
+                                <div class="form-text">Duration for which a room is held during booking process. Minimum 5 minutes, maximum 60 minutes.</div>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-save me-1"></i> Save
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Default Check-in/out Times (Informational - Per Property) -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-clock me-2"></i>Default Check-in / Check-out Times</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Note:</strong> Default check-in and check-out times are configured per property, not at the tenant level.
+                        You can set defaults for new properties in the <a href="/admin/properties/" class="alert-link">Property Management</a> page.
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Default Check-in Time</label>
+                            <input type="time" class="form-control" value="14:00" disabled>
+                            <div class="form-text text-muted">Default for new properties (configurable per property)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Default Check-out Time</label>
+                            <input type="time" class="form-control" value="11:00" disabled>
+                            <div class="form-text text-muted">Default for new properties (configurable per property)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Settings Display -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-info-circle me-2"></i>Current Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Hold Duration</label>
+                            <p class="form-control-plaintext" id="displayHoldMinutes">—</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Default Check-in Time</label>
+                            <p class="form-control-plaintext">14:00 (per property)</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Default Check-out Time</label>
+                            <p class="form-control-plaintext">11:00 (per property)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script type="module">
+import api from '/assets/js/api-client.js';
+import { showSuccess, showError, esc } from '/assets/js/utils.js';
+import { initAuth, hasRole, hasTenantAdminAccess, onAuthChange } from '/assets/js/auth.js';
+
+// Initialize auth
+await initAuth();
+
+// Load settings page
+async function loadSettingsPage() {
+    if (!hasTenantAdminAccess()) return;
+
+    try {
+        await loadSettings();
+    } catch (error) {
+        console.error('Load settings page error:', error);
+        showError('Error', 'Failed to load settings page');
+    }
+}
+
+async function loadSettings() {
+    try {
+        const data = await api.tenant.getSettings();
+        const settings = data.settings || {};
+
+        // Update form
+        document.getElementById('holdMinutes').value = settings.hold_minutes || 10;
+
+        // Update display
+        document.getElementById('displayHoldMinutes').textContent = (settings.hold_minutes || 10) + ' minutes';
+    } catch (error) {
+        console.error('Load settings error:', error);
+        showError('Error', 'Failed to load settings');
+    }
+}
+
+async function handleSaveHoldSettings(e) {
+    e.preventDefault();
+    const form = e.target;
+    const holdMinutes = parseInt(document.getElementById('holdMinutes').value, 10);
+
+    if (isNaN(holdMinutes) || holdMinutes < 5 || holdMinutes > 60) {
+        showError('Error', 'Hold minutes must be between 5 and 60');
+        return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    try {
+        const result = await api.tenant.updateSettings({ hold_minutes: holdMinutes });
+        if (result.ok) {
+            showSuccess('Success', 'Hold duration updated successfully');
+            await loadSettings();
+        } else {
+            throw new Error(result.error || 'Failed to update settings');
+        }
+    } catch (error) {
+        showError('Error', error.message);
+    } finally {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-save me-1"></i> Save';
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    await initAuth();
+
+    // Load on auth ready
+    onAuthChange((state) => {
+        if (!state.isLoading && state.isAuthenticated && hasTenantAdminAccess()) {
+            loadSettingsPage();
+        }
+    });
+
+    // Initial load if already authenticated
+    if (hasTenantAdminAccess()) {
+        loadSettingsPage();
+    }
+
+    // Form submission
+    document.getElementById('holdSettingsForm')?.addEventListener('submit', handleSaveHoldSettings);
+});
+</script>
