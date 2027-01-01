@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## v1.07.3 — 1 January 2027 (Deploy Fix: Remove wrangler.toml + Pages-native scheduled function)
+
+### Removed & Replaced
+- **wrangler.toml**: DELETED entirely — it used Workers Static Assets syntax (`[[routes]]` with `{pattern, destination}`, `[headers]`, `[[redirects]]`, `[functions.cron]`) which Cloudflare Pages does NOT support. Pages auto-discovers `functions/` and `public/` without any config file.
+- **functions/crons/cleanup-holds.js** → **functions/_scheduled.js**: Replaced Workers-format cron (`export default async function cleanupHolds({ env })`) with Cloudflare Pages scheduled function format (`export async function scheduled({ env, scheduledTime, cronTrigger })`).
+
+### Documentation Updates (All wrangler.toml references removed)
+- **CLOUDFLARE_DEPLOY.md**: Removed wrangler.toml section; added Pages-native config notes (build output dir, env vars in Dashboard, cron triggers in Dashboard → Functions → Cron Triggers, KV bindings in Dashboard).
+- **DEVELOPER_NOTES.md**: Removed wrangler.toml from repo structure.
+- **DEVELOPMENT_RULES.md**: Updated cron references from `wrangler.toml` to Pages Dashboard → Functions → Cron Triggers.
+- **PROJECT_ARCHITECTURE.md**: Removed wrangler.toml from repo structure; updated all 4 cron references to Pages Dashboard → Functions → Cron Triggers.
+- **PROJECT_STATUS.md**: Updated Environment Config line (Cloudflare Pages env vars set in Dashboard), updated Git Status.
+- **CLOUDFLARE_DEPLOY.md**: Updated Node.js version note (Node.js compatibility in Pages Dashboard), removed wrangler.toml section, updated KV namespace steps for Pages Dashboard, updated cron references.
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: 0.34s (green)
+- All 8 tracked API files + `functions/_scheduled.js` pass `node --check`
+- Cloudflare Pages deploy should now succeed (no more "Unexpected fields" error)
+
+### Git
+- Commit: fix: remove wrangler.toml (Workers Static Assets syntax incompatible with Cloudflare Pages; Pages auto-discovers functions/ and public/)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.2 — 1 January 2027 (Deploy Build Fixes: wrangler.toml TOML + cron comment)
 
 ### Build Fixes
