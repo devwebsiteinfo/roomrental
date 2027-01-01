@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## v1.07.13 — 1 January 2027 (Deploy Build Fix: Depth-1 path correction in _middleware.js and session.js)
+
+### Fix
+The v1.07.12 fix applied `../../lib/` path depth to all files under `functions/api/`, but two files are at depth 1 (directly under `functions/api/`), not depth 2 (in subdirectories like `clerk/`, `public/`, etc.). These depth-1 files need `../lib/`, not `../../lib/`.
+
+**Files fixed (2):**
+- `functions/api/_middleware.js` — Removed duplicate `import { json } from '../../lib/session.js'` (line 12). The correct import `import { configured, loadSession, json } from '../lib/session.js'` (line 10) was already present.
+- `functions/api/session.js` — Removed duplicate `import { json } from '../../lib/session.js'` (line 11). The correct import `import { configured, loadSession, makeCookie, clearCookie, authCall, json } from '../lib/session.js'` (line 8) was already present.
+
+Both files now use `../lib/` correctly for their depth-1 location.
+
+### Root Cause
+The v1.07.12 bulk fix applied `../../lib/` to all files under `functions/api/` without distinguishing between depth-1 files (directly in `functions/api/`) and depth-2 files (in subdirectories). The duplicate imports were added by the automated fix and caused "The symbol 'json' has already been declared" bundler errors.
+
+### Verification
+- Both fixed files pass `node --check`
+- Import resolution test: both files load without "Cannot find module" or "symbol already declared" errors
+- All other 21 API files (depth-2) still work correctly with `../../lib/`
+- `npx @11ty/eleventy --dryrun`: 0.35s (green)
+
+### Git
+- Commit: fix: remove duplicate json import and correct depth-1 path in functions/api/_middleware.js and session.js (Pages Functions bundler error)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.12 — 1 January 2027 (Deploy Build Fix: Relative import path depth + import sources in 23 API files)
 
 ### Fix
