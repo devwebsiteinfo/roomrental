@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## v1.07.18 — 1 January 2027 (Feature: Login Page for Dashboard Authentication)
+
+### Feature
+Created login page at `src/login.liquid` accessible at `/login/` for dashboard authentication.
+
+**Details:**
+- **Layout**: Uses `layouts/base.liquid` (public navbar/footer)
+- **Permalink**: `/login/index.html` (accessible at `/login/`)
+- **Form fields**: Email (required), Password (required), Remember me (optional)
+- **Features**: Password visibility toggle, client-side validation, loading spinner, error display with XSS-safe escaping
+- **Authentication**: POSTs to `/api/auth/login` with JSON `{email, password, remember}`
+- **Success flow**: Sets HttpOnly `roomrental_session` cookie, fetches session to determine role, redirects to:
+  - `redirect` query param if present
+  - `/superadmin/` for superadmin role
+  - `/admin/` for owner/admin roles
+  - `/clerk/` for clerk role
+- **Error handling**: Shows server error messages with XSS-safe escaping
+- **Layout**: Uses `layouts/base.liquid` (public navbar/footer)
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: 0.35s (green)
+- Full build: 20 files written including `public/login/index.html` (13KB)
+- File exists: `public/login/index.html` ✅
+
+### Git
+- Commit: feat: add login page (src/login.liquid) for dashboard authentication
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.17 — 1 January 2027 (Runtime Fix: session variable scope in _middleware.js)
 
 ### Fix
