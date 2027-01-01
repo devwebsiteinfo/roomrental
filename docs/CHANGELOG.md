@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## v1.07.15 — 1 January 2027 (Runtime Fix: API /api/public/site ReferenceError)
+
+### Fix
+Fixed runtime `ReferenceError: session is not defined` in `/api/public/site` endpoint.
+
+The Cloudflare Pages Functions bundler was generating a generic `onRequest` wrapper for `functions/api/public/site.js` (which only exported `onRequestGet`). This generated wrapper crashed with `ReferenceError: session is not defined` even though the source code never references `session`.
+
+**Root cause:** The bundler's auto-generated `onRequest` wrapper for method-specific handlers appears to have a bug where it tries to access a `session` variable that doesn't exist in the scope.
+
+**Fix:** Added an explicit `onRequest` export to `functions/api/public/site.js` that delegates to a shared `handleRequest` function. This bypasses the buggy auto-generated wrapper.
+
+```javascript
+export async function onRequest({ request, env, params }) {
+    return handleRequest({ request, env, params });
+}
+```
+
+### Verification
+- `node --check functions/api/public/site.js`: PASS
+- `npx @11ty/eleventy --dryrun`: 0.50s (green)
+- Cloudflare Pages Functions build: successful
+
+### Git
+- Commit: fix: add explicit onRequest handler to functions/api/public/site.js (runtime ReferenceError: session not defined)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.14 — 1 January 2027 (Production Runtime Fixes: API 1101, JS modules, syntax errors, duplicate footer, Google Fonts)
 
 ### Fix
