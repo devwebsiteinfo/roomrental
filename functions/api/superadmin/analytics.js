@@ -13,27 +13,27 @@ import { withGuard, requireSuperadmin } from '../../lib/rbac.js';
 async function handleGetAnalytics({ request, env }) {
     const supabase = createClient(env);
 
-    // Parallel queries for stats
+    // Parallel queries for stats - reuse single client
     const [
         { count: totalTenants },
         { count: activeTenants },
         { count: suspendedTenants },
         { data: planCounts },
-        { data: propData },
-        { data: roomData },
-        { data: bookingData },
+        { count: totalProperties },
+        { count: totalRooms },
+        { count: activeBookings },
         { data: revenueData },
         { data: expiryData }
     ] = await Promise.all([
-        createClient(env).from('tenants').select('*', { count: 'exact', head: true }),
-        createClient(env).from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-        createClient(env).from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
-        createClient(env).from('tenants').select('plan_id, subscription_plans(name)').eq('status', 'active'),
-        createClient(env).from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-        createClient(env).from('rooms').select('*', { count: 'exact', head: true }).eq('status', 'available'),
-        createClient(env).from('bookings').select('*', { count: 'exact', head: true }).eq('booking_status', 'confirmed'),
-        createClient(env).from('tenants').select('payment_status, plan_status, subscription_plans(price)').eq('status', 'active'),
-        createClient(env).from('tenants').select('business_name, plan_end_date, plan_status').eq('plan_status', 'expired').not('plan_end_date', 'is', null)
+        supabase.from('tenants').select('*', { count: 'exact', head: true }),
+        supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'active'),
+        supabase.from('tenants').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
+        supabase.from('tenants').select('plan_id, subscription_plans!inner(name)').eq('status', 'active'),
+        supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active'),
+        supabase.from('rooms').select('*', { count: 'exact', head: true }).eq('status', 'available'),
+        supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('booking_status', 'confirmed'),
+        supabase.from('tenants').select('payment_status, plan_status, subscription_plans!inner(price)').eq('status', 'active'),
+        supabase.from('tenants').select('business_name, plan_end_date, plan_status').eq('plan_status', 'expired').not('plan_end_date', 'is', null)
     ]);
 
     // Compute plan distribution
@@ -79,8 +79,8 @@ async function handleGetAnalytics({ request, env }) {
 
     // Calculate average occupancy
     let avgOccupancy = 0;
-    let totalRooms = roomData?.count || 0;
-    let totalBookings = bookingData?.count || 0;
+    let totalRooms = totalRooms || 0;
+    let totalBookings = activeBookings || 0;
 
     if (totalRooms > 0 && totalBookings > 0) {
         // Simplified occupancy calculation
@@ -93,9 +93,9 @@ async function handleGetAnalytics({ request, env }) {
         suspended_tenants: suspendedTenants || 0,
         expired_subscriptions: planCounts?.filter(t => t.plan_status === 'expired').length || 0,
         plan_distribution: planDist,
-        total_properties: propData?.count || 0,
-        total_rooms: roomData?.count || 0,
-        active_bookings: bookingData?.count || 0,
+        total_properties: totalProperties || 0,
+        total_rooms: totalRooms,
+        active_bookings: totalBookings,
         monthly_revenue: monthlyRevenue,
         total_revenue: totalRevenue,
         avg_occupancy_rate: avgOccupancy,
