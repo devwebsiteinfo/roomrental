@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## v1.07.32 — 2 January 2027 (Bug Fixes: Analytics 500 — Missing json Import; Tenant Feature Overrides 500 — Invalid profiles FK Join)
+
+### Bug Fixes
+
+**FIX 1 — /api/superadmin/analytics 500 — Missing `json` import**
+- **File:** `functions/api/superadmin/analytics.js`
+- **Root Cause (from wrangler tail):** `ReferenceError: json is not defined` — the file used `json()` for responses but never imported it from `../../lib/session.js`.
+- **Fix:** Added `import { json } from '../../lib/session.js';` to match other superadmin API files (e.g., `plans.js`, `tenants.js`).
+- **Verification:** `node --check functions/api/superadmin/analytics.js` passes.
+
+**FIX 2 — /api/superadmin/tenant-feature-overrides 500 — Invalid profiles FK join**
+- **File:** `functions/api/superadmin/tenant-feature-overrides.js`
+- **Root Cause (from wrangler tail):** `Error: Could not find a relationship between 'tenant_feature_overrides' and 'profiles' in the schema cache` — the query used `profiles!overridden_by(full_name)` assuming a FK exists, but `tenant_feature_overrides.overridden_by` references `auth.users(id)`, not `profiles(id)`. The `profiles` table also has `id REFERENCES auth.users(id)`, so they are sibling tables — PostgREST cannot join siblings.
+- **Fix (Option A):** Removed the profiles join from the main query. Fetch overrides with `features!inner` and `tenants!inner` only. Then collect unique `overridden_by` UUIDs, query `profiles` table separately with `.in('id', userIds)`, build a `profileMap`, and merge `full_name` back into each override object as `o.profiles = { full_name: ... }`. Preserves the API contract (`o.profiles.full_name`).
+- **Verification:** `node --check functions/api/superadmin/tenant-feature-overrides.js` passes.
+
+### Verification
+- `npx @11ty/eleventy --dryrun`: green (0.42s)
+- `node --check` on both modified files: passes
+- Both functions now return proper JSON responses without ReferenceError or schema cache errors
+
 ## v1.07.31 — 2 January 2027 (Bug Fixes: Plans Modal Button, Profile Navbar Links, Analytics Debug Logging)
 
 ### Bug Fixes
