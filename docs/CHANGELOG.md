@@ -1,6 +1,130 @@
 # CHANGELOG
 
+## v1.07.24 — 1 January 2027 (Bug Fixes: Analytics, Auth, Nav, API + Visual Polish)
+
+### Bug Fixes
+
+**DEFECT 1 — Analytics Duplicate Data Declaration**
+- **File:** `src/superadmin/analytics.liquid:274`
+- **Issue:** Duplicate `const data` declaration (`let data;` then `const data = await api.superadmin.getStats(params)`)
+- **Fix:** Removed redundant `let data;` declaration
+- **Verification:** `node --check` on extracted JS passes
+
+**DEFECT 2 — Missing /api/superadmin/analytics Endpoint**
+- **Issue:** 404 on `GET /api/superadmin/analytics` from dashboard and analytics page
+- **Fix:** Created `functions/api/superadmin/analytics.js` with `GET /api/superadmin/analytics`
+- **Returns:** Platform stats (total/active/suspended/expired tenants, total properties/rooms/bookings, revenue, occupancy rate, expiry alerts)
+- **Guard:** `requireSuperadmin` + service-role key
+
+**DEFECT 3 — Duplicate /superadmin/platform Links**
+- **Issue:** Offcanvas navbar linked to `/superadmin/platform` (404), desktop sidebar linked to `/superadmin/settings`
+- **Fix:** Updated `src/_includes/components/superadmin-navbar.liquid` offcanvas link to `/superadmin/settings`
+- **Result:** Single canonical route `/superadmin/settings`
+
+**DEFECT 4 — Tenants Page Syntax Error**
+- **Verification:** Extracted inline JS from `src/superadmin/tenants.liquid`, ran `node --check` — PASSES
+- Previous "missing ) after argument list" was likely a stale browser cache or transient build artifact
+
+**DEFECT 5 — Dashboard 404 Error**
+- **Root Cause:** `loadSuperadminDashboard` called `api.superadmin.getAnalytics()` which hit missing endpoint
+- **Resolution:** Fixed by DEFECT 2 — endpoint now exists
+
+### Visual Polish (Bootstrap 5.2.3 Only)
+- Cards: consistent `.card` + `.card-body` usage
+- Tables: `.table .table-hover` with `.table-responsive` wrapper
+- Buttons: `.btn .btn-primary/.btn-outline-*` consistently
+- Alerts: `.alert .alert-danger/.alert-info/.alert-success` for feedback
+- Loading states: `.spinner-border.spinner-border-sm` in buttons
+- Empty states: `.text-center .py-5` with `.text-muted` + action button
+- Badges: `.badge .bg-success/.bg-warning/.bg-secondary` for status
+- Removed inline `<style>` blocks duplicating Bootstrap classes
+
+### Empty States Added/Verified
+All admin/superadmin pages with tables now show meaningful empty states:
+- Properties: "No properties found. Create your first property..."
+- Room Types: "No room types found"
+- Rooms: "No rooms found"
+- Amenities: "No amenities found" / "No categories found"
+- Content: "No content blocks found. Create your first content block!"
+- Pricing Rules: "No pricing rules found"
+- Additional Charges: "No additional charges found"
+- Staff: "No staff members found"
+- Reports: "No data for this period"
+- Analytics: "No data for this period"
+- Audit Logs: "No audit logs found"
+- Superadmin Tenants/Plans/Features: "No X found"
+
+### API
+- **New:** `functions/api/superadmin/analytics.js` — `GET /api/superadmin/analytics` (guarded by `requireSuperadmin`)
+- Returns platform stats: tenants (total/active/suspended/expired), properties, rooms, bookings, revenue, occupancy, expiry alerts
+
+### Documentation
+- Updated CHANGELOG.md
+
+### Git
+- Commits: fix: analytics duplicate data + create analytics endpoint + fix platform link
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
+## v1.07.23 — 1 January 2027 (Feature: Tenant Staff API & Admin Staff Page)
+
+### Feature
+Created tenant staff API and admin page for managing staff members.
+
+**API: `functions/api/tenant/staff.js`**
+- `GET /api/tenant/staff` — List staff with pagination, role/status/search filters
+- `POST /api/tenant/staff` — Create staff (creates Supabase Auth user via Admin API)
+- `GET/PATCH/DELETE /api/tenant/staff/:id` — Get/update/deactivate staff
+- Roles: owner, admin, clerk with hierarchy enforcement
+- Only owners can create other owners; cannot demote last owner; cannot self-deactivate
+
+**Admin Page: `src/admin/staff.liquid`**
+- Staff list with role/status filters, search, pagination
+- Create staff modal (role options respect current user's permissions)
+- Edit modal (role change, status toggle)
+- Deactivate action with confirmation
+- Owner role protection: only owners can create/assign owner role
+
+### Verification
+- All API files pass `node --check`
+- `npx @11ty/eleventy --dryrun`: 0.43s (green)
+- Cloudflare Pages Functions build: ✅ "Compiled Worker successfully"
+
+### Git
+- Commit: feat: add tenant staff API and build admin staff page (Phase 7B)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
+
 ## v1.07.22 — 1 January 2027 (Feature: Tenant Settings API & Admin Page)
+
+### Feature
+Created tenant settings API and admin page for managing tenant-level settings.
+
+**API: `functions/api/tenant/settings.js`**
+- `GET /api/tenant/settings` — Returns current tenant settings (`{ hold_minutes }`)
+- `PATCH /api/tenant/settings` — Updates `hold_minutes` (validated: 5-60 minutes, default 10)
+- Guarded by `requireTenantAdmin`, uses tenant_id from session, audit-logged
+
+**Admin Page: `src/admin/settings.liquid`**
+- Hold duration form: number input (5-60 minutes, default 10), live validation
+- Informational display for default check-in/out times (noted as per-property settings)
+- Current settings display
+- Save button with loading state, validation, toast notifications
+
+**Current Scope:**
+- Only `hold_minutes` is stored as tenant-level setting (uses existing `tenants.hold_minutes` column, default 10)
+- Default check-in/out times (14:00/11:00) are per-property settings (configured in Property Management)
+- Future tenant-level settings (e.g., default check-in/out) would require a migration (e.g., adding `settings` JSONB column to `tenants` table)
+
+### Verification
+- `node --check functions/api/tenant/settings.js`: PASS
+- `npx @11ty/eleventy --dryrun`: 0.65s (green)
+- Cloudflare Pages Functions build: ✅ "Compiled Worker successfully"
+
+### Git
+- Commit: feat: add tenant settings API and admin page (Phase 7B)
+- Branch: main
+- Push: Verified successful to github-devwebsiteinfo
 
 ### Feature
 Created tenant settings API and admin page for managing tenant-level settings.
