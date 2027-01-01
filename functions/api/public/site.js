@@ -185,17 +185,28 @@ async function handleGetSiteProperties({ request, env, params }) {
  * GET /api/public/site - Get site profile
  * GET /api/public/site/properties - List properties
  */
-export async function onRequestGet({ request, env, params }) {
+async function handleRequest({ request, env, params }) {
     const url = new URL(request.url);
     const path = url.pathname.replace('/api/public/site', '');
 
-    if (path === '' || path === '/') {
-        return handleGetSiteProfile({ request, env });
+    if (request.method === 'GET') {
+        if (path === '' || path === '/') {
+            return handleGetSiteProfile({ request, env });
+        }
+        if (path === '/properties') {
+            return handleGetSiteProperties({ request, env, params });
+        }
+        return json({ error: 'Not found' }, 404);
     }
-    if (path === '/properties') {
-        return handleGetSiteProperties({ request, env, params });
-    }
-    return json({ error: 'Not found' }, 404);
+    return json({ error: 'Method not allowed' }, 405);
+}
+
+export async function onRequestGet({ request, env, params }) {
+    return handleRequest({ request, env, params });
+}
+
+export async function onRequest({ request, env, params }) {
+    return handleRequest({ request, env, params });
 }
 
 function getDefaultBranding() {

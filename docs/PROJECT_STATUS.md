@@ -189,6 +189,7 @@
 | Custom Domains | Cloudflare Custom Hostnames setup for tenant custom domains | Medium |
 | SEO Optimization | Meta tags, sitemap.xml, robots.txt, structured data | Low |
 | Performance | Image optimization (when storage added), CDN caching, bundle analysis | Low |
+| Hold cleanup cron | `functions/_scheduled.js` exists but Cloudflare Pages does not invoke scheduled functions. Hold expiration is enforced in availability queries regardless. To enable cleanup, deploy a separate Worker with a cron trigger that calls a Pages Function endpoint. | Low |
 
 ## 9. Decisions Record
 
