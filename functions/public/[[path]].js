@@ -303,6 +303,10 @@ function extractPageName(pathname) {
     return path;
 }
 
+function extractQuerySlug(url) {
+    return url.searchParams.get('slug');
+}
+
 function buildPageData(tenantData, pageName, branding) {
     const tenant = tenantData.tenant;
     const primaryProperty = tenantData.primaryProperty;
@@ -345,7 +349,7 @@ function buildPageData(tenantData, pageName, branding) {
                             <div class="col-lg-8 text-center text-white">
                                 <h1 class="display-3 fw-bold mb-4">${baseData.hotelName}</h1>
                                 <p class="lead mb-4">${baseData.description}</p>
-                                <a href="/booking" class="btn btn-light btn-lg px-5"><i class="bi bi-calendar-plus me-2"></i>Book Now</a>
+                                <a href="/booking?slug=${tenantData.tenant.slug}" class="btn btn-light btn-lg px-5"><i class="bi bi-calendar-plus me-2"></i>Book Now</a>
                             </div>
                         </div>
                     </div>
@@ -364,15 +368,13 @@ function buildPageData(tenantData, pageName, branding) {
         case 'rooms':
             pageContent = `
                 <section class="py-5"><div class="container">
-                    <h2 class="mb-4">Our Rooms</div>
+                    <h2 class="mb-4">Our Rooms</h2>
                     <div class="row g-4">
                         ${properties.map(prop => `
                             <div class="col-12 mb-4"><h3 class="text-primary">${prop.name}</h3></div>
                         `).join('')}
-                        ${properties.flatMap(prop => `
-                            ${amenities.filter(a => a.is_featured).slice(0, 3).map(a => '').join('')}
-                        `).join('')}
-                    </div></section>
+                    </div>
+                </div></section>
             `;
             break;
         case 'amenities':
@@ -396,17 +398,63 @@ function buildPageData(tenantData, pageName, branding) {
                 </div></section>
             `;
             break;
-        default:
+        case 'availability':
+            pageContent = `
+                <section class="py-5"><div class="container">
+                    <h2 class="mb-4">Check Availability</h2>
+                    <form id="availabilityForm" class="row g-3 justify-content-center">
+                        <div class="col-md-3"><label class="form-label">Check-in</label><input type="date" class="form-control" name="check_in" required></div>
+                        <div class="col-md-3"><label class="form-label">Check-out</label><input type="date" class="form-control" name="check_out" required></div>
+                        <div class="col-md-2"><label class="form-label">Adults</label><select class="form-select" name="adults"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+                        <div class="col-md-2"><label class="form-label">Rooms</label><select class="form-select" name="rooms"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+                        <div class="col-md-2 d-flex align-items-end"><button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-2"></i>Search</button></div>
+                    </form>
+                    <div id="availabilityResults" class="mt-4"></div>
+                    <script>
+                        document.getElementById('availabilityForm').addEventListener('submit', async (e) => {
+                            e.preventDefault();
+                            const formData = new FormData(e.target);
+                            const params = new URLSearchParams(formData);
+                            params.append('slug', '${tenantData.tenant.slug}');
+                            const response = await fetch('/api/public/availability?' + params.toString());
+                            const data = await response.json();
+                            const container = document.getElementById('availabilityResults');
+                            if (data.room_types && data.room_types.length > 0) {
+                                container.innerHTML = '<h3 class="mb-3">Available Rooms</h3><div class="row g-3">' + data.room_types.map(rt => '<div class="col-md-6"><div class="card"><div class="card-body"><h5>' + rt.name + '</h5><p class="text-muted">Available: ' + rt.available_count + ' of ' + rt.total_rooms + '</p><p class="fw-bold">' + rt.base_price + ' ' + rt.currency + '/night</p><a href="/booking?slug=' + '${tenantData.tenant.slug}' + '&room_type_id=' + rt.id + '&check_in=' + params.get('check_in') + '&check_out=' + params.get('check_out') + '&adults=' + params.get('adults') + '&rooms=' + params.get('rooms') + '" class="btn btn-primary">Book Now</a></div></div></div>').join('') + '</div>';
+                            } else {
+                                container.innerHTML = '<div class="alert alert-info">No rooms available for the selected dates.</div>';
+                            }
+                        });
+                    </script>
+                </div></section>
+            `;
+            break;
+        case 'booking':
+            pageContent = `
+                <section class="py-5"><div class="container">
+                    <h2 class="mb-4">Book Your Stay</h2>
+                    <div class="alert alert-info">Booking form - integrate with your booking API</div>
+                </div></section>
+            `;
+            break;
+        case 'about':
+        case 'dining':
+        case 'faqs':
+        case 'policies':
+        case 'location':
+        case 'contact':
             const block = content[pageName];
             if (block) {
                 pageContent = `<section class="py-5"><div class="container"><h2 class="mb-4">${block.title}</h2><div>${block.content}</div></div></section>`;
             } else {
                 pageContent = '<section class="py-5"><div class="container"><div class="text-center py-5"><i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i><h2 class="mt-3">Page Not Found</h2><p class="text-muted">The requested page could not be found.</p></div></div></section>';
             }
+            break;
+        default:
+            pageContent = '<section class="py-5"><div class="container"><div class="text-center py-5"><i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i><h2 class="mt-3">Page Not Found</h2><p class="text-muted">The requested page could not be found.</p></div></div></section>';
     }
 
     return { ...baseData, content: pageContent };
-}
 
 export async function onRequest({ request, env }) {
     try {
