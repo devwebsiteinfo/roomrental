@@ -81,19 +81,23 @@ module.exports = function (eleventyConfig) {
     return collectionApi.getFilteredByGlob("src/superadmin/**/*.liquid");
   });
 
-  // Public pages - handled dynamically by Cloudflare Pages Function
-  // (not statically built to allow per-tenant rendering)
-  eleventyConfig.addCollection("publicPages", (collectionApi) => {
+  // SPA entry point - client-side rendered public website
+  eleventyConfig.addCollection("spaEntry", (collectionApi) => {
+    return collectionApi.getFilteredByGlob("src/spa-entry.liquid");
+  });
+
+  // Old public pages - ignored (replaced by SPA)
+  eleventyConfig.addCollection("oldPublicPages", (collectionApi) => {
     return collectionApi.getFilteredByGlob("src/public/**/*.liquid");
   });
 
-  // Exclude public pages from static build - they are rendered dynamically
-  eleventyConfig.addCollection("allPagesExceptPublic", (collectionApi) => {
+  // Exclude old public pages from static build - replaced by SPA
+  eleventyConfig.addCollection("allPagesExceptOldPublic", (collectionApi) => {
     return collectionApi.getAll()
       .filter(page => !page.inputPath?.includes('/src/public/'));
   });
 
-  // Ignore public pages in static build - they are rendered dynamically per tenant
+  // Ignore old public pages in static build - replaced by SPA
   eleventyConfig.ignores.add("src/public/**/*.liquid");
 
   // ---------- Global Data ----------
@@ -107,8 +111,8 @@ module.exports = function (eleventyConfig) {
   });
 
   // ---------- Return Configuration ----------
-  // Use custom collection to exclude public pages from static build
-  // Public pages are rendered dynamically by Cloudflare Pages Function per tenant
+  // Use custom collections: admin, superadmin, and SPA entry point
+  // Old public pages are replaced by client-side SPA
   return {
     dir: {
       input: "src",
@@ -119,7 +123,6 @@ module.exports = function (eleventyConfig) {
     templateFormats: ["liquid", "html", "css", "js", "json"],
     htmlTemplateEngine: "liquid",
     markdownTemplateEngine: "liquid",
-    // Use filtered collection to exclude public pages from static build
-    collections: ["allPagesExceptPublic", "adminPages", "superadminPages"],
+    collections: ["allPagesExceptOldPublic", "adminPages", "superadminPages", "spaEntry"],
   };
 };

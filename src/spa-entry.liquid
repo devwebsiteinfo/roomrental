@@ -1,0 +1,502 @@
+---
+layout: layouts/public
+permalink: /index.html
+title: "{{ site.name }}"
+description: "{{ site.description }}"
+---
+<div id="app">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm fixed-top" role="navigation" aria-label="Main navigation">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/">
+                <i class="bi bi-building me-2"></i>RoomRental
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasPublicNavbar" aria-controls="offcanvasPublicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse d-none d-lg-flex" id="publicNavbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#rooms">Rooms</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#availability">Availability</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#booking">Book Now</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#amenities">Amenities</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#dining">Dining</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#policies">Policies</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#faqs">FAQs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#location">Location</a></li>
+                </ul>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-primary" href="/login"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</a>
+                    <a class="btn btn-primary" href="/signup"><i class="bi bi-person-plus me-2"></i>Get Started</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-end d-lg-none" tabindex="-1" id="offcanvasPublicNavbar" aria-labelledby="offcanvasPublicNavbarLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasPublicNavbarLabel">RoomRental</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="navbar-nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house me-2"></i>Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#rooms"><i class="bi bi-door-open me-2"></i>Rooms</a></li>
+                <li class="nav-item"><a class="nav-link" href="#availability"><i class="bi bi-calendar-check me-2"></i>Availability</a></li>
+                <li class="nav-item"><a class="nav-link" href="#booking"><i class="bi bi-calendar-plus me-2"></i>Book Now</a></li>
+                <li class="nav-item"><a class="nav-link" href="#amenities"><i class="bi bi-check-circle me-2"></i>Amenities</a></li>
+                <li class="nav-item"><a class="nav-link" href="#dining"><i class="bi bi-cup-hot me-2"></i>Dining</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about"><i class="bi bi-info-circle me-2"></i>About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="#policies"><i class="bi bi-shield-check me-2"></i>Policies</a></li>
+                <li class="nav-item"><a class="nav-link" href="#faqs"><i class="bi bi-question-circle me-2"></i>FAQs</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact"><i class="bi bi-envelope me-2"></i>Contact</a></li>
+                <li class="nav-item"><a class="nav-link" href="#location"><i class="bi bi-geo-alt me-2"></i>Location</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><div class="d-grid gap-2">
+                    <a class="btn btn-primary" href="/login"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</a>
+                    <a class="btn btn-outline-primary" href="/signup"><i class="bi bi-person-plus me-2"></i>Get Started</a>
+                </div></li>
+            </ul>
+        </div>
+    </div>
+
+    <main class="main-content" role="main">
+        <section class="hero-section position-relative" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); min-height: 60vh; display: flex; align-items: center; color: white;">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <h1 class="display-3 fw-bold mb-4" id="hotelName">Loading...</h1>
+                        <p class="lead mb-4" id="hotelDescription">Loading hotel information...</p>
+                        <a href="#booking" class="btn btn-light btn-lg px-5"><i class="bi bi-calendar-plus me-2"></i>Book Now</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5" id="features">
+            <div class="container">
+                <div class="row g-4" id="featuresGrid">
+                    <div class="col-12 text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5 bg-light" id="rooms">
+            <div class="container">
+                <h2 class="mb-4 text-center">Our Rooms</h2>
+                <div class="row g-4" id="roomsGrid">
+                    <div class="col-12 text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5" id="availability">
+            <div class="container">
+                <h2 class="mb-4 text-center">Check Availability</h2>
+                <form id="availabilityForm" class="row g-3 justify-content-center mb-4">
+                    <div class="col-md-3"><label class="form-label">Check-in</label><input type="date" class="form-control" name="check_in" required></div>
+                    <div class="col-md-3"><label class="form-label">Check-out</label><input type="date" class="form-control" name="check_out" required></div>
+                    <div class="col-md-2"><label class="form-label">Adults</label><select class="form-select" name="adults"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+                    <div class="col-md-2"><label class="form-label">Rooms</label><select class="form-select" name="rooms"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+                    <div class="col-md-2 d-flex align-items-end"><button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-2"></i>Search</button></div>
+                </form>
+                <div id="availabilityResults"></div>
+            </div>
+        </section>
+
+        <section class="py-5 bg-light" id="amenities">
+            <div class="container">
+                <h2 class="mb-4 text-center">Amenities & Facilities</h2>
+                <div class="row g-4" id="amenitiesGrid">
+                    <div class="col-12 text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5" id="about">
+            <div class="container">
+                <h2 class="mb-4 text-center">About Us</h2>
+                <div id="aboutContent" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+            </div>
+        </section>
+
+        <section class="py-5 bg-light" id="dining">
+            <div class="container">
+                <h2 class="mb-4 text-center">Dining Options</h2>
+                <div id="diningContent" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+            </div>
+        </section>
+
+        <section class="py-5" id="faqs">
+            <div class="container">
+                <h2 class="mb-4 text-center">Frequently Asked Questions</h2>
+                <div class="accordion" id="faqsAccordion">
+                    <div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5 bg-light" id="policies">
+            <div class="container">
+                <h2 class="mb-4 text-center">Hotel Policies</h2>
+                <div id="policiesContent" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+            </div>
+        </section>
+
+        <section class="py-5" id="location">
+            <div class="container">
+                <h2 class="mb-4 text-center">Location & Directions</h2>
+                <div id="locationContent" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+            </div>
+        </section>
+
+        <section class="py-5 bg-light" id="contact">
+            <div class="container">
+                <h2 class="mb-4 text-center">Contact Us</h2>
+                <div id="contactContent" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer bg-dark text-white-50 py-5 mt-auto" role="contentinfo">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h5 class="text-white mb-3" id="footerHotelName"><i class="bi bi-building me-2"></i>RoomRental</h5>
+                    <p class="small mb-0" id="footerText">Multi-tenant hotel booking SaaS platform.</p>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h6 class="text-white mb-3">Quick Links</h6>
+                    <ul class="list-unstyled small">
+                        <li><a href="#rooms" class="text-white-50 text-decoration-none">Rooms</a></li>
+                        <li><a href="#amenities" class="text-white-50 text-decoration-none">Amenities</a></li>
+                        <li><a href="#dining" class="text-white-50 text-decoration-none">Dining</a></li>
+                        <li><a href="#availability" class="text-white-50 text-decoration-none">Book Now</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h6 class="text-white mb-3">Hotel Info</h6>
+                    <ul class="list-unstyled small">
+                        <li><a href="#about" class="text-white-50 text-decoration-none">About Us</a></li>
+                        <li><a href="#policies" class="text-white-50 text-decoration-none">Policies</a></li>
+                        <li><a href="#faqs" class="text-white-50 text-decoration-none">FAQs</a></li>
+                        <li><a href="#location" class="text-white-50 text-decoration-none">Location</a></li>
+                        <li><a href="#contact" class="text-white-50 text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h6 class="text-white mb-3">Legal</h6>
+                    <ul class="list-unstyled small">
+                        <li><a href="/privacy" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
+                        <li><a href="/terms" class="text-white-50 text-decoration-none">Terms of Service</a></li>
+                        <li><a href="/cookie-policy" class="text-white-50 text-decoration-none">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="text-white mb-3">Contact</h6>
+                    <ul class="list-unstyled small" id="footerContact">
+                        <li class="text-center text-muted">Loading...</li>
+                    </ul>
+                    <div class="mt-3" id="footerSocial"></div>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <div class="row align-items-center">
+                <div class="col-md-6"><p class="small mb-0">&copy; <span id="currentYear"></span> <span id="copyrightHotelName">RoomRental</span>. All rights reserved.</p></div>
+                <div class="col-md-6 text-md-end"><p class="small mb-0">Powered by RoomRental</p></div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+    import api from '/assets/js/api-client.js';
+    import { formatCurrency, formatDate, esc } from '/assets/js/utils.js';
+
+    // Get tenant slug from URL or subdomain
+    function getTenantSlug() {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get('slug');
+        if (slug) return slug;
+
+        // Try subdomain
+        const host = window.location.hostname.split(':')[0];
+        const parts = host.split('.');
+        if (parts.length >= 3) {
+            const domainParts = parts.slice(-2).join('.');
+            if (domainParts === 'roomrental.com' || domainParts === 'localhost') {
+                return parts[0];
+            }
+        }
+        return 'demo-hotel-alpha'; // fallback
+    }
+
+    async function loadHotelData() {
+        const slug = getTenantSlug();
+        try {
+            const response = await fetch(`/api/public/site?slug=${slug}`);
+            if (!response.ok) throw new Error('Failed to load hotel data');
+            return await response.json();
+        } catch (error) {
+            console.error('Failed to load hotel data:', error);
+            return null;
+        }
+    }
+
+    function renderHotelInfo(data) {
+        if (!data) return;
+
+        // Update hero
+        document.getElementById('hotelName').textContent = data.tenant.name;
+        document.getElementById('hotelDescription').innerHTML = data.content?.homepage_description?.content || '';
+        document.getElementById('footerHotelName').textContent = data.tenant.name;
+        document.getElementById('copyrightHotelName').textContent = data.tenant.name;
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        document.getElementById('footerText').textContent = data.branding?.footer_text || `© ${new Date().getFullYear()} ${data.tenant.name}`;
+
+        // Update branding colors
+        if (data.branding) {
+            document.documentElement.style.setProperty('--primary', data.branding.primary_color || '#2563eb');
+            document.documentElement.style.setProperty('--primary-hover', data.branding.secondary_color || '#1e40af');
+            document.documentElement.style.setProperty('--accent', data.branding.accent_color || '#f59e0b');
+        }
+
+        // Update navbar logo
+        const logoContainer = document.querySelector('.navbar-brand');
+        if (data.branding?.logo_url) {
+            logoContainer.innerHTML = `<img src="${data.branding.logo_url}" alt="${data.tenant.name}" height="40" class="me-2">${data.tenant.name}`;
+        } else {
+            logoContainer.innerHTML = `<i class="bi bi-building me-2"></i>${data.tenant.name}`;
+        }
+
+        // Update footer contact
+        const contactInfo = data.branding?.contact_info || {};
+        const socialLinks = data.branding?.social_links || {};
+        const contactHtml = [];
+        if (contactInfo.phone) contactHtml.push(`<li>${esc(contactInfo.phone)}</li>`);
+        if (contactInfo.email) contactHtml.push(`<li><a href="mailto:${esc(contactInfo.email)}" class="text-white-50 text-decoration-none">${esc(contactInfo.email)}</a></li>`);
+        if (contactInfo.address) contactHtml.push(`<li>${esc(contactInfo.address)}</li>`);
+        document.getElementById('footerContact').innerHTML = contactHtml.join('') || '<li class="text-muted">No contact info</li>';
+
+        // Social links
+        const socialHtml = [];
+        if (socialLinks.facebook) socialHtml.push(`<a href="${esc(socialLinks.facebook)}" class="text-white-50 me-3" target="_blank"><i class="bi bi-facebook"></i></a>`);
+        if (socialLinks.twitter) socialHtml.push(`<a href="${esc(socialLinks.twitter)}" class="text-white-50 me-3" target="_blank"><i class="bi bi-twitter"></i></a>`);
+        if (socialLinks.instagram) socialHtml.push(`<a href="${esc(socialLinks.instagram)}" class="text-white-50 me-3" target="_blank"><i class="bi bi-instagram"></i></a>`);
+        if (socialLinks.linkedin) socialHtml.push(`<a href="${esc(socialLinks.linkedin)}" class="text-white-50 me-3" target="_blank"><i class="bi bi-linkedin"></i></a>`);
+        document.getElementById('footerSocial').innerHTML = socialHtml.join(' ') || '';
+
+        // Hero image
+        const heroSection = document.querySelector('.hero-section');
+        if (data.branding?.hero_image_url) {
+            heroSection.style.backgroundImage = `url('${data.branding.hero_image_url}')`;
+        }
+
+        // Features
+        const featuresGrid = document.getElementById('featuresGrid');
+        if (featuresGrid && data.amenities) {
+            const featuredAmenities = data.amenities.filter(a => a.is_featured).slice(0, 3);
+            featuresGrid.innerHTML = featuredAmenities.map(a => `
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3"><i class="${a.icon} text-primary" style="font-size: 2.5rem;"></i></div>
+                            <h5 class="card-title">${esc(a.name)}</h5>
+                            <p class="card-text text-muted">${esc(a.description || '')}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Rooms
+            const roomsGrid = document.getElementById('roomsGrid');
+            if (roomsGrid && data.properties) {
+                let roomsHtml = '';
+                data.properties.forEach(prop => {
+                    roomsHtml += `<div class="col-12 mb-4"><h3 class="text-primary">${esc(prop.name)}</h3></div>`;
+                });
+                // Add room types from amenities (simplified)
+                const roomAmenities = data.amenities.filter(a => a.category === 'Room Features' && a.is_featured).slice(0, 3);
+                roomsHtml += roomAmenities.map(a => `
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3"><i class="${a.icon} text-primary" style="font-size: 2.5rem;"></i></div>
+                                <h5 class="card-title">${esc(a.name)}</h5>
+                                <p class="card-text text-muted">${esc(a.description || '')}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                roomsGrid.innerHTML = roomsHtml;
+
+            // Amenities
+            const amenitiesGrid = document.getElementById('amenitiesGrid');
+            if (amenitiesGrid && data.amenities) {
+                amenitiesGrid.innerHTML = data.amenities.map(a => `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3"><i class="${a.icon} text-primary" style="font-size: 2.5rem;"></i></div>
+                                <h5 class="card-title">${esc(a.name)}</h5>
+                                <p class="card-text text-muted">${esc(a.description || '')}</p>
+                                <span class="badge ${a.is_featured ? 'bg-warning text-dark' : 'bg-light text-muted'}">${esc(a.category)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // About
+            const aboutContent = document.getElementById('aboutContent');
+            if (aboutContent && data.content?.about_us) {
+                aboutContent.innerHTML = `<div>${data.content.about_us.content}</div>`;
+            }
+
+            // Dining
+            const diningContent = document.getElementById('diningContent');
+            if (diningContent && data.content?.dining) {
+                diningContent.innerHTML = `<div>${data.content.dining.content}</div>`;
+            }
+
+            // FAQs
+            const faqsAccordion = document.getElementById('faqsAccordion');
+            if (faqsAccordion && data.content?.faqs) {
+                try {
+                    const faqs = JSON.parse(data.content.faqs.content);
+                    faqsAccordion.innerHTML = faqs.map((faq, i) => `
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading${i}">
+                                <button class="accordion-button ${i > 0 ? 'collapsed' : ''}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${i}" aria-expanded="${i === 0}" aria-controls="collapse${i}">
+                                    ${esc(faq.question)}
+                                </button>
+                            </h2>
+                            <div id="collapse${i}" class="accordion-collapse collapse ${i === 0 ? 'show' : ''}" aria-labelledby="heading${i}" data-bs-parent="#faqsAccordion">
+                                <div class="accordion-body">${esc(faq.answer)}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } catch (e) {
+                    faqsAccordion.innerHTML = '<p class="text-muted">FAQs not available</p>';
+                }
+            }
+
+            // Policies
+            const policiesContent = document.getElementById('policiesContent');
+            if (policiesContent && data.content?.policies) {
+                policiesContent.innerHTML = `<div>${data.content.policies.content}</div>`;
+            }
+
+            // Location
+            const locationContent = document.getElementById('locationContent');
+            if (locationContent && data.content?.directions) {
+                locationContent.innerHTML = `<div>${data.content.directions.content}</div>`;
+            }
+
+            // Contact
+            const contactContent = document.getElementById('contactContent');
+            if (contactContent) {
+                const contactInfo = data.branding?.contact_info || {};
+                const socialLinks = data.branding?.social_links || {};
+                let html = '<div class="row">';
+                if (data.properties && data.properties[0]) {
+                    const prop = data.properties[0];
+                    html += `
+                        <div class="col-md-6 mb-4">
+                            <h5><i class="bi bi-geo-alt me-2"></i>Address</h5>
+                            <p class="text-muted">${esc(prop.address_line1 || '')} ${esc(prop.address_line2 || '')}<br>
+                            ${esc(prop.city || '')}, ${esc(prop.state || '')} ${esc(prop.pincode || '')}<br>
+                            ${esc(prop.country || '')}</p>
+                        </div>
+                    `;
+                }
+                html += `
+                    <div class="col-md-6 mb-4">
+                        <h5><i class="bi bi-telephone me-2"></i>Phone</h5>
+                        <p class="text-muted">${esc(contactInfo.phone || 'Not provided')}</p>
+                        <h5 class="mt-3"><i class="bi bi-envelope me-2"></i>Email</h5>
+                        <p class="text-muted"><a href="mailto:${esc(contactInfo.email || '')}" class="text-decoration-none">${esc(contactInfo.email || 'Not provided')}</a></p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h5>Follow Us</h5>
+                        <div>
+                            ${Object.entries(data.branding?.social_links || {}).map(([platform, url]) => `<a href="${esc(url)}" class="text-primary me-3" target="_blank"><i class="bi bi-${platform} fs-4"></i></a>`).join('')}
+                        </div>
+                    </div>
+                </div>
+                `;
+                contactContent.innerHTML = html;
+            }
+
+            // Initialize availability form
+            const availabilityForm = document.getElementById('availabilityForm');
+            if (availabilityForm) {
+                // Set default dates
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const checkInInput = availabilityForm.querySelector('input[name="check_in"]');
+                const checkOutInput = availabilityForm.querySelector('input[name="check_out"]');
+                if (checkInInput) checkInInput.value = today.toISOString().split('T')[0];
+                if (checkOutInput) checkOutInput.value = tomorrow.toISOString().split('T')[0];
+
+                availabilityForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.target);
+                    const params = new URLSearchParams(formData);
+                    params.append('slug', getTenantSlug());
+
+                    const resultsContainer = document.getElementById('availabilityResults');
+                    resultsContainer.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Searching...</span></div></div>';
+
+                    try {
+                        const response = await fetch(`/api/public/availability?${params.toString()}`);
+                        const data = await response.json();
+
+                        if (data.room_types && data.room_types.length > 0) {
+                            resultsContainer.innerHTML = `
+                                <h3 class="mb-3">Available Rooms</h3>
+                                <div class="row g-3">
+                                    ${data.room_types.map(rt => `
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h5>${esc(rt.name)}</h5>
+                                                    <p class="text-muted">Available: ${rt.available_count} of ${rt.total_rooms}</p>
+                                                    <p class="fw-bold">${formatCurrency(rt.base_price, rt.currency)}/night</p>
+                                                    <a href="#booking" class="btn btn-primary" onclick="alert('Booking integration pending')">
+                                                        <i class="bi bi-calendar-plus me-2"></i>Book Now
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `;
+                        } else {
+                            resultsContainer.innerHTML = '<div class="alert alert-info">No rooms available for the selected dates.</div>';
+                        }
+                    } catch (error) {
+                        resultsContainer.innerHTML = '<div class="alert alert-danger">Failed to check availability</div>';
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error rendering hotel data:', error);
+        }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+        const data = await loadHotelData();
+        if (data) {
+            renderHotelInfo(data);
+        } else {
+            document.body.innerHTML = '<div class="container py-5 text-center"><h1 class="text-danger">Failed to load hotel</h1><p class="text-muted">Please check if the tenant exists.</p></div>';
+        }
+    });
+    </script>
