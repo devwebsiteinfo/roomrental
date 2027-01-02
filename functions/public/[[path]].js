@@ -4,9 +4,9 @@
  * Routes: /, /rooms, /rooms/:id, /availability, /booking, /booking/confirmation, /about, /dining, /faqs, /policies, /location, /amenities
  */
 
-import { createClient } from '../../lib/supabase.js';
-import { json } from '../../lib/session.js';
-import { renderTemplate } from '../../lib/template-renderer.js';
+import { createClient } from '../lib/supabase.js';
+import { json } from '../lib/session.js';
+import { renderTemplate } from '../lib/template-renderer.js';
 
 // Template mapping for public pages
 const PAGE_TEMPLATES = {
