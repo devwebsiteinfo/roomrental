@@ -1,19 +1,45 @@
 /**
  * Template Renderer
  * Server-side Liquid template rendering for Cloudflare Pages Functions
+ * No Node.js built-in dependencies (compatible with Cloudflare Workers)
  */
 
 import { Liquid } from 'liquidjs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = join(__dirname, '..', '..');
-const SRC_ROOT = join(PROJECT_ROOT, 'src');
+/**
+ * Resolve project root path without Node.js built-ins
+ * In Cloudflare Pages Functions, import.meta.url is available
+ */
+function getProjectPaths() {
+    // import.meta.url gives us the current module URL
+    // e.g., "https://example.com/functions/lib/template-renderer.js"
+    const moduleUrl = new URL(import.meta.url);
+    const pathname = moduleUrl.pathname; // /functions/lib/template-renderer.js
+
+    // Navigate up to project root: /functions/lib/ -> /functions/ -> project root
+    const parts = pathname.split('/').filter(Boolean);
+    const functionsIndex = parts.indexOf('functions');
+
+    if (functionsIndex === -1) {
+        // Fallback: assume standard structure
+        return {
+            projectRoot: '/',
+            srcRoot: '/src'
+        };
+    }
+
+    // Build path to project root
+    const projectRootParts = parts.slice(0, functionsIndex);
+    const projectRoot = '/' + projectRootParts.join('/');
+    const srcRoot = projectRoot + '/src';
+
+    return { projectRoot, srcRoot };
+}
+
+const { srcRoot: SRC_ROOT } = getProjectPaths();
 
 const engine = new Liquid({
-    root: [SRC_ROOT, join(SRC_ROOT, '_includes')],
+    root: [SRC_ROOT, SRC_ROOT + '/_includes'],
     extname: '.liquid',
     cache: true,
     dynamicPartials: true,
