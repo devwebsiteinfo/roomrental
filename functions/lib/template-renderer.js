@@ -13,7 +13,7 @@ const PROJECT_ROOT = join(__dirname, '..', '..');
 const SRC_ROOT = join(PROJECT_ROOT, 'src');
 
 const engine = new Liquid({
-    root: SRC_ROOT,
+    root: [SRC_ROOT, join(SRC_ROOT, '_includes')],
     extname: '.liquid',
     cache: true,
     dynamicPartials: true,
