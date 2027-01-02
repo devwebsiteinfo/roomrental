@@ -212,7 +212,7 @@ description: "{{ site.description }}"
     </footer>
 
     <script>
-    // Utility functions (copied from utils.js to avoid module imports)
+    // Utility functions
     function esc(str) {
         if (!str) return '';
         return String(str)
@@ -319,80 +319,52 @@ description: "{{ site.description }}"
         // Update navbar logo
         const logoContainer = document.querySelector('.navbar-brand');
         if (data.branding?.logo_url) {
-            logoContainer.innerHTML = '<img src="' + data.branding.logo_url + '" alt="' + data.tenant.name + '" height="40" class="me-2">' + data.tenant.name;
+            logoContainer.innerHTML = '<img src="' + esc(data.branding.logo_url) + '" alt="' + esc(data.tenant.name) + '" height="40" class="me-2">' + esc(data.tenant.name);
         } else {
-            logoContainer.innerHTML = '<i class="bi bi-building me-2"></i>' + data.tenant.name;
+            logoContainer.innerHTML = '<i class="bi bi-building me-2"></i>' + esc(data.tenant.name);
         }
 
         // Update footer contact
         const contactInfo = data.branding?.contact_info || {};
         const socialLinks = data.branding?.social_links || {};
         const contactHtml = [];
-        if (contactInfo.phone) contactHtml.push('<li>' + contactInfo.phone + '</li>');
-        if (contactInfo.email) contactHtml.push('<li><a href="mailto:' + contactInfo.email + '" class="text-white-50 text-decoration-none">' + contactInfo.email + '</a></li>');
-        if (contactInfo.address) contactHtml.push('<li>' + contactInfo.address + '</li>');
+        if (contactInfo.phone) contactHtml.push('<li>' + esc(contactInfo.phone) + '</li>');
+        if (contactInfo.email) contactHtml.push('<li><a href="mailto:' + esc(contactInfo.email) + '" class="text-white-50 text-decoration-none">' + esc(contactInfo.email) + '</a></li>');
+        if (contactInfo.address) contactHtml.push('<li>' + esc(contactInfo.address) + '</li>');
         document.getElementById('footerContact').innerHTML = contactHtml.join('') || '<li class="text-muted">No contact info</li>';
 
         // Social links
         const socialHtml = [];
-        if (socialLinks.facebook) socialHtml.push('<a href="' + socialLinks.facebook + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-facebook"></i></a>');
-        if (socialLinks.twitter) socialHtml.push('<a href="' + socialLinks.twitter + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-twitter"></i></a>');
-        if (socialLinks.instagram) socialHtml.push('<a href="' + socialLinks.instagram + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-instagram"></i></a>');
-        if (socialLinks.linkedin) socialHtml.push('<a href="' + socialLinks.linkedin + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-linkedin"></i></a>');
+        if (socialLinks.facebook) socialHtml.push('<a href="' + esc(socialLinks.facebook) + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-facebook"></i></a>');
+        if (socialLinks.twitter) socialHtml.push('<a href="' + esc(socialLinks.twitter) + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-twitter"></i></a>');
+        if (socialLinks.instagram) socialHtml.push('<a href="' + esc(socialLinks.instagram) + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-instagram"></i></a>');
+        if (socialLinks.linkedin) socialHtml.push('<a href="' + esc(socialLinks.linkedin) + '" class="text-white-50 me-3" target="_blank"><i class="bi bi-linkedin"></i></a>');
         document.getElementById('footerSocial').innerHTML = socialHtml.join(' ') || '';
 
         // Hero image
         const heroSection = document.querySelector('.hero-section');
         if (data.branding?.hero_image_url) {
-            heroSection.style.backgroundImage = 'url(\'' + data.branding.hero_image_url + '\')';
+            heroSection.style.backgroundImage = 'url(\'' + esc(data.branding.hero_image_url) + '\')';
         }
 
         // Features
         const featuresGrid = document.getElementById('featuresGrid');
         if (featuresGrid && data.amenities) {
             const featuredAmenities = data.amenities.filter(a => a.is_featured).slice(0, 3);
-            featuresGrid.innerHTML = featuredAmenities.map(a => '
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body text-center p-4">
-                            <div class="mb-3"><i class="' + a.icon + ' text-primary" style="font-size: 2.5rem;"></i></div>
-                            <h5 class="card-title">' + a.name + '</h5>
-                            <p class="card-text text-muted">' + (a.description || '') + '</p>
-                        </div>
-                    </div>
-            ').join('');
+            featuresGrid.innerHTML = featuredAmenities.map(a => '\n                <div class="col-md-4">\n                    <div class="card h-100 border-0 shadow-sm">\n                        <div class="card-body text-center p-4">\n                            <div class="mb-3"><i class="' + esc(a.icon) + ' text-primary" style="font-size: 2.5rem;"></i></div>\n                            <h5 class="card-title">' + esc(a.name) + '</h5>\n                            <p class="card-text text-muted">' + esc(a.description || '') + '</p>\n                        </div>\n                    </div>\n                </div>\n            ').join('');
         }
 
         // Rooms
         const roomsGrid = document.getElementById('roomsGrid');
         if (roomsGrid && data.amenities) {
             const roomAmenities = data.amenities.filter(a => a.category === 'Room Features' && a.is_featured).slice(0, 3);
-            roomsGrid.innerHTML = roomAmenities.map(a => '
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body text-center p-4">
-                            <div class="mb-3"><i class="' + a.icon + ' text-primary" style="font-size: 2.5rem;"></i></div>
-                            <h5 class="card-title">' + a.name + '</h5>
-                            <p class="card-text text-muted">' + (a.description || '') + '</p>
-                        </div>
-                    </div>
-                ').join('');
+            roomsGrid.innerHTML = roomAmenities.map(a => '\n                <div class="col-md-4">\n                    <div class="card h-100 border-0 shadow-sm">\n                        <div class="card-body text-center p-4">\n                            <div class="mb-3"><i class="' + esc(a.icon) + ' text-primary" style="font-size: 2.5rem;"></i></div>\n                            <h5 class="card-title">' + esc(a.name) + '</h5>\n                            <p class="card-text text-muted">' + esc(a.description || '') + '</p>\n                        </div>\n                    </div>\n                </div>\n            ').join('');
         }
 
         // Amenities
         const amenitiesGrid = document.getElementById('amenitiesGrid');
         if (amenitiesGrid && data.amenities) {
-            amenitiesGrid.innerHTML = data.amenities.map(a => '
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body text-center p-4">
-                            <div class="mb-3"><i class="' + a.icon + ' text-primary" style="font-size: 2.5rem;"></i></div>
-                            <h5 class="card-title">' + a.name + '</h5>
-                            <p class="card-text text-muted">' + (a.description || '') + '</p>
-                            <span class="badge ' + (a.is_featured ? 'bg-warning text-dark' : 'bg-light text-muted') + '">' + a.category + '</span>
-                        </div>
-                    </div>
-                ').join('');
+            amenitiesGrid.innerHTML = data.amenities.map(a => '\n                <div class="col-md-6 col-lg-4">\n                    <div class="card h-100 border-0 shadow-sm">\n                        <div class="card-body text-center p-4">\n                            <div class="mb-3"><i class="' + esc(a.icon) + ' text-primary" style="font-size: 2.5rem;"></i></div>\n                            <h5 class="card-title">' + esc(a.name) + '</h5>\n                            <p class="card-text text-muted">' + esc(a.description || '') + '</p>\n                            <span class="badge ' + (a.is_featured ? 'bg-warning text-dark' : 'bg-light text-muted') + '">' + esc(a.category) + '</span>\n                        </div>\n                    </div>\n                </div>\n            ').join('');
         }
 
         // About
@@ -412,18 +384,7 @@ description: "{{ site.description }}"
         if (faqsAccordion && data.content?.faqs) {
             try {
                 const faqs = JSON.parse(data.content.faqs.content);
-                faqsAccordion.innerHTML = faqs.map((faq, i) => '
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="heading' + i + '">
-                            <button class="accordion-button ' + (i > 0 ? 'collapsed' : '') + '" type="button" data-bs-toggle="collapse" data-bs-target="#collapse' + i + '" aria-expanded="' + (i === 0) + '" aria-controls="collapse' + i + '">
-                                ' + faq.question + '
-                            </button>
-                        </h2>
-                        <div id="collapse' + i + '" class="accordion-collapse collapse ' + (i === 0 ? 'show' : '') + '" aria-labelledby="heading' + i + '" data-bs-parent="#faqsAccordion">
-                            <div class="accordion-body">' + faq.answer + '</div>
-                        </div>
-                    </div>
-                ').join('');
+                faqsAccordion.innerHTML = faqs.map((faq, i) => '\n                    <div class="accordion-item">\n                        <h2 class="accordion-header" id="heading' + i + '">\n                            <button class="accordion-button ' + (i > 0 ? 'collapsed' : '') + '" type="button" data-bs-toggle="collapse" data-bs-target="#collapse' + i + '" aria-expanded="' + (i === 0) + '" aria-controls="collapse' + i + '">\n                                ' + esc(faq.question) + '\n                            </button>\n                        </h2>\n                        <div id="collapse' + i + '" class="accordion-collapse collapse ' + (i === 0 ? 'show' : '') + '" aria-labelledby="heading' + i + '" data-bs-parent="#faqsAccordion">\n                            <div class="accordion-body">' + esc(faq.answer) + '</div>\n                        </div>\n                    </div>\n                ').join('');
             } catch (e) {
                 faqsAccordion.innerHTML = '<p class="text-muted">FAQs not available</p>';
             }
@@ -449,11 +410,11 @@ description: "{{ site.description }}"
             let html = '<div class="row">';
             if (data.properties && data.properties[0]) {
                 const prop = data.properties[0];
-                html += '<div class="col-md-6 mb-4"><h5><i class="bi bi-geo-alt me-2"></i>Address</h5><p class="text-muted">' + (prop.address_line1 || '') + ' ' + (prop.address_line2 || '') + '<br>' + (prop.city || '') + ', ' + (prop.state || '') + ' ' + (prop.pincode || '') + '<br>' + (prop.country || '') + '</p></div>';
+                html += '<div class="col-md-6 mb-4"><h5><i class="bi bi-geo-alt me-2"></i>Address</h5><p class="text-muted">' + esc(prop.address_line1 || '') + ' ' + esc(prop.address_line2 || '') + '<br>' + esc(prop.city || '') + ', ' + esc(prop.state || '') + ' ' + esc(prop.pincode || '') + '<br>' + esc(prop.country || '') + '</p></div>';
             }
-            html += '<div class="col-md-6 mb-4"><h5><i class="bi bi-telephone me-2"></i>Phone</h5><p class="text-muted">' + (contactInfo.phone || 'Not provided') + '</p><h5 class="mt-3"><i class="bi bi-envelope me-2"></i>Email</h5><p class="text-muted"><a href="mailto:' + (contactInfo.email || '') + '" class="text-decoration-none">' + (contactInfo.email || 'Not provided') + '</a></p></div></div><div class="row mt-3"><div class="col-12"><h5>Follow Us</h5><div>';
+            html += '<div class="col-md-6 mb-4"><h5><i class="bi bi-telephone me-2"></i>Phone</h5><p class="text-muted">' + esc(contactInfo.phone || 'Not provided') + '</p><h5 class="mt-3"><i class="bi bi-envelope me-2"></i>Email</h5><p class="text-muted"><a href="mailto:' + esc(contactInfo.email || '') + '" class="text-decoration-none">' + esc(contactInfo.email || 'Not provided') + '</a></p></div></div><div class="row mt-3"><div class="col-12"><h5>Follow Us</h5><div>';
             Object.entries(data.branding?.social_links || {}).forEach(([platform, url]) => {
-                html += '<a href="' + url + '" class="text-primary me-3" target="_blank"><i class="bi bi-' + platform + ' fs-4"></i></a>';
+                html += '<a href="' + esc(url) + '" class="text-primary me-3" target="_blank"><i class="bi bi-' + esc(platform) + ' fs-4"></i></a>';
             });
             html += '</div></div></div>';
             contactContent.innerHTML = html;
@@ -484,18 +445,7 @@ description: "{{ site.description }}"
                     const data = await response.json();
 
                     if (data.room_types && data.room_types.length > 0) {
-                        resultsContainer.innerHTML = '<h3 class="mb-3">Available Rooms</h3><div class="row g-3">' + data.room_types.map(rt => '
-                            <div class="col-md-6">
-                                <div class="card">
-                                    <div class="card-body">
-                                        <h5>' + rt.name + '</h5>
-                                        <p class="text-muted">Available: ' + rt.available_count + ' of ' + rt.total_rooms + '</p>
-                                        <p class="fw-bold">' + rt.base_price + ' ' + rt.currency + '/night</p>
-                                        <a href="#booking" class="btn btn-primary" onclick="alert(\'Booking integration pending\')"><i class="bi bi-calendar-plus me-2"></i>Book Now</a>
-                                    </div>
-                                </div>
-                            </div>
-                        ').join('') + '</div>';
+                        resultsContainer.innerHTML = '<h3 class="mb-3">Available Rooms</h3><div class="row g-3">' + data.room_types.map(rt => '\n                            <div class="col-md-6">\n                                <div class="card">\n                                    <div class="card-body">\n                                        <h5>' + esc(rt.name) + '</h5>\n                                        <p class="text-muted">Available: ' + rt.available_count + ' of ' + rt.total_rooms + '</p>\n                                        <p class="fw-bold">' + rt.base_price + ' ' + esc(rt.currency) + '/night</p>\n                                        <a href="#booking" class="btn btn-primary" onclick="alert(\'Booking integration pending\')"><i class="bi bi-calendar-plus me-2"></i>Book Now</a>\n                                    </div>\n                                </div>\n                            </div>\n                        ').join('') + '</div>';
                     } else {
                         resultsContainer.innerHTML = '<div class="alert alert-info">No rooms available for the selected dates.</div>';
                     }
