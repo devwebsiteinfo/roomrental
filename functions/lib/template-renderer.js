@@ -4,9 +4,16 @@
  */
 
 import { Liquid } from 'liquidjs';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const PROJECT_ROOT = join(__dirname, '..', '..');
+const SRC_ROOT = join(PROJECT_ROOT, 'src');
 
 const engine = new Liquid({
-    root: '/src',
+    root: SRC_ROOT,
     extname: '.liquid',
     cache: true,
     dynamicPartials: true,
