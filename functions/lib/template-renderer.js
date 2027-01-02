@@ -97,11 +97,14 @@ engine.registerFilter('formatNumber', (value) => {
  */
 export async function renderTemplate(templateName, data) {
     try {
+        console.log(`[TemplateRenderer] Rendering template: ${templateName}, roots: ${SRC_ROOT}, ${SRC_ROOT}/_includes`);
         const html = await engine.renderFile(templateName, data);
+        console.log(`[TemplateRenderer] Successfully rendered ${templateName}`);
         return html;
     } catch (error) {
-        console.error(`Template render error for ${templateName}:`, error);
-        throw new Error(`Failed to render template: ${error.message}`);
+        console.error(`[TemplateRenderer] Template render error for ${templateName}:`, error);
+        // Try to provide more context
+        throw new Error(`Failed to render template "${templateName}": ${error.message}`);
     }
 }
 

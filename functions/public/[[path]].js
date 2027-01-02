@@ -210,7 +210,9 @@ export async function onRequest({ request, env, params }) {
         };
 
         // Render the template
+        console.log(`[PublicHandler] Rendering template: ${templateName}`);
         const html = await renderTemplate(templateName, templateData);
+        console.log(`[PublicHandler] Successfully rendered ${templateName}`);
 
         return new Response(html, {
             status: 200,
@@ -235,6 +237,7 @@ export async function onRequest({ request, env, params }) {
                 <div class="container py-5 text-center">
                     <h1 class="text-danger">Error Loading Page</h1>
                     <p class="text-muted">${error.message}</p>
+                    <p class="text-muted small">Template: ${templateName}</p>
                     <a href="/" class="btn btn-primary">Go Home</a>
                 </div>
             </body>
