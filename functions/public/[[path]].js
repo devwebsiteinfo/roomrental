@@ -519,7 +519,10 @@ export async function onRequest({ request, env }) {
             status: 200,
             headers: {
                 'Content-Type': 'text/html; charset=utf-8',
-                'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'
+                'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+                'X-RoomRental-Function': 'public-handler',
+                'X-Tenant-Slug': tenantSlug,
+                'X-Page-Name': pageName
             }
         });
 
